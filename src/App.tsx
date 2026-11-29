@@ -5,12 +5,15 @@ import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './c
 import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
 import { markOnFail } from './engine/character';
+import { StatusSheet } from './components/StatusSheet';
+import { applyStatus, type StatusKind } from './engine/status';
 
 export function App() {
   const [c, update] = useCharacter();
   const [tab, setTab] = useState<Tab>('sheet');
   const [roll, setRoll] = useState<RollSubject | null>(null);
   const [free, setFree] = useState(false);
+  const [status, setStatus] = useState<StatusKind | null>(null);
   useEffect(() => {
     const m = matchMedia('(prefers-color-scheme: dark)');
     const set = () => { document.documentElement.dataset.theme = m.matches ? 'night' : 'day'; };
@@ -19,10 +22,11 @@ export function App() {
   }, []);
   const close = useCallback(() => setRoll(null), []);
   const closeFree = useCallback(() => setFree(false), []);
+  const closeStatus = useCallback(() => setStatus(null), []);
 
   return (
     <div className="screen">
-      <StatusBar c={c} onFreeRoll={() => setFree(true)} />
+      <StatusBar c={c} onFreeRoll={() => setFree(true)} onStatus={setStatus} />
       <main className="screen-content">
         {tab === 'sheet' ? <>
           <SheetHeader c={c} />
@@ -32,6 +36,7 @@ export function App() {
       </main>
       <TabBar active={tab} onTab={setTab} />
       {free && <FreeRollSheet onClose={closeFree} />}
+      {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={d => update(x => applyStatus(x, status, d).c)} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
         onResult={ok => update(x => markOnFail(x, roll.id, ok))} />}
     </div>

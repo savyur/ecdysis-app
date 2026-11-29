@@ -194,3 +194,22 @@
 /* Option disabled: прозрачность 40%. Warning: сумма ≤ 0 */
 .option:disabled { opacity: 0.4; cursor: default; }
 .roll-sheet .warning { color: var(--text-signal); }
+
+/* StatusSheet: ControlRow, Preview (ChangeRow), Warning; минимум 298 — с видимым Warning */
+.status-sheet { min-height: 298px; }
+.status-sheet .body { width: 100%; flex: 1; display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-8); }
+.control-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); }
+.control-row .name { flex: 1; min-width: 0; display: flex; gap: var(--space-4); align-items: baseline; color: var(--text-primary); }
+.control-row .muted { color: var(--text-secondary); }
+.control-row .stepper { width: 144px; }
+.status-sheet .warning { color: var(--text-signal); }
+
+/* ChangeRow: Label, Values (From → To) */
+.change-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); }
+.change-row .label { flex: 1; min-width: 0; color: var(--text-primary); }
+.change-row .values { display: flex; align-items: center; gap: var(--space-4); color: var(--text-secondary); }
+.change-row .to { color: var(--text-primary); }
+
+/* StatusChip — кнопка: открывает StatusSheet */
+button.status-chip { background: none; cursor: pointer; text-align: left; color: var(--text-primary); }
+button.status-chip:active { background: var(--fill-pressed); }

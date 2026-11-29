@@ -2,34 +2,25 @@
 import { useEffect, useState } from 'react';
 import { damage, diceText, rollDiceOf, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
 import { ATTACK_SKILLS, UNARMED, WEAPON_BY_ID, type Weapon } from '../data/weapons';
-import { Stepper, Chip } from './FreeRollSheet';
+import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, signed, type TagTone } from './kit';
 import type { Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
 import { skillMods } from '../engine/character';
 import { burnoutMod } from '../engine/will';
-import { Icon } from '../ui/icons';
-import { signed, aspectName } from './sheet';
+import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
 export type RollSubject = { kind: 'skill'; id: string; name: string; value: number } | { kind: 'stat'; id: string; name: string; value: number };
 
 const SITUATION = [-20, -10, 0, 10, 20];
-const STEP_LABEL: Record<Step, string> = { 'crit-success': 'Крит. успех', success: 'Успех', fail: 'Провал', 'crit-fail': 'Крит. провал' };
+// Перенос из kind: critSuccess → inverse, success → strong, fail → default, critFail → signal.
+const STEP_TAG: Record<Step, { tone: TagTone; label: string }> = {
+  'crit-success': { tone: 'inverse', label: 'Критический успех' }, success: { tone: 'strong', label: 'Успех' },
+  fail: { tone: 'default', label: 'Провал' }, 'crit-fail': { tone: 'signal', label: 'Критический провал' },
+};
 const pad = (n: number) => (n === 100 ? '100' : String(n).padStart(2, '0'));
 
-export function Tag({ s }: { s: Step }) {
-  return <span className={`tag sans-badge ${s}`}>{STEP_LABEL[s]}</span>;
-}
-
-export function Segment({ value, onChange, isDisabled }: { value: number; onChange: (v: number) => void; isDisabled?: (v: number) => boolean }) {
-  return (
-    <div className="segment" role="radiogroup" aria-label="Ситуация">
-      {SITUATION.map(v => (
-        <button key={v} role="radio" aria-checked={v === value} disabled={v !== value && isDisabled?.(v)} className={`option sans-value tnum${v === value ? ' selected' : ''}`} onClick={() => onChange(v)}>{signed(v)}</button>
-      ))}
-    </div>
-  );
-}
+export const StepTag = ({ s }: { s: Step }) => <Tag {...STEP_TAG[s]} />;
 
 function Formula({ base, mods, label, situation, kind }: { base: number; mods: Mod[]; label: string; situation: number; kind?: Mod }) {
   return (
@@ -37,7 +28,7 @@ function Formula({ base, mods, label, situation, kind }: { base: number; mods: M
       <span className="group">{label} <span className="tnum">{base}</span></span>
       {kind && <span className="group">· {kind.source} <span className="tnum">{signed(kind.value)}</span></span>}
       {mods.map(m => (
-        <span className="group" key={m.source}>· {m.source} <span className={`badge sans-badge tnum${m.value < 0 ? ' minus' : ''}`}>{signed(m.value)}</span></span>
+        <span className="group" key={m.source}>· {m.source} <Badge value={m.value} /></span>
       ))}
       <span className="group">· Ситуация <span className="tnum">{signed(situation)}</span></span>
     </div>
@@ -126,11 +117,7 @@ export function RollSheet({ c, subject, onClose, onResult }: {
   return (
     <div className="overlay" onClick={onClose}>
       <div className={`sheet roll-sheet${attack ? ' attack' : ''}`} role="dialog" aria-modal="true" aria-label={subject.name} onClick={e => e.stopPropagation()}>
-        <div className="grip-row"><div className="grip" /></div>
-        <div className="sheet-title-row">
-          <span className="sheet-title sans-title">{subject.name}</span>
-          <button className="icon-button" aria-label="Закрыть" onClick={onClose}><Icon name="ui/close" /></button>
-        </div>
+        <SheetTop title={subject.name} onClose={onClose} />
 
         {mode === 'setup' && <>
           <div className="calc">
@@ -146,20 +133,14 @@ export function RollSheet({ c, subject, onClose, onResult }: {
                   : <span className="sans-label against">Нужно преимущество +20 или Аспект выше базы</span>)}
               </div>
             </div>
-            {attack && (
-              <div className="segment" role="radiogroup" aria-label="Вид атаки">
-                {(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => {
-                  const a = ATTACK_KIND[id];
-                  return <button key={id} role="radio" aria-checked={id === kind} disabled={id !== kind && blocks(situation, id)} className={`option sans-value${id === kind ? ' selected' : ''}`} onClick={() => setKind(id)}>{a.label}{a.value ? ` ${signed(a.value)}` : ''}</button>;
-                })}
-              </div>
-            )}
-            <Segment value={situation} onChange={setSituation} isDisabled={v => blocks(v)} />
+            {attack && <Segment label="Вид атаки" value={kind} onChange={setKind}
+              options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} />}
+            <Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} />
           </div>
-          <div className="actions">
-            <button className="button sans-button" disabled={tgt === null} onClick={() => { setText(''); setMode('manual'); }}><Icon name="ui/edit" size={20} />Ввести вручную</button>
-            <button className="button primary sans-button" disabled={tgt === null} onClick={() => finish(d100())}><Icon name="ui/die" size={20} />Бросить</button>
-          </div>
+          <SheetActions actions={[
+            { label: 'Ввести вручную', icon: 'ui/edit', disabled: tgt === null, onClick: () => { setText(''); setMode('manual'); } },
+            { label: 'Бросить', icon: 'ui/die', kind: 'primary', disabled: tgt === null, onClick: () => finish(d100()) },
+          ]} />
         </>}
 
         {mode === 'manual' && <>
@@ -172,10 +153,10 @@ export function RollSheet({ c, subject, onClose, onResult }: {
               <span className="helper sans-caption">Результат от 01 до 100 (00 = 100)</span>
             </label>
           </div>
-          <div className="actions">
-            <button className="button sans-button" onClick={() => setMode('setup')}><Icon name="ui/arrow-back" size={20} />Назад</button>
-            <button className="button primary sans-button" disabled={!manualOk} onClick={() => finish(parsed!)}><Icon name="ui/check" size={20} />Принять</button>
-          </div>
+          <SheetActions actions={[
+            { label: 'Назад', icon: 'ui/arrow-back', onClick: () => setMode('setup') },
+            { label: 'Принять', icon: 'ui/check', kind: 'primary', disabled: !manualOk, onClick: () => finish(parsed!) },
+          ]} />
         </>}
 
         {mode === 'result' && roll !== null && s && tgt !== null && <>
@@ -183,7 +164,7 @@ export function RollSheet({ c, subject, onClose, onResult }: {
             <div className={`card-row${hit ? '' : ' fill'}`}>
               <Illustration />
               <div className="result">
-                <div className="result-line"><span className="sans-display tnum">{pad(roll)}</span><Tag s={s} /></div>
+                <div className="result-line"><span className="sans-display tnum">{pad(roll)}</span><StepTag s={s} /></div>
                 <span className="against sans-label tnum">Против цели {tgt} · {label} {subject.value}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
                 {subject.kind === 'skill' && !isSuccess(s) && <span className="mark-note sans-caption">{markNote}</span>}
               </div>
@@ -194,22 +175,17 @@ export function RollSheet({ c, subject, onClose, onResult }: {
                 {weapons.length ? (
                   <div className="weapons" role="radiogroup" aria-label="Оружие">
                     {weapons.map(w => (
-                      <button key={w.id} role="radio" aria-checked={w.id === weaponId} className={`item-row${w.id === weaponId ? ' selected' : ''}`} onClick={() => setWeaponId(w.id)}>
-                        <span className="name sans-label">{w.name}</span>
-                        <span className="stat sans-value tnum">{diceText(w.damage)}</span>
-                      </button>
+                      <ListRow key={w.id} role="radio" ariaChecked={w.id === weaponId} selected={w.id === weaponId} name={w.name}
+                        meta={<ValueText value={diceText(w.damage)} muted />} onClick={() => setWeaponId(w.id)} />
                     ))}
                   </div>
                 ) : <span className="sans-label empty">Нет оружия для этого умения в Инвентаре</span>}
               </div>
             )}
           </div>
-          <div className="actions">
-            {hit ? <>
-              <button className="button sans-button" onClick={onClose}>Готово</button>
-              <button className="button primary sans-button" disabled={!weapon} onClick={toDamage}>Урон</button>
-            </> : <button className="button primary sans-button" onClick={onClose}>Готово</button>}
-          </div>
+          <SheetActions actions={hit
+            ? [{ label: 'Готово', onClick: onClose }, { label: 'Урон', kind: 'primary', disabled: !weapon, onClick: toDamage }]
+            : [{ label: 'Готово', kind: 'primary', onClick: onClose }]} />
         </>}
 
         {mode === 'damage' && dmg && weapon && <>
@@ -224,9 +200,7 @@ export function RollSheet({ c, subject, onClose, onResult }: {
               <Stepper label="Броня цели" value={ignoreArmor ? 0 : armor} min={0} max={ignoreArmor ? 0 : ARMOR_MAX} onChange={setArmor} />
             </div>
           </div>
-          <div className="actions">
-            <button className="button primary sans-button" onClick={onClose}>Готово</button>
-          </div>
+          <SheetActions actions={[{ label: 'Готово', kind: 'primary', onClick: onClose }]} />
         </>}
       </div>
     </div>

@@ -7,12 +7,13 @@ import { Icon, aspectIcon } from '../ui/icons';
 import { hpMax, wpMax, STATS } from '../engine/character';
 import { aspectMod } from '../engine/aspects';
 import { ASPECT_IDS } from '../engine/aspects';
+import { ListRow, ValueText, Badge, signed } from './kit';
 
 const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as Record<AspectId, string>;
 const LEVEL = Object.fromEntries(seed.levels.map(l => [l.id, l])) as Record<string, { name: string; aspectSum: number }>;
 const LIGHT_SYMBOL: AspectId[] = ['sky', 'knock'];
 export const aspectName = (id: AspectId) => ASPECT_NAME[id];
-export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+export { signed };
 
 export function StatusChip({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
   return (
@@ -103,7 +104,7 @@ export function AspectHeader({ c, id }: { c: Character; id: AspectId }) {
         <div className="title-row">
           <span className="sans-section">{ASPECT_NAME[id]}</span>
           <span className="leader" />
-          {mod !== 0 && <span className={`badge sans-badge tnum${mod < 0 ? ' minus' : ''}`}>{signed(mod)}</span>}
+          {mod !== 0 && <Badge value={mod} />}
           <span className={`value sans-value tnum trim${cur >= 12 ? ' over' : ''}`}>{cur} / {base}</span>
         </div>
         <PipRow base={base} current={cur} />
@@ -112,13 +113,9 @@ export function AspectHeader({ c, id }: { c: Character; id: AspectId }) {
   );
 }
 
+/** SkillRow → ListRow lines=one; ноль — tone=muted. */
 export function SkillRow({ skill, value, marked, onClick }: { skill: SkillRef; value: number; marked?: boolean; onClick: () => void }) {
-  return (
-    <button className={`skill-row${value === 0 ? ' zero' : ''}`} onClick={onClick}>
-      <span className="name sans-label trim">{skill.name}{marked && <span className="mark" aria-label="отметка">·</span>}</span>
-      <span className="value sans-value tnum trim">{value}%</span>
-    </button>
-  );
+  return <ListRow name={skill.name} mark={marked ? '·' : undefined} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
 export function AspectBlock({ c, id, onSkill }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void }) {

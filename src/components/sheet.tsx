@@ -15,22 +15,19 @@ const LIGHT_SYMBOL: AspectId[] = ['sky', 'knock'];
 export const aspectName = (id: AspectId) => ASPECT_NAME[id];
 export { signed };
 
-export function StatusChip({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
-  return (
-    <div className={`status-chip${danger ? ' danger' : ''}`}>
-      <span className="label sans-section">{label}</span>
-      <span className="sans-stat tnum">{value}</span>
-    </div>
-  );
+export function StatusChip({ label, value, danger, onClick }: { label: string; value: string; danger?: boolean; onClick?: () => void }) {
+  const cls = `status-chip${danger ? ' danger' : ''}`;
+  const inner = <><span className="label sans-section">{label}</span><span className="sans-stat tnum">{value}</span></>;
+  return onClick ? <button className={cls} onClick={onClick} aria-label={`${label} ${value}`}>{inner}</button> : <div className={cls}>{inner}</div>;
 }
 
-export function StatusBar({ c, onFreeRoll }: { c: Character; onFreeRoll?: () => void }) {
+export function StatusBar({ c, onFreeRoll, onStatus }: { c: Character; onFreeRoll?: () => void; onStatus?: (k: 'hp' | 'wp') => void }) {
   const soul = c.soul.whole;
   return (
     <div className="status-bar">
       <div className="chips">
-        <StatusChip label="ОЗ" value={`${c.hp.cur} / ${hpMax(c)}`} danger={c.hp.cur <= 2} />
-        <StatusChip label="ОВ" value={`${c.wp.cur} / ${wpMax(c)}`} />
+        <StatusChip label="ОЗ" value={`${c.hp.cur} / ${hpMax(c)}`} danger={c.hp.cur <= 2} onClick={onStatus && (() => onStatus('hp'))} />
+        <StatusChip label="ОВ" value={`${c.wp.cur} / ${wpMax(c)}`} onClick={onStatus && (() => onStatus('wp'))} />
         <StatusChip label="Душа" value={`${soul} / 9`} danger={soul <= 3} />
         <button className="free-roll" aria-label="Свободный бросок" onClick={onFreeRoll} disabled={!onFreeRoll}><Icon name="ui/die" /></button>
       </div>

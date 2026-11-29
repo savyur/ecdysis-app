@@ -65,13 +65,28 @@
 .pip .dot.over { background: var(--fill-signal); border: 2px solid var(--border-signal); }
 .aspect-header .value.over { color: var(--text-signal); }
 
-/* SkillRow */
-.skill-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--card-padding); border: 0; border-top: 1px solid var(--border-default); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
-.skill-row:active { background: var(--fill-pressed); }
-.skill-row .name { flex: 1; min-width: 0; display: flex; gap: var(--space-4); align-items: baseline; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.skill-row .value { width: 48px; text-align: right; }
-.skill-row.zero .name, .skill-row.zero .value { color: var(--text-secondary); }
-.skill-row .mark { color: var(--text-secondary); }
+/* ListRow: lines one / two, tone muted, state selected / disabled; Meta — Badge, Tag, Stepper, Value */
+.list-row { min-height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-12); border: 0; border-top: 1px solid var(--border-default); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
+.list-row.no-divider { border-top: 0; }
+.list-row:active { background: var(--fill-pressed); }
+.list-row.selected { background: var(--fill-band); outline: 1px solid var(--border-strong); outline-offset: -1px; }
+.list-row:disabled { opacity: 0.4; cursor: default; }
+.list-row .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.list-row .line { display: flex; gap: var(--space-4); align-items: baseline; min-width: 0; }
+.list-row .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.list-row .spec, .list-row .details, .list-row .mark { color: var(--text-secondary); }
+.list-row .meta { display: flex; gap: var(--space-8); align-items: center; }
+.list-row.muted .name, .list-row.muted .spec { color: var(--text-secondary); }
+
+/* ValueText: 48 × 24, вправо */
+.value-text { width: 48px; height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; color: var(--text-primary); white-space: nowrap; }
+.value-text.muted { color: var(--text-secondary); }
+
+/* Message: title, text, action */
+.message { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16) var(--space-12) var(--space-24); }
+.message .copy { display: flex; flex-direction: column; gap: var(--space-4); }
+.message .title { color: var(--text-primary); }
+.message .text { color: var(--text-secondary); }
 
 /* TabBar */
 .tab-bar { background: var(--bg-card); border-top: 1px solid var(--border-default); padding: 0 var(--space-8) var(--safe-bottom); display: flex; }
@@ -85,12 +100,20 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(100%); } }
 .sheet { width: 100%; max-width: 600px; background: var(--bg-card); border-top: 2px solid var(--border-inverse); display: flex; flex-direction: column; gap: var(--space-8); align-items: center; padding: var(--space-8) var(--page-margin) var(--safe-bottom); animation: rise var(--motion-base) ease-out; touch-action: none; }
-.sheet .grip-row { width: 60px; padding-top: var(--space-4); }
-.sheet .grip { height: 4px; border-radius: var(--radius-full); background: var(--text-secondary); }
-.sheet .sheet-title-row { width: 100%; height: 32px; display: flex; align-items: center; gap: var(--space-8); }
-.sheet .sheet-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-primary); }
-.sheet .actions { width: 100%; display: flex; gap: var(--space-16); padding-bottom: var(--space-16); }
-.sheet .actions > * { flex: 1; }
+/* SheetTop: GripRow, Header (Back, Lead, Title, Close), Subtitle */
+.sheet-top { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
+.sheet-top .grip-row { width: 60px; padding-top: var(--space-4); }
+.sheet-top .grip { height: 4px; border-radius: var(--radius-full); background: var(--text-secondary); }
+.sheet-top .header { width: 100%; height: 32px; display: flex; align-items: center; gap: var(--space-8); }
+.sheet-top .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-primary); }
+.sheet-top .subtitle { width: 100%; color: var(--text-secondary); }
+
+/* SheetActions: Warning и Actions; промежуток 16, снизу 16 (у AspectSheet — 8) */
+.sheet-actions { width: 100%; display: flex; flex-direction: column; gap: var(--space-8); }
+.sheet-actions .warning { color: var(--text-signal); }
+.sheet-actions .actions { display: flex; gap: var(--space-16); padding-bottom: var(--space-16); }
+.sheet-actions .actions.tight { gap: var(--space-8); }
+.sheet-actions .actions > * { flex: 1; }
 
 /* Button */
 .button { white-space: nowrap; height: 44px; padding: 0 var(--space-12); display: flex; align-items: center; justify-content: center; gap: var(--space-8); border: 1px solid var(--border-strong); background: none; color: var(--text-primary); cursor: pointer; min-width: 0; }
@@ -121,11 +144,13 @@
 .option { flex: 1; height: 44px; min-width: 48px; padding: 0 var(--space-8); display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: none; color: var(--text-primary); cursor: pointer; }
 .option.selected { background: var(--bg-card); border-color: var(--border-strong); }
 
-/* Tag */
-.tag { height: 20px; padding: 0 var(--space-4); display: inline-flex; align-items: center; border: 1px solid var(--border-strong); color: var(--text-primary); white-space: nowrap; }
-.tag.crit-success { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
-.tag.fail { border-color: var(--border-default); color: var(--text-secondary); }
-.tag.crit-fail { background: var(--fill-signal); border-color: var(--border-signal); color: var(--on-signal); }
+/* Tag: tone × shape; обводка 1 у всех, критические залиты */
+.tag { height: 20px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-primary); white-space: nowrap; }
+.tag.inverse { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
+.tag.default { border-color: var(--border-default); color: var(--text-secondary); }
+.tag.signal { background: var(--fill-signal); border-color: var(--border-signal); color: var(--on-signal); }
+.tag.muted { color: var(--text-secondary); }
+.tag.square { width: 20px; padding: 0; }
 
 /* Input */
 .input-field { width: 100%; display: flex; flex-direction: column; gap: var(--space-8); }
@@ -157,12 +182,7 @@
 .weapon-pick { flex: 1; display: flex; flex-direction: column; gap: var(--space-8); }
 .weapon-pick .label, .weapon-pick .empty { color: var(--text-secondary); }
 .weapons { max-height: 152px; overflow-y: auto; border: 1px solid var(--border-default); display: flex; flex-direction: column; }
-.item-row { min-height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-12); border: 0; border-top: 1px solid var(--border-default); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
-.item-row:first-child { border-top: 0; }
-.item-row:active { background: var(--fill-pressed); }
-.item-row.selected { background: var(--fill-band); outline: 1px solid var(--border-strong); outline-offset: -1px; }
-.item-row .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.item-row .stat { color: var(--text-secondary); }
+.weapons .list-row:first-child { border-top: 0; }
 .calc.damage { gap: var(--space-16); }
 .damage-result { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0; }
 .damage-result .total { color: var(--text-primary); }

@@ -1,0 +1,113 @@
+// Универсальные компоненты. Имена и свойства — как в Figma «03 Компоненты» (раздел «Универсальные компоненты», 29 ноября).
+import type { ReactNode } from 'react';
+import { Icon } from '../ui/icons';
+
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+
+/** SheetTop: GripRow, Header (Back, Lead, Title, Close), Subtitle. */
+export function SheetTop({ title, subtitle, onBack, lead, onClose }: {
+  title: string; subtitle?: string; onBack?: () => void; lead?: ReactNode; onClose: () => void;
+}) {
+  return (
+    <div className="sheet-top">
+      <div className="grip-row"><div className="grip" /></div>
+      <div className="header">
+        {onBack && <button className="icon-button" aria-label="Назад" onClick={onBack}><Icon name="ui/arrow-back" /></button>}
+        {lead}
+        <span className="title sans-title">{title}</span>
+        <button className="icon-button" aria-label="Закрыть" onClick={onClose}><Icon name="ui/close" /></button>
+      </div>
+      {subtitle && <span className="subtitle sans-caption">{subtitle}</span>}
+    </div>
+  );
+}
+
+export type Action = { label: string; icon?: string; kind?: 'primary' | 'quiet' | 'signal'; disabled?: boolean; onClick: () => void };
+
+/** SheetActions: Warning и Actions (Tertiary, Secondary — quiet; Primary — primary). */
+export function SheetActions({ warning, actions, tight }: { warning?: string; actions: Action[]; tight?: boolean }) {
+  return (
+    <div className="sheet-actions">
+      {warning && <span className="warning sans-caption">{warning}</span>}
+      <div className={`actions${tight ? ' tight' : ''}`}>
+        {actions.map(a => (
+          <button key={a.label} className={`button sans-button${a.kind && a.kind !== 'quiet' ? ` ${a.kind}` : ''}`} disabled={a.disabled} onClick={a.onClick}>
+            {a.icon && <Icon name={a.icon} size={20} />}{a.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export type TagTone = 'inverse' | 'strong' | 'default' | 'signal' | 'muted';
+/** Tag: tone × shape, label. */
+export function Tag({ tone, label, shape = 'text' }: { tone: TagTone; label: string; shape?: 'text' | 'square' }) {
+  return <span className={`tag sans-section ${tone}${shape === 'square' ? ' square' : ''}`}>{label}</span>;
+}
+
+export type Option<T> = { value: T; label: string; disabled?: boolean };
+/** Segment: 2–6 Option. */
+export function Segment<T extends string | number>({ label, options, value, onChange }: {
+  label: string; options: Option<T>[]; value: T; onChange: (v: T) => void;
+}) {
+  return (
+    <div className="segment" role="radiogroup" aria-label={label}>
+      {options.map(o => (
+        <button key={String(o.value)} role="radio" aria-checked={o.value === value} disabled={o.value !== value && o.disabled}
+          className={`option sans-value tnum${o.value === value ? ' selected' : ''}`} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** ValueText: 48 × 24, sans/value, вправо. */
+export const ValueText = ({ value, muted }: { value: string; muted?: boolean }) =>
+  <span className={`value-text sans-value tnum${muted ? ' muted' : ''}`}>{value}</span>;
+
+/** Badge: метка модификатора 36 × 20, вид — по знаку. */
+export const Badge = ({ value }: { value: number }) =>
+  <span className={`badge sans-badge tnum${value < 0 ? ' minus' : ''}`}>{signed(value)}</span>;
+
+/** ListRow: lines one / two; state; tone normal / muted; Meta — Badge, Tag, Stepper, Value. */
+export function ListRow({ name, spec, details, mark, lead, meta, muted, selected, disabled, divider = true, onClick, role, ariaChecked }: {
+  name: string; spec?: string; details?: string; mark?: string; lead?: ReactNode; meta?: ReactNode;
+  muted?: boolean; selected?: boolean; disabled?: boolean; divider?: boolean; onClick?: () => void; role?: string; ariaChecked?: boolean;
+}) {
+  const cls = `list-row${details ? ' two' : ''}${muted ? ' muted' : ''}${selected ? ' selected' : ''}${divider ? '' : ' no-divider'}`;
+  return (
+    <button className={cls} onClick={onClick} disabled={disabled} role={role} aria-checked={ariaChecked}>
+      {lead}
+      <span className="info">
+        <span className="line"><span className="name sans-label">{name}</span>{spec && <span className="spec sans-label">{spec}</span>}</span>
+        {details && <span className="details sans-caption">{details}</span>}
+      </span>
+      {mark && <span className="mark sans-value" aria-label="отметка">{mark}</span>}
+      {meta && <span className="meta">{meta}</span>}
+    </button>
+  );
+}
+
+/** Message (вместо EmptyState и Notice): title, text, action. */
+export function Message({ title, text, action }: { title: string; text?: string; action?: Action }) {
+  return (
+    <div className="message">
+      <div className="copy"><span className="title sans-label">{title}</span>{text && <span className="text sans-caption">{text}</span>}</div>
+      {action && <button className="button sans-button" onClick={action.onClick}>{action.icon && <Icon name={action.icon} size={20} />}{action.label}</button>}
+    </div>
+  );
+}
+
+export function Stepper({ value, min, max, onChange, sign, label }: {
+  value: number; min: number; max: number; onChange: (v: number) => void; sign?: boolean; label: string;
+}) {
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <button className="icon-button" aria-label="Меньше" disabled={value <= min} onClick={() => onChange(value - 1)}><Icon name="ui/minus" /></button>
+      <span className="value sans-title tnum">{sign ? signed(value) : value}</span>
+      <button className="icon-button" aria-label="Больше" disabled={value >= max} onClick={() => onChange(value + 1)}><Icon name="ui/plus" /></button>
+    </div>
+  );
+}
+
+export const Chip = ({ value }: { value: number | string }) => <span className="chip sans-value tnum">{value}</span>;

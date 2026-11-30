@@ -8,7 +8,7 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Ссылки между записями: поле записи категории → категория, где лежит id. Дополняется по мере сбора данных. */
 export const REFS: Partial<Record<CatalogKind, Record<string, CatalogKind>>> = {
-  books: { skillId: 'occult' },
+  books: { skillId: 'occult', language: 'languages' },
 };
 
 /**

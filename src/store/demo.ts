@@ -7,7 +7,12 @@ const aspects = (vals: Record<AspectId, number>) =>
   Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, { base: v, cur: v }])) as Character['aspects'];
 
 /** Оружие и броня демо-персонажа. */
-export const DEMO_ITEMS = [{ id: 'i-knife', refId: 'combat-knife' }, { id: 'i-revolver', refId: 'revolver' }, { id: 'i-vest', refId: 'armor-police-vest', equipped: true }];
+export const DEMO_ITEMS = [
+  { id: 'i-knife', refId: 'combat-knife' },
+  { id: 'i-revolver', refId: 'revolver', ammo: { cur: 6, max: 6, reserve: 12 } },
+  { id: 'i-smg', refId: 'smg', ammo: { cur: 20, max: 20, reserve: 40 } },
+  { id: 'i-vest', refId: 'armor-police-vest', equipped: true },
+];
 
 export function demoCharacter(): Character {
   const skills: Record<string, number> = {};

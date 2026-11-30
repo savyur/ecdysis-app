@@ -1,12 +1,13 @@
 // Шторка броска: подготовка → (ввод вручную) → результат → (урон у атаки). Имена — как в Figma (RollSheet).
 import { useEffect, useState } from 'react';
-import { damage, diceText, rollDiceOf, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
+import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
+import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
 import { ATTACK_SKILLS, UNARMED, WEAPON_BY_ID, type Weapon } from '../data/weapons';
-import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, signed, type TagTone } from './kit';
+import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
 import { skillMods } from '../engine/character';
-import { burnoutMod } from '../engine/will';
+import { burnoutMod, canReroll, rerollCost } from '../engine/will';
 import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
@@ -53,8 +54,16 @@ function Illustration() {
   return <svg className="illustration" viewBox="0 0 120 160" aria-hidden="true"><rect x="0.5" y="0.5" width="119" height="159" fill="none" stroke="currentColor" /><path d="M0 0L120 160M120 0L0 160" stroke="currentColor" /></svg>;
 }
 
-export function RollSheet({ c, subject, onClose, onResult }: {
+/** Предмет Инвентаря под оружие: сначала с патронами. */
+const itemOf = (c: Character, w: Weapon) => c.items.find(i => i.refId === w.id && i.ammo) ?? c.items.find(i => i.refId === w.id);
+
+/**
+ * onResult — итог проверки, один раз при закрытии (после переброса — итог переброса).
+ * onAmmo — списать патроны из предмета; onWill — потратить ОВ (переброс).
+ */
+export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   c: Character; subject: RollSubject; onClose: () => void; onResult: (success: boolean) => void;
+  onAmmo?: (itemId: string, n: number) => void; onWill?: (n: number) => void;
 }) {
   const [mode, setMode] = useState<'setup' | 'manual' | 'result' | 'damage'>('setup');
   const [situation, setSituation] = useState(0);
@@ -66,16 +75,19 @@ export function RollSheet({ c, subject, onClose, onResult }: {
     return last && weapons.some(w => w.id === last) ? last : null;
   });
   const weapon = weapons.find(w => w.id === weaponId) ?? null;
-  const [dmgDice, setDmgDice] = useState<number[]>([]);
+  const item = weapon ? itemOf(c, weapon) : undefined;
+  const ammo = item?.ammo;
+  const [fire, setFire] = useState<{ mode: ShotMode; n: number }>(() => (weapon ? defaultFire(weapon, ammo?.cur ?? Infinity) : { mode: 'single', n: 1 }));
+  const pickWeapon = (w: Weapon) => { setWeaponId(w.id); setFire(defaultFire(w, itemOf(c, w)?.ammo?.cur ?? Infinity)); };
+  const setMode2 = (m: ShotMode) => weapon && setFire({ mode: m, n: ammoRange(weapon, m, ammo?.cur ?? Infinity)[0] });
+  const [ammoSpent, setAmmoSpent] = useState(false);
+  const [dmgRolls, setDmgRolls] = useState<number[][]>([]);
+  const [rolledTgt, setRolledTgt] = useState<number | null>(null);
+  const [willSpent, setWillSpent] = useState<number | null>(null);
   const [armor, setArmor] = useState(0);
   const [text, setText] = useState('');
   const [roll, setRoll] = useState<number | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   const ref = subject.kind === 'skill' ? SKILL_BY_ID[subject.id] : undefined;
   const k = ATTACK_KIND[kind];
@@ -95,29 +107,56 @@ export function RollSheet({ c, subject, onClose, onResult }: {
   const floorHit = subject.value > 0 && blocks(situation);
   const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.id;
 
-  const finish = (r: number) => {
-    setRoll(r); setMode('result');
-    if (tgt !== null && subject.kind === 'skill') onResult(isSuccess(step(r, tgt)));
-  };
+  const finish = (r: number) => { setRoll(r); setRolledTgt(tgt); setMode('result'); };
 
   const parsed = text === '' ? null : Number(text) === 0 ? 100 : Number(text);
   const manualOk = parsed !== null && parsed >= 1 && parsed <= 100 && text.length <= 3;
-  const s = roll !== null && tgt !== null ? step(roll, tgt) : null;
+  const s = roll !== null && rolledTgt !== null ? step(roll, rolledTgt) : null;
   const hit = attack && s !== null && hits(s);
+  // Патроны списываются при любом исходе атаки: при «Урон» или при закрытии после результата.
+  const spendAmmo = () => {
+    if (!ammoSpent && item && ammo && fire.n > 0) { onAmmo?.(item.id, fire.n); setAmmoSpent(true); }
+  };
+  const close = () => {
+    if (mode === 'result' || mode === 'damage') {
+      if (mode === 'result' && weapon) spendAmmo();
+      if (s && subject.kind === 'skill') onResult(isSuccess(s));
+    }
+    onClose();
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const toDamage = () => {
     if (!weapon) return;
     saveLast(subject.id, weapon.id);
-    setDmgDice(rollDiceOf(weapon.damage)); setArmor(0); setMode('damage');
+    spendAmmo();
+    setDmgRolls(rollVolley(weapon, fire.mode, ammo ? fire.n : 1)); setArmor(0); setMode('damage');
   };
+  // Переброс за ОВ: провал (не критический), один раз, ОВ > 0; цена 1d4 списывается сразу.
+  const showReroll = s !== null && canReroll(s, willSpent !== null, c);
+  const reroll = () => { const n = rerollCost(); onWill?.(n); setWillSpent(n); setRoll(d100()); };
+  const pickShown = attack && (hit || (s !== null && weapons.some(w => itemOf(c, w)?.ammo)));
+  const noAmmo = !!ammo && fire.n === 0;
+  const hasFire = !!weapon && shotModes(weapon).length > 1;
+  const [ammoLo, ammoHi] = weapon && ammo ? ammoRange(weapon, fire.mode, ammo.cur) : [0, 0];
   // Точное попадание при успехе: броня цели не действует (26. Бой).
   const ignoreArmor = kind === 'precise';
-  const dmg = weapon && mode === 'damage' ? damage(weapon.damage, dmgDice, effectiveArmor(kind, armor), s === 'crit-success') : null;
-  const markNote = s === 'crit-fail' && attack ? 'Осечка или оружие выпало — решает мастер. Отметка поставлена: +5% между вылазками' : 'Отметка поставлена: +5% между вылазками';
+  const dmg = weapon && s && mode === 'damage' ? volley(weapon, fire.mode, dmgRolls, effectiveArmor(kind, armor), s) : null;
+  const dmgDice = weapon && fire.mode === 'burst' ? { ...weapon.damage, count: weapon.damage.count * BURST_DICE } : weapon?.damage;
+  const markText = s === 'crit-fail' && attack ? 'Осечка или оружие выпало — решает мастер. Отметка поставлена: +5% между вылазками' : 'Отметка поставлена: +5% между вылазками';
+  const spentText = willSpent !== null ? `Потрачено ${willSpent} ОВ` : '';
+  const markNote = s && subject.kind === 'skill' && !isSuccess(s) ? (spentText ? `${spentText}. ${markText}` : markText) : spentText;
+  const resultActions: Action[] = hit
+    ? [{ label: 'Готово', onClick: close }, { label: 'Урон', kind: 'primary', disabled: !weapon || noAmmo, onClick: toDamage }]
+    : [...(showReroll ? [{ label: 'Переброс · 1d4 ОВ', onClick: reroll }] : []), { label: 'Готово', kind: 'primary' as const, onClick: close }];
 
   return (
-    <div className="overlay" onClick={onClose}>
+    <div className="overlay" onClick={close}>
       <div className={`sheet roll-sheet${attack ? ' attack' : ''}`} role="dialog" aria-modal="true" aria-label={subject.name} onClick={e => e.stopPropagation()}>
-        <SheetTop title={subject.name} onClose={onClose} />
+        <SheetTop title={subject.name} onClose={close} />
 
         {mode === 'setup' && <>
           <div className="calc">
@@ -159,48 +198,54 @@ export function RollSheet({ c, subject, onClose, onResult }: {
           ]} />
         </>}
 
-        {mode === 'result' && roll !== null && s && tgt !== null && <>
-          <div className="calc">
-            <div className={`card-row${hit ? '' : ' fill'}`}>
+        {mode === 'result' && roll !== null && s && rolledTgt !== null && <>
+          <div className={`calc${pickShown ? ' picks' : ''}`}>
+            <div className={`card-row${pickShown ? '' : ' fill'}`}>
               <Illustration />
               <div className="result">
                 <div className="result-line"><span className="sans-display tnum">{pad(roll)}</span><StepTag s={s} /></div>
-                <span className="against sans-label tnum">Против цели {tgt} · {label} {subject.value}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
-                {subject.kind === 'skill' && !isSuccess(s) && <span className="mark-note sans-caption">{markNote}</span>}
+                <span className="against sans-label tnum">Против цели {rolledTgt} · {label} {subject.value}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
+                {markNote && <span className="mark-note sans-caption">{markNote}</span>}
               </div>
             </div>
-            {hit && (
+            {pickShown && (
               <div className="weapon-pick">
                 <span className="sans-label label">Оружие</span>
                 {weapons.length ? (
                   <div className="weapons" role="radiogroup" aria-label="Оружие">
                     {weapons.map(w => (
                       <ListRow key={w.id} role="radio" ariaChecked={w.id === weaponId} selected={w.id === weaponId} name={w.name}
-                        meta={<ValueText value={diceText(w.damage)} muted />} onClick={() => setWeaponId(w.id)} />
+                        meta={<ValueText value={diceText(w.damage)} muted />} onClick={() => pickWeapon(w)} />
                     ))}
                   </div>
                 ) : <span className="sans-label empty">Нет оружия для этого умения в Инвентаре</span>}
               </div>
             )}
+            {pickShown && weapon && hasFire && <Segment label="Режим огня" value={fire.mode} onChange={setMode2}
+              options={[{ value: 'single' as ShotMode, label: 'Выстрел' }, { value: 'burst' as ShotMode, label: 'Очередь', disabled: !!ammo && ammo.cur < 3 }]} />}
+            {pickShown && ammo && (
+              <div className="ammo">
+                <FieldRow label="Патронов" stepper={<Stepper label="Патронов" value={fire.n} min={ammoLo} max={ammoHi} onChange={n => setFire({ ...fire, n })} />} />
+                <span className={`ammo-note sans-caption${noAmmo ? ' signal' : ''}`}>{noAmmo ? 'Нет патронов' : `Останется ${ammo.cur - fire.n} из ${ammo.max}`}</span>
+              </div>
+            )}
           </div>
-          <SheetActions actions={hit
-            ? [{ label: 'Готово', onClick: onClose }, { label: 'Урон', kind: 'primary', disabled: !weapon, onClick: toDamage }]
-            : [{ label: 'Готово', kind: 'primary', onClick: onClose }]} />
+          <SheetActions actions={resultActions} />
         </>}
 
-        {mode === 'damage' && dmg && weapon && <>
+        {mode === 'damage' && dmg && weapon && dmgDice && <>
           <div className="calc damage">
             <div className="damage-result">
               <span className="sans-display tnum total">{dmg.total}</span>
-              <span className="sans-label against tnum">{diceText(weapon.damage)} = {dmg.raw}{dmg.max ? ' (максимум)' : ''}{dmg.armor ? ` · броня −${dmg.armor}` : ''}{ignoreArmor ? ' · точное: броня не действует' : ''}{dmg.raw - dmg.armor < 1 ? ' · не меньше 1' : ''}</span>
-              <div className="dice">{dmg.dice.map((d, i) => <Chip key={i} value={d} />)}</div>
+              <span className="sans-label against tnum">{dmg.hits.length > 1 ? `${dmg.hits.length} × ` : ''}{diceText(dmgDice)} = {dmg.hits.map(h => h.raw).join(' + ')}{dmg.hits[0]?.max ? ' (максимум)' : ''}{armor && !ignoreArmor ? ` · броня −${armor}${dmg.hits.length > 1 ? ' за попадание' : ''}` : ''}{ignoreArmor ? ' · броня не действует' : ''}{dmg.hits.some(h => h.raw - h.armor < 1) ? ' · не меньше 1' : ''}</span>
+              <div className="dice">{dmg.hits.flatMap(h => h.dice).map((d, i) => <Chip key={i} value={d} />)}</div>
             </div>
-            <div className="armor-row">
+            {!ignoreArmor && <div className="armor-row">
               <span className="sans-label">Броня цели</span>
-              <Stepper label="Броня цели" value={ignoreArmor ? 0 : armor} min={0} max={ignoreArmor ? 0 : ARMOR_MAX} onChange={setArmor} />
-            </div>
+              <Stepper label="Броня цели" value={armor} min={0} max={ARMOR_MAX} onChange={setArmor} />
+            </div>}
           </div>
-          <SheetActions actions={[{ label: 'Готово', kind: 'primary', onClick: onClose }]} />
+          <SheetActions actions={[{ label: 'Готово', kind: 'primary', onClick: close }]} />
         </>}
       </div>
     </div>

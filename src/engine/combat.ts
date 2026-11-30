@@ -120,3 +120,21 @@ export function gearPenalty(worn: ArmorPiece[], skill: string): { source: string
 // Защита
 /** Крит. провал защиты: атака попадает с максимальным уроном. Крит. успех защиты бонуса не даёт. */
 export const defenseCritFail = (defense: Step) => defense === 'crit-fail';
+
+// Режим огня в шторке атаки (Вторая очередь, 30 ноября): «Выстрел» / «Очередь». Подавление — не в шторке.
+export type ShotMode = 'single' | 'burst';
+
+/** Режимы для FireMode: у burst-only — только очередь (FireMode скрыт). */
+export const shotModes = (w: FireWeapon): ShotMode[] => weaponModes(w).filter((m): m is ShotMode => m !== 'suppress');
+
+/** Пределы Stepper «Патронов»: выстрел — 1…выстрелов оружия, очередь — 3–5; не больше патронов в оружии. Патронов не хватает — [0, 0]. */
+export function ammoRange(w: FireWeapon, mode: ShotMode, cur: number): [number, number] {
+  const [lo, hi] = mode === 'single' ? [1, w.shots[1]] : AMMO.burst;
+  return cur < lo ? [0, 0] : [lo, Math.min(hi, cur)];
+}
+
+/** Режим и патроны по умолчанию: выстрел — 1, очередь — 3 (у burst-only). */
+export function defaultFire(w: FireWeapon, cur: number): { mode: ShotMode; n: number } {
+  const mode = shotModes(w)[0] ?? 'single';
+  return { mode, n: ammoRange(w, mode, cur)[0] };
+}

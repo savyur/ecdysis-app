@@ -10,8 +10,11 @@ function load(): Character {
     const s = localStorage.getItem(KEY);
     if (s) {
       const c: Character = JSON.parse(s);
-      // Демо из прежней версии: добавить недостающие демо-предметы (оружие, броня).
-      if (c.id === 'demo') c.items = [...c.items, ...DEMO_ITEMS.filter(d => !c.items.some(i => i.id === d.id)).map(i => ({ ...i }))];
+      // Демо из прежней версии: добавить недостающие демо-предметы и патроны к ним.
+      if (c.id === 'demo') {
+        c.items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
+        c.items = [...c.items, ...DEMO_ITEMS.filter(d => !c.items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];
+      }
       return c;
     }
   } catch { /* нет хранилища */ }

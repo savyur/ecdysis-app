@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyStatus, statusWarning } from '../src/engine/status';
+import { applyStatus, statusWarning, armorHit, hpResult, applyHpArmor } from '../src/engine/status';
 import { demoCharacter } from '../src/store/demo';
 const loadDemo = () => structuredClone(demoCharacter());
 
@@ -21,5 +21,34 @@ describe('StatusSheet', () => {
     const r = applyStatus(c, 'wp', -c.wp.cur);
     expect(r.c.wp.cur).toBe(0);
     expect(r.breakdown).toBe('crack');
+  });
+});
+
+describe('StatusSheet: урон по броне', () => {
+  const withArmor = () => {
+    const c = loadDemo();
+    c.items = [...c.items.filter(i => i.id !== 'i-vest'), { id: 'v', refId: 'armor-police-vest', equipped: true }, { id: 'h', refId: 'armor-helmet', equipped: true, usesLeft: 1 }];
+    return c;
+  };
+  it('сильнейшая броня вычитается, прочность −1', () => {
+    const c = withArmor();
+    expect(armorHit(c, -5)).toMatchObject({ armor: 2, usesAfter: 3, damage: 3 });
+    const n = applyHpArmor(c, -5);
+    expect(n.hp.cur).toBe(c.hp.cur - 3);
+    expect(n.items.find(i => i.id === 'v')!.usesLeft).toBe(3);
+  });
+  it('урон не меньше 1', () => {
+    expect(hpResult(withArmor(), -1, true)).toBe(withArmor().hp.cur - 1);
+  });
+  it('разрушенная не принимает; следующая по силе', () => {
+    const c = withArmor();
+    c.items = c.items.map(i => (i.id === 'v' ? { ...i, usesLeft: 0 } : i));
+    expect(armorHit(c, -4)).toMatchObject({ armor: 1, usesAfter: 0, damage: 3 });
+  });
+  it('без галочки и без брони — как обычно', () => {
+    const c = withArmor();
+    expect(hpResult(c, -5, false)).toBe(c.hp.cur - 5);
+    expect(armorHit({ ...loadDemo(), items: [] }, -5)).toBeNull();
+    expect(armorHit(c, 3)).toBeNull();
   });
 });

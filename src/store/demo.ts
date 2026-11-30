@@ -6,8 +6,8 @@ import { SCHEMA_VERSION } from '../data/types';
 const aspects = (vals: Record<AspectId, number>) =>
   Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, { base: v, cur: v }])) as Character['aspects'];
 
-/** Оружие демо-персонажа. */
-export const DEMO_ITEMS = [{ id: 'i-knife', refId: 'combat-knife' }, { id: 'i-revolver', refId: 'revolver' }];
+/** Оружие и броня демо-персонажа. */
+export const DEMO_ITEMS = [{ id: 'i-knife', refId: 'combat-knife' }, { id: 'i-revolver', refId: 'revolver' }, { id: 'i-vest', refId: 'armor-police-vest', equipped: true }];
 
 export function demoCharacter(): Character {
   const skills: Record<string, number> = {};

@@ -6,7 +6,7 @@ import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
 import { markOnFail } from './engine/character';
 import { StatusSheet } from './components/StatusSheet';
-import { applyStatus, type StatusKind } from './engine/status';
+import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 export function App() {
   const [c, update] = useCharacter();
@@ -36,7 +36,7 @@ export function App() {
       </main>
       <TabBar active={tab} onTab={setTab} />
       {free && <FreeRollSheet onClose={closeFree} />}
-      {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={d => update(x => applyStatus(x, status, d).c)} />}
+      {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
         onResult={ok => update(x => markOnFail(x, roll.id, ok))} />}
     </div>

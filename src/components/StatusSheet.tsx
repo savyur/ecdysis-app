@@ -6,27 +6,13 @@ import { wornArmor } from '../engine/armor';
 import { SKILL_BY_ID } from '../data/skills';
 import { aspectName, SectionHead } from './sheet';
 import { Icon } from '../ui/icons';
-import { SheetTop, SheetActions, Stepper, ListRow, Badge, Message } from './kit';
+import { SheetTop, SheetActions, Stepper, ListRow, Badge, Message, ChangeRow } from './kit';
 import type { AspectId, Duration, Effect } from '../data/types';
 
 const TEXT: Record<StatusKind, { title: string; short: string }> = {
   hp: { title: 'Очки здоровья', short: 'ОЗ' },
   wp: { title: 'Очки воли', short: 'ОВ' },
 };
-
-/** ChangeRow без знака Аспекта: «ОЗ 11 → 14». */
-export function ChangeRow({ label, from, to }: { label: string; from: number; to: number }) {
-  return (
-    <div className="change-row">
-      <span className="label sans-label">{label}</span>
-      <span className="values">
-        <span className="from sans-value tnum">{from}</span>
-        <Icon name="ui/arrow-forward" size={20} />
-        <span className="to sans-value tnum">{to}</span>
-      </span>
-    </div>
-  );
-}
 
 /** CheckRow: строка-флажок 44, нажимается вся строка. */
 export function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {

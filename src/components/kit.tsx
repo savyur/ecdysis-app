@@ -113,3 +113,24 @@ export function Stepper({ value, min, max, onChange, sign, label }: {
 }
 
 export const Chip = ({ value }: { value: number | string }) => <span className="chip sans-value tnum">{value}</span>;
+
+/** ChangeRow: Lead (знак), Label, Tag, Values (From → To), Effect (Badge). Без чисел — только Label и Effect. */
+export function ChangeRow({ label, from, to, lead, tag, effect }: {
+  label: string; from?: number; to?: number; lead?: ReactNode; tag?: ReactNode; effect?: number;
+}) {
+  return (
+    <div className="change-row">
+      {lead}
+      <span className="label sans-label">{label}</span>
+      {tag}
+      {from !== undefined && to !== undefined && (
+        <span className="values">
+          <span className="from sans-value tnum">{from}</span>
+          <Icon name="ui/arrow-forward" size={20} />
+          <span className="to sans-value tnum">{to}</span>
+        </span>
+      )}
+      {effect ? <Badge value={effect} /> : null}
+    </div>
+  );
+}

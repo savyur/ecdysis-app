@@ -258,3 +258,13 @@ button.status-chip:active { background: var(--fill-pressed); }
 .item-row .note { color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .item-row .meta { display: flex; gap: var(--space-8); color: var(--text-secondary); }
 .item-row.disabled { opacity: 0.4; }
+
+/* AspectSheet: Body (Pips, ControlRow, Preview); минимум 342; кнопки — промежуток 8 (П17) */
+.aspect-sheet { min-height: 342px; }
+.aspect-sheet .body { width: 100%; flex: 1; display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-8); }
+.aspect-sheet .preview { display: flex; flex-direction: column; }
+.aspect-header.clickable { cursor: pointer; }
+.aspect-header.clickable:active { background: var(--fill-pressed); }
+.aspect-badge.soul { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
+.change-row .tag { margin-right: auto; }
+.change-row:has(.tag) .label { flex: 0 1 auto; }

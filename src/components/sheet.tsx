@@ -92,12 +92,18 @@ export function PipRow({ base, current }: { base: number; current: number }) {
   );
 }
 
-export function AspectHeader({ c, id }: { c: Character; id: AspectId }) {
+/** AspectBadge size=m: круг 32, заливка цветом Аспекта, символ 20. */
+export function AspectBadge({ id }: { id: AspectId }) {
+  return <div className={`aspect-badge${LIGHT_SYMBOL.includes(id) ? ' light' : ''}`} style={{ background: `var(--aspect-${id})` }}><Icon name={aspectIcon(id)} size={20} /></div>;
+}
+
+export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; onOpen?: () => void }) {
   const { base, cur } = c.aspects[id];
   const mod = aspectMod(c.aspects, id);
   return (
-    <div className="aspect-header">
-      <div className={`aspect-badge${LIGHT_SYMBOL.includes(id) ? ' light' : ''}`} style={{ background: 'var(--aspect-current)' }}><Icon name={aspectIcon(id)} size={20} /></div>
+    <div className={`aspect-header${onOpen ? ' clickable' : ''}`} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
+      onClick={onOpen} onKeyDown={onOpen && (e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } })}>
+      <AspectBadge id={id} />
       <div className="info">
         <div className="title-row">
           <span className="sans-section">{ASPECT_NAME[id]}</span>
@@ -116,21 +122,21 @@ export function SkillRow({ skill, value, marked, onClick }: { skill: SkillRef; v
   return <ListRow name={skill.name} mark={marked ? '·' : undefined} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
-export function AspectBlock({ c, id, onSkill }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void }) {
+export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
   const skills = SKILLS.filter(s => s.aspect === id).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   return (
     <div className="aspect-block" style={{ ['--aspect-current' as string]: `var(--aspect-${id})` }}>
-      <AspectHeader c={c} id={id} />
+      <AspectHeader c={c} id={id} onOpen={onAspect && (() => onAspect(id))} />
       <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} marked={c.marks[s.id]} onClick={() => onSkill(s)} />)}</div>
     </div>
   );
 }
 
-export function Aspects({ c, onSkill }: { c: Character; onSkill: (s: SkillRef) => void }) {
+export function Aspects({ c, onSkill, onAspect }: { c: Character; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
   return (
     <section className="aspects">
       <SectionHead title="Аспекты" />
-      {ASPECT_IDS.map(id => <AspectBlock key={id} c={c} id={id} onSkill={onSkill} />)}
+      {ASPECT_IDS.map(id => <AspectBlock key={id} c={c} id={id} onSkill={onSkill} onAspect={onAspect} />)}
     </section>
   );
 }

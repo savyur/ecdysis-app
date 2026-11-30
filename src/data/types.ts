@@ -68,6 +68,7 @@ export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: Aspe
 export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; } // threshold чётный, ≥ 4
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; craft?: string; silent?: boolean; } // silent — Нигилит
 export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }
+export interface SkillRef extends CatalogBase { aspect: AspectId; base: number; typed?: boolean; examples: string; notConfuse: string; against: string; } // глава «Прикладные умения»; base — %; typed — умение с типом (Механика, Утончённость, Наука)
 export interface WeaponAttack { skill: string; damage: string; } // damage «1d10», «1d4-1»: урон зависит от умения атаки
 export interface WeaponRef extends CatalogBase { attacks: WeaponAttack[]; range: string; shots: [number, number]; fire: 'none'|'burst'|'burst-only'; magazine?: number; } // shots [1,3]; range, shots, fire, magazine — для огнестрельной атаки
 export interface ArmorRef extends CatalogBase { value: number; covers: 'body'|'head'|'melee'; penalty?: { skills: string[]; value: -10|-20 }; uses: number; } // прочность: попаданий до разрушения; остаток — ItemInstance.usesLeft

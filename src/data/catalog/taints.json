@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "kind": "taints",
+  "entries": [
+    {
+      "id": "taint-aktinicheskaya-teoplazma",
+      "name": "Актиническая теоплазма",
+      "description": "Вы привлекли к себе внимание одного из блистающих Имён или даже Часов – богов-из-света.\n\nПредмет окружён сиянием, от которого режет в глазах. Теоплазмическая порча.",
+      "aspects": [
+        "lantern"
+      ],
+      "parts": [
+        "Фост",
+        "Трист"
+      ],
+      "ailments": [
+        "ailment-fiksatsiya",
+        "ailment-otchayanie"
+      ],
+      "cure": {
+        "aspect": "knock",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-razmyshleniya-meniskaty",
+        "occult-chernila-uderzhaniya",
+        "occult-ugasanie-i-uteshenie"
+      ]
+    },
+    {
+      "id": "taint-blednyy-strup",
+      "name": "Бледный струп",
+      "description": "Эта книга заражена бледным струпом, фосфоресцирующим грибком, растущим в Лесу наших снов, и попадающим в этот мир посредством вдыхаемых там спор.\n\nКончики моих пальцев распухли и побелели. Вот они уже выстукивают ритм. Эта книга заражена бледным струпом, и там, где грибок разъел оболочку моей души, к ней пристал дуэндразон.\n\nПоверхность этого предмета покрыта пятнами фосфоресцирующего грибка. Бледный струп. Я вижу его слабое свечение, даже когда закрываю глаза. Что-то пахнущее сыростью, древесное оставило свой отпечаток в моей душе.",
+      "aspects": [
+        "nectar",
+        "heart"
+      ],
+      "parts": [
+        "Хор",
+        "Эреб"
+      ],
+      "ailments": [
+        "ailment-duendratizm",
+        "ailment-vestengryur"
+      ],
+      "cure": {
+        "aspect": "scale",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-travy-i-nastoyki",
+        "occult-morovye-misterii",
+        "occult-ochishchenie-i-vozvyshenie",
+        "occult-serp-i-zatmenie"
+      ]
+    },
+    {
+      "id": "taint-vedminy-chervi",
+      "name": "Ведьмины черви",
+      "description": "Миниатюрные личинки с почти что человеческими лицами. К счастью, они редко вырастают до стадии имаго; но даже в виде личинок их шёпот способен доводить до исступления, мешая сосредоточиться.\n\nПриникая к странице, я слышу тихий шёпот. Ведьмин червь!\n\nВедьмины черви корчатся и умирают, когда их касается толика полусвета Мадругады, призванная благодаря силе Белого цветка.",
+      "aspects": [
+        "edge",
+        "moth"
+      ],
+      "parts": [
+        "Шапт",
+        "Вист"
+      ],
+      "ailments": [
+        "ailment-akuziya",
+        "ailment-pamyat-khitina"
+      ],
+      "cure": {
+        "aspect": "winter",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-kholmy-i-loshchiny",
+        "occult-yavleniya-i-znameniya",
+        "occult-shvy-i-pleteniya",
+        "occult-kamennye-rasskazy",
+        "occult-operatsii-i-krovopuskaniya"
+      ]
+    },
+    {
+      "id": "taint-gemogloss",
+      "name": "Гемоглосс",
+      "description": "Если раскрыть эту книгу на нужной странице, я увижу, что слова в ней медленно сочатся кровью. Со временем их становится всё больше.\n\nЯ чувствую зуд в кончиках пальцев. Вот они уже выстукивают ритм. Эта книга заражена гемоглоссами, и там, где паразиты разъели оболочку моей души, к ней пристал дуэндразон.\n\nСлова в этой книге сочатся кровью – она заражена гемоглоссами. Бережно промокая страницы, я вдруг ощущаю беспричинный страх сродни страху темноты – не просто чёрной, но сырой и затхлой.\n\nЧаша знает, откуда берётся кровь. Мотылёк помнит, куда она уходит",
+      "aspects": [
+        "grail"
+      ],
+      "parts": [
+        "Хор",
+        "Эреб"
+      ],
+      "ailments": [
+        "ailment-duendratizm",
+        "ailment-vestengryur"
+      ],
+      "cure": {
+        "aspect": "moth",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-kholmy-i-loshchiny",
+        "occult-yavleniya-i-znameniya",
+        "occult-shvy-i-pleteniya",
+        "occult-kamennye-rasskazy",
+        "occult-operatsii-i-krovopuskaniya"
+      ]
+    },
+    {
+      "id": "taint-nenasytnye-ochi",
+      "name": "Ненасытные очи",
+      "description": "Иногда, если повернуть книгу под определённым углом, я вижу глаза, глядящие на меня с её страниц или переплёта. В темноте они закрываются и вскоре пропадают... но на свету неизбежно появляются вновь.\n\nГлаза. Там. Еле видимые, они лукаво подмигивают мне. Это ненасытные очи. Я всё ещё вижу их, даже сомкнув веки.\n\nПротив ненасытных очей есть верное средство: толика укутывающей тьмы Бархата, призванная благодаря силе Чёрного цветка.\n\nКасательно природы и происхождения ненасытных очей существует немало теорий. Но Бархат – Час тайн, и если расспрашивать её слишком настойчиво, она может лишить нас своего покровительства.",
+      "aspects": [
+        "rose"
+      ],
+      "parts": [
+        "Фет",
+        "Вист"
+      ],
+      "ailments": [
+        "ailment-gisting",
+        "ailment-pamyat-khitina"
+      ],
+      "cure": {
+        "aspect": "moon",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-travy-i-nastoyki",
+        "occult-morovye-misterii",
+        "occult-ochishchenie-i-vozvyshenie",
+        "occult-serp-i-zatmenie"
+      ]
+    },
+    {
+      "id": "taint-proklyatie-pyatogo-glaza",
+      "name": "Проклятие пятого глаза",
+      "description": "Проклятие! Сомнений нет: это проклятие пятого глаза, и теперь оно распахнуло некогда сомкнутое око моей души.\n\nПринцип Сердца поможет притупить злобу проклятия. Существует и менее утончённый метод с использованием принципа Зимы, но после него приходится вычищать ещё и хионическую теоплазму.\n\nВ неярком свете древнего красного светила нам пригождались все наши глаза. Неосторожно открыв их теперь, мы рискуем впустить безжалостное сияние Славы",
+      "aspects": [
+        "forge",
+        "sky"
+      ],
+      "parts": [
+        "Фет",
+        "Фост"
+      ],
+      "ailments": [
+        "ailment-gisting",
+        "ailment-fiksatsiya"
+      ],
+      "cure": {
+        "aspect": "heart",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-tainstva-porogov",
+        "occult-tainstva-nepokorennogo-solntsa",
+        "occult-tainstva-troystvennogo-uzla"
+      ]
+    },
+    {
+      "id": "taint-stenicheskaya-nemoshch",
+      "name": "Стеническая немощь",
+      "description": "Яд? Проклятие? Пожалуй, и то, и другое.\n\nБоль множеством невидимых уколов пронзает мои руки, словно кто-то утыкал их крошечными иглами.\n\nМетод ван Лорена. Приём, отточенный Гервинусом ван Лореном в последние годы существования «Атанора». Даже тогда Дом безмолвия служил более добру, чем злу.",
+      "aspects": [
+        "knock",
+        "scale"
+      ],
+      "parts": [
+        "Здоровье",
+        "Шапт"
+      ],
+      "ailments": [
+        "ailment-dryakhlost",
+        "ailment-akuziya"
+      ],
+      "cure": {
+        "aspect": "edge",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-tainstva-porogov",
+        "occult-tainstva-nepokorennogo-solntsa",
+        "occult-tainstva-troystvennogo-uzla"
+      ]
+    },
+    {
+      "id": "taint-khionicheskaya-teoplazma",
+      "name": "Хионическая теоплазма",
+      "description": "Вы привлекли к себе внимание одного из леденящих Имён либо Часов – а то и какого-нибудь бога-из-Нигде.\n\nБледное сияние обожгло холодом мои руки. Теоплазмическая порча.\n\nНеприятной особенностью хионической теоплазмы является то, что, борясь с ней напрямую, через воззвания к одному из Часов, мы только рискуем сделать её сильнее... поэтому действовать приходится осторожно.",
+      "aspects": [
+        "moon",
+        "winter"
+      ],
+      "parts": [
+        "Здоровье",
+        "Трист"
+      ],
+      "ailments": [
+        "ailment-dryakhlost",
+        "ailment-otchayanie"
+      ],
+      "cure": {
+        "aspect": "rose",
+        "value": 7
+      },
+      "cureSkills": [
+        "occult-razmyshleniya-meniskaty",
+        "occult-chernila-uderzhaniya",
+        "occult-ugasanie-i-uteshenie"
+      ]
+    }
+  ]
+}

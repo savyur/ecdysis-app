@@ -7,6 +7,7 @@
     "build": "npm run tokens && tsc && vite build",
     "preview": "vite preview",
     "tokens": "tsx scripts/tokens.ts",
+    "catalog": "tsx scripts/check-catalog.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },

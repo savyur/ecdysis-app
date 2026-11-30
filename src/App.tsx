@@ -1,6 +1,8 @@
 // Экран игрока: StatusBar сверху, лист в середине, TabBar снизу.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCharacter } from './store/character';
+import type { Store } from './store/db';
+import type { Character } from './data/types';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
 import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
@@ -16,8 +18,8 @@ import { spendAspects, resetToBase } from './engine/spendAspects';
 import type { AspectId } from './data/types';
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
-export function App() {
-  const [c, update] = useCharacter();
+export function App({ initial, store }: { initial: Character; store: Store }) {
+  const [c, update] = useCharacter(initial, store);
   const [tab, setTab] = useState<Tab>('sheet');
   const [roll, setRoll] = useState<RollSubject | null>(null);
   const [free, setFree] = useState(false);

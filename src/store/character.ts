@@ -1,29 +1,51 @@
-// Хранение персонажа на телефоне. Пока localStorage; IndexedDB и очередь правок — следующим шагом.
-import { useCallback, useEffect, useState } from 'react';
+// Персонаж на телефоне: IndexedDB, перенос из прежнего localStorage, демо при первом запуске.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../data/types';
 import { demoCharacter, DEMO_ITEMS } from './demo';
+import { idbStore, kvStore, type Store } from './db';
 
-const KEY = 'ecdysis.character.v1';
+/** Ключ прежней версии (localStorage, до шага 9). */
+export const LEGACY_KEY = 'ecdysis.character.v1';
+const CURRENT = 'current';
 
-function load(): Character {
-  try {
-    const s = localStorage.getItem(KEY);
-    if (s) {
-      const c: Character = JSON.parse(s);
-      // Демо из прежней версии: добавить недостающие демо-предметы и патроны к ним.
-      if (c.id === 'demo') {
-        c.items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
-        c.items = [...c.items, ...DEMO_ITEMS.filter(d => !c.items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];
-      }
-      return c;
-    }
-  } catch { /* нет хранилища */ }
-  return demoCharacter();
+/** Демо из прежней версии: добавить недостающие демо-предметы и патроны к ним. */
+export function upgradeDemo(c: Character): Character {
+  if (c.id !== 'demo') return c;
+  let items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
+  items = [...items, ...DEMO_ITEMS.filter(d => !items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];
+  return { ...c, items };
 }
 
-export function useCharacter() {
-  const [c, setC] = useState<Character>(load);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* нет хранилища */ } }, [c]);
+/**
+ * Текущий персонаж: из хранилища; нет — перенос из localStorage прежней версии; нет и его — демо.
+ * Перенесённый ключ удаляется только после записи в хранилище.
+ */
+export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem' | 'removeItem'>): Promise<Character> {
+  const id = await store.getMeta(CURRENT);
+  const found = id ? await store.get(id) : undefined;
+  if (found) return upgradeDemo(found);
+  let c: Character | undefined;
+  try { const s = legacy?.getItem(LEGACY_KEY); if (s) c = JSON.parse(s) as Character; } catch { /* битая запись */ }
+  c = upgradeDemo(c ?? demoCharacter());
+  await store.put(c); await store.setMeta(CURRENT, c.id);
+  try { legacy?.removeItem(LEGACY_KEY); } catch { /* нет хранилища */ }
+  return c;
+}
+
+/** IndexedDB; если браузер её не даёт (частный режим) — localStorage. */
+export async function openStore(): Promise<Store> {
+  try { return await idbStore(); } catch { return kvStore(localStorage); }
+}
+
+/** Запись — после каждой правки, по очереди: следующая ждёт предыдущую. */
+export function useCharacter(initial: Character, store: Store) {
+  const [c, setC] = useState<Character>(initial);
+  const queue = useRef(Promise.resolve());
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    queue.current = queue.current.then(() => store.put(c)).catch(() => { /* нет места — правка остаётся в памяти */ });
+  }, [c, store]);
   const update = useCallback((f: (c: Character) => Character) => setC(prev => ({ ...f(prev), updatedAt: new Date().toISOString() })), []);
   return [c, update] as const;
 }

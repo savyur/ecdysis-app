@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "armor",
+  "entries": [
+    {
+      "id": "armor-leather",
+      "name": "Кожаная куртка, шинель",
+      "description": "",
+      "value": 1,
+      "covers": "melee",
+      "uses": 3
+    },
+    {
+      "id": "armor-helmet",
+      "name": "Стальная каска",
+      "description": "",
+      "value": 1,
+      "covers": "head",
+      "uses": 3
+    },
+    {
+      "id": "armor-police-vest",
+      "name": "Полицейский жилет 1930-х",
+      "description": "",
+      "value": 2,
+      "covers": "body",
+      "uses": 4
+    },
+    {
+      "id": "armor-trench-plate",
+      "name": "Окопный нагрудник",
+      "description": "",
+      "value": 3,
+      "covers": "body",
+      "uses": 6,
+      "penalty": {
+        "skills": [
+          "dodge"
+        ],
+        "value": -10
+      }
+    },
+    {
+      "id": "armor-knight",
+      "name": "Рыцарский доспех",
+      "description": "",
+      "value": 4,
+      "covers": "body",
+      "uses": 8,
+      "penalty": {
+        "skills": [
+          "dodge",
+          "stealth"
+        ],
+        "value": -20
+      }
+    },
+    {
+      "id": "armor-cuirass",
+      "name": "Кираса пулемётчика",
+      "description": "",
+      "value": 5,
+      "covers": "body",
+      "uses": 6,
+      "penalty": {
+        "skills": [
+          "dodge"
+        ],
+        "value": -20
+      }
+    }
+  ]
+}

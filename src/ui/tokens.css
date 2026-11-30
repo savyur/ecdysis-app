@@ -63,7 +63,6 @@
   --border-default: var(--paper-300);
   --border-strong: var(--neutral-500);
   --border-signal: var(--red-500);
-  --border-signal-strong: var(--red-500);
   --border-focus: var(--ink-800);
   --border-inverse: var(--ink-800);
   --border-aspect: var(--neutral-500);
@@ -88,7 +87,6 @@
   --border-default: var(--neutral-600);
   --border-strong: var(--neutral-400);
   --border-signal: var(--red-300);
-  --border-signal-strong: var(--red-500);
   --border-focus: var(--paper-100);
   --border-inverse: var(--paper-100);
   --border-aspect: rgb(127 115 100 / 0%);
@@ -114,7 +112,6 @@
     --border-default: var(--neutral-600);
     --border-strong: var(--neutral-400);
     --border-signal: var(--red-300);
-    --border-signal-strong: var(--red-500);
     --border-focus: var(--paper-100);
     --border-inverse: var(--paper-100);
     --border-aspect: rgb(127 115 100 / 0%);

@@ -21,6 +21,9 @@
 /* Plate и SectionHead */
 .plate { height: 24px; padding: 0 var(--space-8); display: inline-flex; align-items: center; background: var(--fill-inverse); border: 1px solid var(--border-inverse); color: var(--on-inverse); white-space: nowrap; }
 .plate.signal { background: var(--fill-signal); border-color: var(--border-signal); color: var(--on-signal); }
+/* Plate shape: заливка и обводка одного токена, поэтому острия — обрезка фона (clip-path). Острие 12 × 24. */
+.plate.arrow { padding-right: calc(var(--space-8) + 12px); border: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.plate.hex { padding: 0 calc(var(--space-8) + 12px); border: 0; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
 .section-head { height: 32px; display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--border-inverse); }
 
 /* SheetHeader */
@@ -58,9 +61,10 @@
 
 /* PipRow: 15 точек 16, Band — база, PipFill — текущее */
 .pip-row { position: relative; display: flex; height: 16px; }
-.pip-row .band { position: absolute; left: 0; top: 0; height: 16px; border-radius: var(--radius-full); background: var(--fill-band); }
+.pip-row .band { position: absolute; left: 0; top: 0; height: 16px; background: var(--fill-band); }
 .pip { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; position: relative; }
-.pip .dot { width: 12px; height: 12px; border-radius: var(--radius-full); border: 1px solid var(--border-strong); }
+/* Pip: ромб — квадрат 10 × 10 с поворотом 45°, габарит 14 */
+.pip .dot { width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid var(--border-strong); }
 .pip .dot.filled { border-color: var(--border-aspect); }
 .pip .dot.over { background: var(--fill-signal); border: 2px solid var(--border-signal); }
 .aspect-header .value.over { color: var(--text-signal); }
@@ -104,6 +108,13 @@
 .sheet-top { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
 .sheet-top .grip-row { width: 60px; padding-top: var(--space-4); }
 .sheet-top .grip { height: 4px; border-radius: var(--radius-full); background: var(--text-secondary); }
+.sheet-top .grip-row { position: relative; height: 8px; }
+/* Crest: ромб 24 по центру, на 21 выше SheetTop — лежит на верхней линии шторки */
+.sheet-top .crest { isolation: isolate; position: absolute; left: 50%; top: -21px; width: 24px; height: 24px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: var(--on-inverse); }
+.sheet-top .crest::before { content: ''; position: absolute; inset: 3.5px; transform: rotate(45deg); background: var(--fill-inverse); z-index: -1; }
+.sheet-top .crest.signal { color: var(--on-signal); }
+.sheet-top .crest.signal::before { background: var(--border-signal-strong); }
+.sheet.signal-line { border-top-color: var(--border-signal-strong); }
 .sheet-top .header { width: 100%; height: 32px; display: flex; align-items: center; gap: var(--space-8); }
 .sheet-top .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-primary); }
 .sheet-top .subtitle { width: 100%; color: var(--text-secondary); }
@@ -140,9 +151,14 @@
 .roll-sheet .mark-note { color: var(--text-secondary); }
 
 /* Segment */
-.segment { width: 100%; display: flex; gap: var(--space-4); padding: var(--space-4); background: var(--fill-band); }
-.option { flex: 1; height: 44px; min-width: 48px; padding: 0 var(--space-8); display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: none; color: var(--text-primary); cursor: pointer; }
+.segment { width: 100%; display: flex; gap: var(--space-8); padding: var(--space-4); background: var(--fill-band); }
+.option { white-space: nowrap; flex: 1; height: 44px; min-width: 48px; padding: 0 var(--space-8); display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: none; color: var(--text-primary); cursor: pointer; }
+.option { position: relative; }
 .option.selected { background: var(--bg-card); border-color: var(--border-strong); }
+/* Усики выбранного Option: 4 × 1 по центру высоты, снаружи рамки */
+.option.selected::before, .option.selected::after { content: ''; position: absolute; top: 50%; width: 4px; height: 1px; background: var(--border-strong); }
+.option.selected::before { left: -5px; }
+.option.selected::after { right: -5px; }
 
 /* Tag: tone × shape; обводка 1 у всех, критические залиты */
 .tag { height: 20px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-primary); white-space: nowrap; }

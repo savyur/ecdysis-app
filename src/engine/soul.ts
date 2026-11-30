@@ -1,5 +1,6 @@
 // Душа: расчёты. Источник: Ядро правил → «Душа: расчёты» (28 ноября).
-import type { Character, SoulPart } from '../data/types';
+import type { AspectId, Character, SoulPart } from '../data/types';
+import { CRACK_COVER } from './threshold';
 import { target, step, isSuccess, type Step } from './roll';
 import { knockSoulMod } from './aspects';
 
@@ -114,3 +115,37 @@ export function partCause(c: Character, part: SoulPart): Cause | undefined {
   const d = c.disorders.find(x => x.part === part);
   return d ? { kind: 'disorder', id: d.id } : undefined;
 }
+
+// Лечение (28. Расстройства и недуги): набрать порог Аспекта по правилам сложения; порог списывается.
+// Недобор до 4 закрывает одна трещина (допущение: трещина — в лечимую часть).
+export type CureNeed = { aspect: AspectId; value: number; have: number; short: number };
+export const cureNeed = (c: Character, aspect: AspectId, value: number): CureNeed => {
+  const have = c.aspects[aspect].cur;
+  return { aspect, value, have, short: Math.max(0, value - have) };
+};
+/** Можно лечить: порог набран или недобор до 4 с трещиной. */
+export const canCure = (n: CureNeed, crack: boolean) => n.short === 0 || (crack && n.short <= CRACK_COVER);
+
+function payCure(c: Character, n: CureNeed): Character {
+  return { ...c, aspects: { ...c.aspects, [n.aspect]: { ...c.aspects[n.aspect], cur: Math.max(0, n.have - n.value) } } };
+}
+
+/** Порча вылечена: Аспект −порог, Порча снята, клетка свободна. */
+export function cureTaint(c: Character, part: SoulPart, taintId: string, n: CureNeed, crack: boolean): Character {
+  let next = payCure(c, n);
+  next = { ...next, taints: next.taints.filter(t => !(t.id === taintId && t.part === part)) };
+  return n.short > 0 && crack ? setPartCracks(next, part, partCracks(next, part) + 1) : next;
+}
+
+/** Текущий порог лечения Недуга: свежий — min, за вылазку без лечения +1, до max. */
+export const ailmentCure = (c: Character, part: SoulPart, min: number) => (c.ailments ?? []).find(a => a.part === part)?.cure ?? min;
+export function setAilmentCure(c: Character, part: SoulPart, v: number): Character {
+  return { ...c, ailments: (c.ailments ?? []).map(a => (a.part === part ? { ...a, cure: v } : a)) };
+}
+
+/** Недуг исцелён: Аспект −порог, часть возвращается (Душа +1). */
+export function cureAilment(c: Character, part: SoulPart, n: CureNeed, crack: boolean): Character {
+  const next = restorePart(payCure(c, n), part);
+  return n.short > 0 && crack ? setPartCracks(next, part, 1) : next;
+}
+export { CRACK_COVER as CRACK_COVER_SOUL } from './threshold';

@@ -13,6 +13,8 @@ const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as
 const LEVEL = Object.fromEntries(seed.levels.map(l => [l.id, l])) as Record<string, { name: string; aspectSum: number }>;
 const LIGHT_SYMBOL: AspectId[] = ['sky', 'knock'];
 export const aspectName = (id: AspectId) => ASPECT_NAME[id];
+/** «Новичок 20»: уровень и сумма Аспектов. */
+export const levelText = (c: Character) => (LEVEL[c.level] ? `${LEVEL[c.level].name} ${LEVEL[c.level].aspectSum}` : '');
 export { signed };
 
 export function StatusChip({ label, value, danger, onClick }: { label: string; value: string; danger?: boolean; onClick?: () => void }) {
@@ -21,14 +23,14 @@ export function StatusChip({ label, value, danger, onClick }: { label: string; v
   return onClick ? <button className={cls} onClick={onClick} aria-label={`${label} ${value}`}>{inner}</button> : <div className={cls}>{inner}</div>;
 }
 
-export function StatusBar({ c, onFreeRoll, onStatus }: { c: Character; onFreeRoll?: () => void; onStatus?: (k: 'hp' | 'wp') => void }) {
+export function StatusBar({ c, onFreeRoll, onStatus, onSoul }: { c: Character; onFreeRoll?: () => void; onStatus?: (k: 'hp' | 'wp') => void; onSoul?: () => void }) {
   const soul = c.soul.whole;
   return (
     <div className="status-bar">
       <div className="chips">
         <StatusChip label="ОЗ" value={`${c.hp.cur} / ${hpMax(c)}`} danger={c.hp.cur <= 2} onClick={onStatus && (() => onStatus('hp'))} />
         <StatusChip label="ОВ" value={`${c.wp.cur} / ${wpMax(c)}`} onClick={onStatus && (() => onStatus('wp'))} />
-        <StatusChip label="Душа" value={`${soul} / 9`} danger={soul <= 3} />
+        <StatusChip label="Душа" value={`${soul} / 9`} danger={soul <= 3} onClick={onSoul} />
         <button className="free-roll" aria-label="Свободный бросок" onClick={onFreeRoll} disabled={!onFreeRoll}><Icon name="ui/die" /></button>
       </div>
     </div>
@@ -44,7 +46,7 @@ export function SectionHead({ title, action }: { title: string; action?: ReactNo
   return <div className="section-head"><Plate shape="arrow">{title}</Plate>{action}</div>;
 }
 
-export function SheetHeader({ c }: { c: Character }) {
+export function SheetHeader({ c, onMenu }: { c: Character; onMenu?: () => void }) {
   const level = LEVEL[c.level];
   return (
     <div className="sheet-header">
@@ -53,7 +55,7 @@ export function SheetHeader({ c }: { c: Character }) {
         <span className="level sans-section tnum">{level ? `${level.name} · ${level.aspectSum}` : ''}</span>
         <div className="tools">
           <button className="icon-button" aria-label="Правка" disabled><Icon name="ui/edit" /></button>
-          <button className="icon-button" aria-label="Меню" disabled><Icon name="ui/menu" /></button>
+          <button className="icon-button" aria-label="Меню" disabled={!onMenu} onClick={onMenu}><Icon name="ui/menu" /></button>
         </div>
       </div>
       <div className="name sans-display">{c.name}</div>

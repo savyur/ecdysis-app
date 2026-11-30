@@ -159,3 +159,25 @@ export function FieldRow({ lead, label, tone = 'normal', avail, stepper }: {
     </div>
   );
 }
+
+/** MenuItem: строка меню 44, обводка border/strong, ромб 12 на левой рамке (ар-деко, 30 ноября). */
+export function MenuItem({ name, onClick, disabled }: { name: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button className="menu-item" onClick={onClick} disabled={disabled}>
+      <span className="pip" aria-hidden="true" />
+      <span className="label sans-label">{name}</span>
+    </button>
+  );
+}
+
+/** PageHeader: шапка экрана-режима. Bar 56: Back, Title; сверху safe/top. */
+export function PageHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+  return (
+    <header className="page-header">
+      <div className="bar">
+        {onBack && <button className="icon-button" aria-label="Назад" onClick={onBack}><Icon name="ui/arrow-back" /></button>}
+        <span className="title sans-title">{title}</span>
+      </div>
+    </header>
+  );
+}

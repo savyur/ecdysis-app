@@ -79,5 +79,5 @@ export interface MemoryRef extends CatalogBase { aspects: AspectValues; }
 export interface CureRef { aspect: AspectId; value?: number; min?: number; max?: number; } // Порча: value (7); Недуг: min–max (5–9), порог растёт на 1 за вылазку
 export interface TaintRef extends CatalogBase { aspects: AspectId[]; parts: [SoulPart, SoulPart]; ailments: string[]; cure: CureRef; cureSkills: string[]; } // ailments — id в ailments.json; cureSkills — Навыки (occult.json) из карточки; description — цитаты карточки
 export interface AilmentRef extends CatalogBase { aspect: AspectId; part: SoulPart; causes: string[]; cure: CureRef; mask: string; effect: string; } // causes — id в taints.json; mask и effect — глава 28; description — цитаты карточки
-export interface DisorderRef extends CatalogBase { category: string; part: SoulPart; flare: string; }
-export interface ManifestationRef extends CatalogBase { part: SoulPart; effects: string[]; }
+export interface DisorderRef extends CatalogBase { categories: ('violence'|'helplessness')[]; part: SoulPart; flare: string; } // глава 28; flare — эффект Обострения (последний абзац), может быть пуст
+export interface ManifestationRef extends CatalogBase { part: SoulPart; } // глава 27, «Проявления по частям»; name — проявление, description — что даёт

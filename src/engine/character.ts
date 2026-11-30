@@ -73,3 +73,8 @@ export function markOnFail(c: Character, id: string, success: boolean): Characte
   if (success) return c;
   return { ...c, marks: { ...c.marks, [id]: true } };
 }
+
+/** Списать патроны из оружия (предмет Инвентаря). Нет патронов у предмета — без изменений. */
+export function spendItemAmmo(c: Character, itemId: string, n: number): Character {
+  return { ...c, items: c.items.map(i => (i.id === itemId && i.ammo ? { ...i, ammo: { ...i.ammo, cur: Math.max(0, i.ammo.cur - n) } } : i)) };
+}

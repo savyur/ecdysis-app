@@ -4,7 +4,8 @@ import { useCharacter } from './store/character';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
 import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
-import { markOnFail } from './engine/character';
+import { markOnFail, spendItemAmmo } from './engine/character';
+import { spendWill } from './engine/will';
 import { StatusSheet } from './components/StatusSheet';
 import { AspectSheet } from './components/AspectSheet';
 import { changeAspect, toBase } from './engine/aspectChange';
@@ -55,7 +56,9 @@ export function App() {
         onReset={ids => update(x => ({ ...x, aspects: resetToBase(x.aspects, ids) }))} />}
       {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
-        onResult={ok => update(x => markOnFail(x, roll.id, ok))} />}
+        onResult={ok => update(x => markOnFail(x, roll.id, ok))}
+        onAmmo={(id, n) => update(x => spendItemAmmo(x, id, n))}
+        onWill={n => update(x => spendWill(x, n).c)} />}
     </div>
   );
 }

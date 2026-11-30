@@ -132,3 +132,27 @@ describe('Износ брони', () => {
     expect(ARMOR_BY_ID['armor-police-vest'].uses).toBe(4);
   });
 });
+
+import { shotModes, ammoRange, defaultFire } from '../src/engine/combat';
+describe('FireMode и патроны в шторке атаки', () => {
+  it('Режимы: револьвер — выстрел, ПП — выстрел и очередь, пулемёт — только очередь', () => {
+    expect(shotModes(W.revolver)).toEqual(['single']);
+    expect(shotModes(W.smg)).toEqual(['single', 'burst']);
+    expect(shotModes(W.lmg)).toEqual(['burst']);
+  });
+  it('Выстрел: 1…выстрелов оружия, не больше патронов', () => {
+    expect(ammoRange(W.smg, 'single', 20)).toEqual([1, 3]);
+    expect(ammoRange(W.smg, 'single', 2)).toEqual([1, 2]);
+    expect(ammoRange(W.smg, 'single', 0)).toEqual([0, 0]);
+  });
+  it('Очередь: 3–5, патронов < 3 — нельзя', () => {
+    expect(ammoRange(W.smg, 'burst', 20)).toEqual([3, 5]);
+    expect(ammoRange(W.smg, 'burst', 4)).toEqual([3, 4]);
+    expect(ammoRange(W.smg, 'burst', 2)).toEqual([0, 0]);
+  });
+  it('По умолчанию: выстрел 1, у burst-only — очередь 3', () => {
+    expect(defaultFire(W.smg, 20)).toEqual({ mode: 'single', n: 1 });
+    expect(defaultFire(W.lmg, 20)).toEqual({ mode: 'burst', n: 3 });
+    expect(defaultFire(W.revolver, 0)).toEqual({ mode: 'single', n: 0 });
+  });
+});

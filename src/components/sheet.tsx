@@ -35,12 +35,13 @@ export function StatusBar({ c, onFreeRoll, onStatus }: { c: Character; onFreeRol
   );
 }
 
-export function Plate({ children, signal }: { children: ReactNode; signal?: boolean }) {
-  return <span className={`plate sans-section${signal ? ' signal' : ''}`}>{children}</span>;
+/** Plate: tone × shape. rect — прямоугольник, arrow — острие справа, hex — острия с двух сторон (острие 12 × 24). */
+export function Plate({ children, signal, shape = 'rect' }: { children: ReactNode; signal?: boolean; shape?: 'rect' | 'arrow' | 'hex' }) {
+  return <span className={`plate sans-section ${shape}${signal ? ' signal' : ''}`}>{children}</span>;
 }
 
 export function SectionHead({ title, action }: { title: string; action?: ReactNode }) {
-  return <div className="section-head"><Plate>{title}</Plate>{action}</div>;
+  return <div className="section-head"><Plate shape="arrow">{title}</Plate>{action}</div>;
 }
 
 export function SheetHeader({ c }: { c: Character }) {
@@ -57,7 +58,7 @@ export function SheetHeader({ c }: { c: Character }) {
       </div>
       <div className="name sans-display">{c.name}</div>
       <div className="profession sans-label trim">{c.profession}</div>
-      {c.temptation && <div className="temptation"><span className="sans-section">Соблазн</span><Plate signal>{c.temptation}</Plate></div>}
+      {c.temptation && <div className="temptation"><span className="sans-section">Соблазн</span><Plate signal shape="hex">{c.temptation}</Plate></div>}
     </div>
   );
 }

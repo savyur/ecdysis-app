@@ -5,12 +5,14 @@ import { Icon } from '../ui/icons';
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 /** SheetTop: GripRow, Header (Back, Lead, Title, Close), Subtitle. */
-export function SheetTop({ title, subtitle, onBack, lead, onClose }: {
-  title: string; subtitle?: string; onBack?: () => void; lead?: ReactNode; onClose: () => void;
+export type Handle = 'grip' | 'crest' | 'crestSignal';
+/** handle: grip — ручка; crest — гребень-ромб «!» на верхней линии; crestSignal — красный, после первого нажатия удаления. */
+export function SheetTop({ title, subtitle, onBack, lead, onClose, handle = 'grip' }: {
+  title: string; subtitle?: string; onBack?: () => void; lead?: ReactNode; onClose: () => void; handle?: Handle;
 }) {
   return (
     <div className="sheet-top">
-      <div className="grip-row"><div className="grip" /></div>
+      <div className="grip-row">{handle === 'grip' ? <div className="grip" /> : <span className={`crest sans-badge${handle === 'crestSignal' ? ' signal' : ''}`} aria-hidden="true">!</span>}</div>
       <div className="header">
         {onBack && <button className="icon-button" aria-label="Назад" onClick={onBack}><Icon name="ui/arrow-back" /></button>}
         {lead}

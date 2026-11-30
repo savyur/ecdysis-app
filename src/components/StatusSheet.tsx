@@ -6,23 +6,13 @@ import { wornArmor } from '../engine/armor';
 import { SKILL_BY_ID } from '../data/skills';
 import { aspectName, SectionHead } from './sheet';
 import { Icon } from '../ui/icons';
-import { SheetTop, SheetActions, Stepper, ListRow, Badge, Message, ChangeRow } from './kit';
+import { SheetTop, SheetActions, Stepper, ListRow, Badge, Message, ChangeRow, CheckRow } from './kit';
 import type { AspectId, Duration, Effect } from '../data/types';
 
 const TEXT: Record<StatusKind, { title: string; short: string }> = {
   hp: { title: 'Очки здоровья', short: 'ОЗ' },
   wp: { title: 'Очки воли', short: 'ОВ' },
 };
-
-/** CheckRow: строка-флажок 44, нажимается вся строка. */
-export function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button className="check-row" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}>
-      <span className="label sans-label">{label}</span>
-      <span className={`checkbox${checked ? ' checked' : ''}`}>{checked && <Icon name="ui/check" size={20} />}</span>
-    </button>
-  );
-}
 
 const DURATION: Record<Duration, string> = {
   'next-roll': 'следующий бросок', turn: 'ход', scene: 'сцена', sortie: 'вылазка', 'until-sleep': 'до сна', 'until-removed': 'до снятия',

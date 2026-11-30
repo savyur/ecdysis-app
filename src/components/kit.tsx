@@ -24,7 +24,7 @@ export function SheetTop({ title, subtitle, onBack, lead, onClose, handle = 'gri
   );
 }
 
-export type Action = { label: string; icon?: string; kind?: 'primary' | 'quiet' | 'signal'; disabled?: boolean; onClick: () => void };
+export type Action = { label: string; icon?: string; kind?: 'primary' | 'quiet' | 'signal' | 'slot'; disabled?: boolean; onClick: () => void };
 
 /** SheetActions: Warning и Actions (Tertiary, Secondary — quiet; Primary — primary). */
 export function SheetActions({ warning, actions, tight }: { warning?: string; actions: Action[]; tight?: boolean }) {
@@ -131,6 +131,31 @@ export function ChangeRow({ label, from, to, lead, tag, effect }: {
         </span>
       )}
       {effect ? <Badge value={effect} /> : null}
+    </div>
+  );
+}
+
+/** CheckRow: строка-флажок 44, нажимается вся строка. */
+export function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button className="check-row" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}>
+      <span className="label sans-label">{label}</span>
+      <span className={`checkbox${checked ? ' checked' : ''}`}>{checked && <Icon name="ui/check" size={20} />}</span>
+    </button>
+  );
+}
+
+
+/** FieldRow: Lead, Label, Stepper, Avail («из N»); tone normal / zero / short. */
+export function FieldRow({ lead, label, tone = 'normal', avail, stepper }: {
+  lead?: ReactNode; label: string; tone?: 'normal' | 'zero' | 'short'; avail?: number; stepper: ReactNode;
+}) {
+  return (
+    <div className={`field-row ${tone}`}>
+      {lead}
+      <span className="label sans-label">{label}</span>
+      {stepper}
+      {avail !== undefined && <span className="avail"><span className="sans-label of">из</span><span className="sans-value tnum max">{avail}</span></span>}
     </div>
   );
 }

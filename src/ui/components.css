@@ -240,7 +240,7 @@ button.status-chip:active { background: var(--fill-pressed); }
 .armor-note { padding: 0 var(--space-12); color: var(--text-secondary); }
 
 /* CheckRow и Checkbox 24: нажимается строка */
-.check-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-12); border: 1px solid var(--border-strong); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
+.check-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-12); border: 1px solid var(--border-default); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
 .check-row:active { background: var(--fill-pressed); }
 .check-row .label { flex: 1; min-width: 0; }
 .checkbox { width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-strong); }
@@ -268,3 +268,29 @@ button.status-chip:active { background: var(--fill-pressed); }
 .aspect-badge.soul { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
 .change-row .tag { margin-right: auto; }
 .change-row:has(.tag) .label { flex: 0 1 auto; }
+
+/* SpendSheet: высота по содержимому, Body прокручивается; all — на весь экран */
+.spend-sheet { max-height: 100dvh; }
+.spend-sheet.all { height: 100dvh; padding-top: calc(var(--safe-top) + var(--space-8)); }
+.spend-sheet .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0; }
+.spend-sheet .crack { width: 100%; }
+.picker { width: 100%; display: flex; flex-wrap: wrap; row-gap: var(--space-8); padding: var(--space-8) 0; }
+
+/* AspectPick: ячейка 44, знак 32; selected — плашка fill/band с рамкой */
+.aspect-pick { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid transparent; padding: 0; cursor: pointer; }
+.aspect-pick:active { background: var(--fill-pressed); }
+.aspect-pick.selected { background: var(--fill-band); border-color: var(--border-strong); }
+.aspect-pick.zero:not(.selected) .aspect-badge { opacity: 0.4; }
+
+/* FieldRow: Lead, Label, Stepper, Avail; zero — приглушённо; short — «из N» сигналом */
+.field-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); }
+.field-row .label { flex: 1; min-width: 0; color: var(--text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.field-row .stepper { width: 144px; }
+.field-row .avail { width: 40px; display: flex; gap: var(--space-4); align-items: baseline; justify-content: flex-end; }
+.field-row .of { color: var(--text-secondary); }
+.field-row .max { color: var(--text-primary); }
+.field-row.zero .label, .field-row.zero .max { color: var(--text-secondary); }
+.field-row.short .of, .field-row.short .max { color: var(--text-signal); }
+
+/* Button slot: пунктир, «добавить строку» */
+.button.slot { border-style: dashed; color: var(--text-secondary); }

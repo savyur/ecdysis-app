@@ -132,10 +132,10 @@ export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: As
   );
 }
 
-export function Aspects({ c, onSkill, onAspect }: { c: Character; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
+export function Aspects({ c, onSkill, onAspect, onSpend }: { c: Character; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void; onSpend?: () => void }) {
   return (
     <section className="aspects">
-      <SectionHead title="Аспекты" />
+      <SectionHead title="Аспекты" action={onSpend && <button className="icon-button head-action" aria-label="Потратить Принципы" onClick={onSpend}><Icon name="ui/plus" /></button>} />
       {ASPECT_IDS.map(id => <AspectBlock key={id} c={c} id={id} onSkill={onSkill} onAspect={onAspect} />)}
     </section>
   );

@@ -11,8 +11,8 @@ const TAG = { overflow: { tone: 'signal', label: 'Избыток' }, alien: { to
 /** Знак Души для предпросмотра (aspect=soul): заливка fill/inverse, звезда on/inverse. */
 const SoulBadge = () => <div className="aspect-badge soul"><Icon name="ui/soul" size={20} /></div>;
 
-export function AspectSheet({ c, id, onClose, onApply, onReset }: {
-  c: Character; id: AspectId; onClose: () => void; onApply: (delta: number) => void; onReset: () => void;
+export function AspectSheet({ c, id, onClose, onApply, onReset, onSpend }: {
+  c: Character; id: AspectId; onClose: () => void; onApply: (delta: number) => void; onReset: () => void; onSpend: () => void;
 }) {
   const [delta, setDelta] = useState(0);
   useEffect(() => {
@@ -51,8 +51,7 @@ export function AspectSheet({ c, id, onClose, onApply, onReset }: {
         </div>
         <SheetActions tight actions={[
           { label: 'К базе', disabled: cur === base, onClick: () => { onReset(); onClose(); } },
-          // «Потратить» откроет шторку траты (SpendSheet) — следующий PR.
-          { label: 'Потратить', disabled: true, onClick: () => {} },
+          { label: 'Потратить', onClick: onSpend },
           { label: 'Применить', kind: 'primary', disabled: delta === 0, onClick: () => { onApply(delta); onClose(); } },
         ]} />
       </div>

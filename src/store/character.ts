@@ -1,7 +1,7 @@
 // Персонаж на телефоне: IndexedDB, перенос из прежнего localStorage, демо при первом запуске.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../data/types';
-import { demoCharacter, DEMO_ITEMS } from './demo';
+import { demoCharacter, DEMO_ITEMS, DEMO_BONDS } from './demo';
 import { idbStore, kvStore, type Store } from './db';
 import { LEGACY_WEAPON_ID } from '../data/weapons';
 
@@ -21,7 +21,8 @@ export function upgradeDemo(c0: Character): Character {
   if (c.id !== 'demo') return c;
   let items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
   items = [...items, ...DEMO_ITEMS.filter(d => !items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];
-  return { ...c, items };
+  const bonds = c.bonds.length ? c.bonds : DEMO_BONDS.map(b => ({ ...b }));
+  return { ...c, items, bonds };
 }
 
 /**

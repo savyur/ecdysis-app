@@ -136,9 +136,10 @@ export function ChangeRow({ label, from, to, lead, tag, effect }: {
 }
 
 /** CheckRow: строка-флажок 44, нажимается вся строка. */
-export function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+/** signal — отмеченная строка с рамкой border/signal (Порча, последствие части Души). */
+export function CheckRow({ label, checked, onChange, signal }: { label: string; checked: boolean; onChange: (v: boolean) => void; signal?: boolean }) {
   return (
-    <button className="check-row" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}>
+    <button className={`check-row${signal && checked ? ' signal' : ''}`} role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}>
       <span className="label sans-label">{label}</span>
       <span className={`checkbox${checked ? ' checked' : ''}`}>{checked && <Icon name="ui/check" size={20} />}</span>
     </button>

@@ -317,3 +317,43 @@ button.status-chip:active { background: var(--fill-pressed); }
 .page-header .bar { height: 56px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--page-margin); border-bottom: 2px solid var(--border-inverse); }
 .page-header .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-primary); }
 .screen-content > .card-content { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; }
+
+/* Экран Души: SoulTrack (промежуток 12), SoulPart 109 × 96, сетка 3 × 3 (промежуток 8) */
+.soul { display: flex; flex-direction: column; gap: var(--card-gap); }
+.soul-track { display: flex; flex-direction: column; gap: var(--space-12); }
+.soul-track .head { height: 44px; display: flex; align-items: center; justify-content: space-between; }
+.soul-track .score { display: flex; gap: var(--space-4); align-items: baseline; color: var(--text-primary); }
+.soul-track .check { height: 44px; display: flex; align-items: center; gap: var(--space-8); }
+.soul-track .note { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); align-items: center; }
+.soul-track .note .pair { display: inline-flex; gap: var(--space-8); align-items: center; color: var(--text-primary); }
+.soul-track .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.soul-part { height: 96px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8); background: var(--bg-card); border: 1px solid var(--border-default); text-align: left; color: var(--text-primary); }
+.soul-part:active { background: var(--fill-pressed); }
+.soul-part .top { height: 32px; display: flex; gap: var(--space-8); align-items: center; }
+.soul-part .aspects { display: flex; flex-direction: row; gap: var(--space-4); }
+.soul-part .name { height: 12px; line-height: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.soul-part.cast .name { color: var(--text-secondary); }
+.soul-part .bottom { height: 20px; display: flex; align-items: center; min-width: 0; }
+.soul-part .cracks { display: flex; gap: var(--space-4); }
+.soul-part .status { color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.aspect-badge.s { width: 16px; height: 16px; }
+.soul-badge { width: 32px; height: 32px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--fill-inverse); border: 1px solid var(--border-inverse); color: var(--on-inverse); }
+.soul-badge.cast { background: none; border-color: var(--border-default); color: var(--text-secondary); }
+.soul-crack { width: 16px; height: 16px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); }
+.soul-crack.cracked { background: var(--fill-signal); border-color: var(--border-signal); }
+.soul-crack.taint { border-color: var(--border-signal); }
+.soul-crack.taint::before { content: ''; width: 8px; height: 8px; background: var(--fill-signal); }
+
+/* SoulPartSheet: тело с прокруткой, Порчи, отвод трещины, последствие (30 ноября). */
+.check-row.signal { border-color: var(--border-signal); }
+.soul-part-sheet { max-height: calc(100dvh - var(--space-48)); }
+.soul-part-sheet .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--space-16); padding-bottom: var(--space-8); }
+.soul-part-sheet .group { display: flex; flex-direction: column; gap: var(--space-8); }
+.soul-part-sheet .checks { display: flex; flex-direction: column; gap: var(--space-8); }
+.soul-part-sheet .deflect { display: flex; flex-direction: column; gap: var(--space-8); border-top: 1px solid var(--border-default); padding-top: var(--space-8); }
+.soul-part-sheet .deflect .sheet-actions .actions { padding-bottom: 0; }
+.soul-part-sheet .bond-pick { display: flex; flex-direction: column; gap: var(--space-8); }
+.soul-part-sheet .bond-pick .label { color: var(--text-secondary); }
+.soul-note { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); }
+.soul-note p { margin: 0; }
+.text-link { background: none; border: 0; padding: 0; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }

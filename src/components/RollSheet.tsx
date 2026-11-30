@@ -7,11 +7,14 @@ import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Steppe
 import type { Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
 import { skillMods } from '../engine/character';
-import { burnoutMod, canReroll, rerollCost } from '../engine/will';
+import { burnoutMod, canReroll, rerollCost, BURNOUT, BURNOUT_AT } from '../engine/will';
+import { knockSoulMod } from '../engine/aspects';
 import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
-export type RollSubject = { kind: 'skill'; id: string; name: string; value: number } | { kind: 'stat'; id: string; name: string; value: number };
+export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number }
+  | { kind: 'soul'; id: 'soul'; name: string; value: number }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки
+  | { kind: 'will'; id: 'will'; name: string; value: number };  // Сжечь Волю: value не нужен, цель = N ОВ × 5
 
 const SITUATION = [-20, -10, 0, 10, 20];
 // Перенос из kind: critSuccess → inverse, success → strong, fail → default, critFail → signal.
@@ -63,10 +66,13 @@ const ammoOf = (c: Character, w: Weapon) => (w.magazine !== undefined ? itemOf(c
  * onResult — итог проверки, один раз при закрытии (после переброса — итог переброса).
  * onAmmo — списать патроны из предмета; onWill — потратить ОВ (переброс).
  */
-export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
+export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBack }: {
   c: Character; subject: RollSubject; onClose: () => void; onResult: (success: boolean) => void;
-  onAmmo?: (itemId: string, n: number) => void; onWill?: (n: number) => void;
+  onAmmo?: (itemId: string, n: number) => void; onWill?: (n: number) => void; onBack?: () => void;
 }) {
+  const will = subject.kind === 'will';
+  // Сжечь Волю: N от 1 до ОВ − 1; ОВ после траты ≤ 2 — выгорание −10.
+  const [burn, setBurn] = useState(() => Math.max(1, Math.min(3, c.wp.cur - 1)));
   const [mode, setMode] = useState<'setup' | 'manual' | 'result' | 'damage'>('setup');
   const [situation, setSituation] = useState(0);
   const attack = subject.kind === 'skill' && ATTACK_SKILLS.includes(subject.id);
@@ -95,21 +101,26 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   const k = ATTACK_KIND[kind];
   const kindMod: Mod | undefined = attack && k.source ? { source: k.source, value: k.value } : undefined;
   const situational: Mod[] = [...(kindMod ? [kindMod] : []), ...(situation ? [{ source: 'Ситуация', value: situation }] : [])];
-  const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id) : [burnoutMod(c)].filter((m): m is Mod => !!m);
+  const knock = subject.kind === 'soul' ? knockSoulMod(c.aspects) : 0;
+  const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id)
+    : will ? (c.wp.cur - burn <= BURNOUT_AT ? [BURNOUT] : [])
+    : [...(knock ? [{ source: 'Стук', value: knock }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);
+  const value = will ? burn * 5 : subject.value;
   const sourceMods: Mod[] = baseMods.map(m => ({ source: m.source === 'aspect' && ref ? aspectName(ref.aspect) : sourceName(m.source), value: m.value }));
   const shown: Mod[] = [...sourceMods, ...situational];
   const unlocked = !!ref && c.aspects[ref.aspect].cur > c.aspects[ref.aspect].base;
-  const tgt = target(subject.value, [...baseMods, ...situational], unlocked);
+  const tgt = target(value, [...baseMods, ...situational], unlocked);
   // Сумма умения и модификаторов 0 или ниже — бросок невозможен (Ядро → «Цель»).
   const blocks = (sit: number, kd: AttackKind = kind) => {
     const km = attack && ATTACK_KIND[kd].source ? [{ source: ATTACK_KIND[kd].source!, value: ATTACK_KIND[kd].value }] : [];
     const all = [...baseMods, ...km, ...(sit ? [{ source: 'Ситуация', value: sit }] : [])];
-    return subject.value + modSum(all) <= 0;
+    return value + modSum(all) <= 0;
   };
-  const floorHit = subject.value > 0 && blocks(situation);
-  const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.id;
+  const floorHit = value > 0 && blocks(situation);
+  const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.kind === 'soul' ? 'Душа' : will ? 'ОВ × 5' : subject.id;
 
-  const finish = (r: number) => { setRoll(r); setRolledTgt(tgt); setMode('result'); };
+  // Сжечь Волю: ОВ тратятся при броске, при любом исходе.
+  const finish = (r: number) => { if (will) onWill?.(burn); setRoll(r); setRolledTgt(tgt); setMode('result'); };
 
   const parsed = text === '' ? null : Number(text) === 0 ? 100 : Number(text);
   const manualOk = parsed !== null && parsed >= 1 && parsed <= 100 && text.length <= 3;
@@ -122,7 +133,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   const close = () => {
     if (mode === 'result' || mode === 'damage') {
       if (mode === 'result' && weapon) spendAmmo();
-      if (s && subject.kind === 'skill') onResult(isSuccess(s));
+      if (s && subject.kind !== 'stat') onResult(isSuccess(s));
     }
     onClose();
   };
@@ -138,7 +149,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
     setDmgRolls(rollVolley(weapon, fire.mode, ammo ? fire.n : 1)); setArmor(0); setMode('damage');
   };
   // Переброс за ОВ: провал (не критический), один раз, ОВ > 0; цена 1d4 списывается сразу.
-  const showReroll = s !== null && canReroll(s, willSpent !== null, c);
+  const showReroll = !will && s !== null && canReroll(s, willSpent !== null, c);
   const reroll = () => { const n = rerollCost(); onWill?.(n); setWillSpent(n); setRoll(d100()); };
   const pickShown = attack && (hit || (s !== null && weapons.some(w => ammoOf(c, w))));
   const noAmmo = !!ammo && fire.n === 0;
@@ -150,7 +161,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   const dmgDice = weapon && fire.mode === 'burst' ? { ...weapon.damage, count: weapon.damage.count * BURST_DICE } : weapon?.damage;
   const markText = s === 'crit-fail' && attack ? 'Осечка или оружие выпало — решает мастер. Отметка поставлена: +5% между вылазками' : 'Отметка поставлена: +5% между вылазками';
   const spentText = willSpent !== null ? `Потрачено ${willSpent} ОВ` : '';
-  const markNote = s && subject.kind === 'skill' && !isSuccess(s) ? (spentText ? `${spentText}. ${markText}` : markText) : spentText;
+  const markNote = will && s ? `Потрачено ${burn} ОВ. ${isSuccess(s) ? 'Трещина отведена' : 'Трещина стоит'}`
+    : s && subject.kind === 'skill' && !isSuccess(s) ? (spentText ? `${spentText}. ${markText}` : markText) : spentText;
   const resultActions: Action[] = hit
     ? [{ label: 'Готово', onClick: close }, { label: 'Урон', kind: 'primary', disabled: !weapon || noAmmo, onClick: toDamage }]
     : [...(showReroll ? [{ label: 'Переброс · 1d4 ОВ', onClick: reroll }] : []), { label: 'Готово', kind: 'primary' as const, onClick: close }];
@@ -158,7 +170,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   return (
     <div className="overlay" onClick={close}>
       <div className={`sheet roll-sheet${attack ? ' attack' : ''}`} role="dialog" aria-modal="true" aria-label={subject.name} onClick={e => e.stopPropagation()}>
-        <SheetTop title={subject.name} onClose={close} />
+        <SheetTop title={subject.name} onClose={close} onBack={mode === 'setup' ? onBack : undefined} />
 
         {mode === 'setup' && <>
           <div className="calc">
@@ -168,7 +180,9 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
                 <div className="target-number tnum">
                   {tgt === null ? <span className="sans-title">Нельзя</span> : <><span className="sans-display">{tgt}</span><span className="sans-title">%</span></>}
                 </div>
-                <Formula base={subject.value} mods={sourceMods} label={label} situation={situation} kind={kindMod} />
+                {will ? <div className="formula sans-label"><span className="group tnum">{burn} ОВ × 5 = {burn * 5}</span>
+                  {sourceMods.map(m => <span className="group" key={m.source}>· {m.source} <Badge value={m.value} /></span>)}</div>
+                  : <Formula base={value} mods={sourceMods} label={label} situation={situation} kind={kindMod} />}
                 {tgt === null && (floorHit
                   ? <span className="warning sans-caption">Цель 0 или ниже — бросок невозможен</span>
                   : <span className="sans-label against">Нужно преимущество +20 или Аспект выше базы</span>)}
@@ -176,7 +190,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
             </div>
             {attack && <Segment label="Вид атаки" value={kind} onChange={setKind}
               options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} />}
-            <Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} />
+            {will ? <FieldRow label="ОВ" stepper={<Stepper label="ОВ" value={burn} min={1} max={Math.max(1, c.wp.cur - 1)} onChange={setBurn} />} />
+              : <Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} />}
           </div>
           <SheetActions actions={[
             { label: 'Ввести вручную', icon: 'ui/edit', disabled: tgt === null, onClick: () => { setText(''); setMode('manual'); } },
@@ -206,7 +221,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
               <Illustration />
               <div className="result">
                 <div className="result-line"><span className="sans-display tnum">{pad(roll)}</span><StepTag s={s} /></div>
-                <span className="against sans-label tnum">Против цели {rolledTgt} · {label} {subject.value}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
+                <span className="against sans-label tnum">Против цели {rolledTgt} · {will ? `${burn} ОВ × 5` : `${label} ${value}`}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
                 {markNote && <span className="mark-note sans-caption">{markNote}</span>}
               </div>
             </div>

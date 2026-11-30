@@ -95,8 +95,9 @@ export function PipRow({ base, current }: { base: number; current: number }) {
 }
 
 /** AspectBadge size=m: круг 32, заливка цветом Аспекта, символ 20. */
-export function AspectBadge({ id }: { id: AspectId }) {
-  return <div className={`aspect-badge${LIGHT_SYMBOL.includes(id) ? ' light' : ''}`} style={{ background: `var(--aspect-${id})` }}><Icon name={aspectIcon(id)} size={20} /></div>;
+/** AspectBadge: s = 32 (знак 20) или 16 (знак 12). */
+export function AspectBadge({ id, small }: { id: AspectId; small?: boolean }) {
+  return <div className={`aspect-badge${LIGHT_SYMBOL.includes(id) ? ' light' : ''}${small ? ' s' : ''}`} style={{ background: `var(--aspect-${id})` }}><Icon name={aspectIcon(id)} size={small ? 12 : 20} /></div>;
 }
 
 export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; onOpen?: () => void }) {

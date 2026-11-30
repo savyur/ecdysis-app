@@ -25,9 +25,10 @@ export interface Character {
   occult: OccultSkill[];
   languages: { id: string; pct: number }[];
   bonds: { id: string; name: string; value: number }[];
-  soul: { whole: number; cracks: number; lostParts: SoulPart[] };
+  soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>> }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые)
   disorders: { id: string; part: SoulPart }[];
   taints: { id: string; part: SoulPart }[];
+  ailments?: { id: string; part: SoulPart }[];           // Недуги отброшенных частей
   effects: Effect[];
   items: ItemInstance[];
   memories: string[];

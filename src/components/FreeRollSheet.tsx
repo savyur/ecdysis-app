@@ -4,7 +4,7 @@ import { DICE, COUNT_MIN, COUNT_MAX, MOD_MIN, MOD_MAX, notation, rollDice, type 
 import { SheetTop, SheetActions, Segment, Stepper, Chip, signed } from './kit';
 
 export function FreeRollSheet({ onClose }: { onClose: () => void }) {
-  const [sides, setSides] = useState<Sides>(6);
+  const [sides, setSides] = useState<Sides>(100);
   const [count, setCount] = useState(1);
   const [mod, setMod] = useState(0);
   const [res, setRes] = useState<{ dice: number[]; total: number } | null>(null);

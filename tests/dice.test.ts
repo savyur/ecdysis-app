@@ -4,7 +4,9 @@ import { notation, rollDice } from '../src/engine/dice';
 describe('Свободный бросок', () => {
   it('Запись', () => {
     expect(notation(2, 6, 1)).toBe('2d6+1');
-    expect(notation(1, 100, 0)).toBe('1d100');
+    expect(notation(1, 100, 0)).toBe('d100');
+    expect(notation(1, 6, 0)).toBe('d6');
+    expect(notation(3, 12, 0)).toBe('3d12');
     expect(notation(3, 8, -2)).toBe('3d8−2');
   });
   it('Сумма кубов и модификатора', () => {

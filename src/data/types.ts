@@ -64,7 +64,7 @@ export interface CatalogBase { id: string; name: string; description: string; hi
 export type AspectValues = Partial<Record<AspectId, number>>;
 
 export interface AspectRef extends CatalogBase { aspectId: AspectId; symbol: string; contrary?: AspectId; quote: string; } // quote — цитата, показывается перед description курсивом
-export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: AspectId[]; }
+export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: AspectId[]; weights: number[]; quote: string; } // aspects — от главного; weights — вес каждого (Хор: Сердце 2, Чаша 1); quote — цитата перед description
 export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; } // threshold чётный, ≥ 4
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; craft?: string; silent?: boolean; } // silent — Нигилит
 export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }

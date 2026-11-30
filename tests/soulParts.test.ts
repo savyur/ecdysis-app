@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
 import { soulTier, setPartCracks, partCracks, castPart, restorePart, deflectToBond, willRange, setPartTaints, partCause, isLost } from '../src/engine/soul';
+import { SOUL_PARTS } from '../src/data/soulParts';
 import { taintsOf, ailmentsOf, disordersOf, manifestationOf } from '../src/data/soulCatalog';
 
 const c0 = () => { const c = structuredClone(demoCharacter()); c.soul = { whole: 7, cracks: 0, lostParts: [] }; return c; };
@@ -56,6 +57,9 @@ describe('Отвод трещины', () => {
 });
 
 describe('Каталоги Души', () => {
+  it('У каждой части есть Расстройство', () => {
+    for (const p of SOUL_PARTS.map(x => x.part)) expect(disordersOf(p).length, p).toBeGreaterThan(0);
+  });
   it('У Решимости только Расстройства: нет Недугов, Порчи и Проявления', () => {
     expect(disordersOf('Решимость').length).toBeGreaterThan(0);
     expect(ailmentsOf('Решимость')).toEqual([]); expect(taintsOf('Решимость')).toEqual([]);

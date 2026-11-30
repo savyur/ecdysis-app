@@ -10,8 +10,8 @@ function load(): Character {
     const s = localStorage.getItem(KEY);
     if (s) {
       const c: Character = JSON.parse(s);
-      // Демо из прежней версии без оружия: добавить оружие.
-      if (c.id === 'demo' && c.items.length === 0) c.items = DEMO_ITEMS.map(i => ({ ...i }));
+      // Демо из прежней версии: добавить недостающие демо-предметы (оружие, броня).
+      if (c.id === 'demo') c.items = [...c.items, ...DEMO_ITEMS.filter(d => !c.items.some(i => i.id === d.id)).map(i => ({ ...i }))];
       return c;
     }
   } catch { /* нет хранилища */ }

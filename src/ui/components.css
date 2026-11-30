@@ -143,7 +143,7 @@
 .roll-sheet .target-number { display: flex; gap: var(--space-4); align-items: baseline; color: var(--text-primary); }
 .roll-sheet .formula { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; color: var(--text-secondary); }
 .roll-sheet .formula .group { display: flex; gap: var(--space-8); align-items: center; }
-.badge { height: 20px; min-width: 32px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-secondary); }
+.badge { height: 20px; width: 36px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-primary); }
 .badge.minus { border-color: var(--border-signal); color: var(--text-signal); }
 .roll-sheet .result { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0; }
 .roll-sheet .result-line { display: flex; gap: var(--space-12); align-items: center; color: var(--text-primary); }
@@ -229,3 +229,32 @@
 /* StatusChip — кнопка: открывает StatusSheet */
 button.status-chip { background: none; cursor: pointer; text-align: left; color: var(--text-primary); }
 button.status-chip:active { background: var(--fill-pressed); }
+
+/* ListRow lines=two: поля 12 со всех сторон */
+.list-row.two { padding: var(--space-12); }
+
+/* StatusSheet hp: ArmorToggle, Blocks (ArmorBlock, EffectsBlock); промежуток блоков 24, сверху 16 */
+.status-sheet.hp { max-height: calc(100dvh - var(--space-24)); }
+.status-sheet .blocks { width: 100%; display: flex; flex-direction: column; gap: var(--space-24); padding-top: var(--space-16); overflow-y: auto; min-height: 0; }
+.armor-toggle { display: flex; flex-direction: column; }
+.armor-note { padding: 0 var(--space-12); color: var(--text-secondary); }
+
+/* CheckRow и Checkbox 24: нажимается строка */
+.check-row { height: 44px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-12); border: 1px solid var(--border-strong); background: none; width: 100%; cursor: pointer; text-align: left; color: var(--text-primary); }
+.check-row:active { background: var(--fill-pressed); }
+.check-row .label { flex: 1; min-width: 0; }
+.checkbox { width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-strong); }
+.checkbox.checked { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
+
+/* Group: SectionHead и карточка */
+.group { display: flex; flex-direction: column; gap: var(--space-8); }
+.group .card-content { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; }
+.head-action { height: 24px; }
+
+/* ItemRow: Info (Name, Note), Meta (Stat, Uses) */
+.item-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-12); color: var(--text-primary); }
+.item-row .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.item-row .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.item-row .note { color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.item-row .meta { display: flex; gap: var(--space-8); color: var(--text-secondary); }
+.item-row.disabled { opacity: 0.4; }

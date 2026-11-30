@@ -299,3 +299,21 @@ button.status-chip:active { background: var(--fill-pressed); }
 
 /* Button slot: пунктир, «добавить строку» */
 .button.slot { border-style: dashed; color: var(--text-secondary); }
+
+/* MenuSheet (П2, ар-деко 30 ноября): List — промежуток 8, поля: слева 6, сверху 8, снизу 16; Rail 1 border/strong от SheetTop до последней строки */
+.menu-list { position: relative; width: 100%; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0 var(--space-16) 6px; }
+.menu-list .rail { position: absolute; left: 6px; top: calc(-1 * var(--space-8)); bottom: var(--space-16); width: 1px; background: var(--border-strong); }
+.menu-item { position: relative; height: 44px; display: flex; align-items: center; padding: 0 var(--card-padding) 0 var(--space-24); border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); text-align: left; }
+.menu-item .label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.menu-item .pip { position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; display: flex; align-items: center; justify-content: center; }
+.menu-item .pip::before { content: ''; width: 8.5px; height: 8.5px; transform: rotate(45deg); background: var(--bg-card); border: 1px solid var(--border-strong); }
+.menu-item:active:not(:disabled) { background: var(--fill-pressed); }
+.menu-item:active:not(:disabled) .pip::before { background: var(--fill-inverse); border-color: var(--fill-inverse); }
+.menu-item:disabled { cursor: default; }
+.menu-item:disabled .label { color: var(--text-secondary); }
+
+/* PageHeader: Bar 56, поля page/margin, линия border/inverse 2 снизу; сверху safe/top, bg/card */
+.page-header { background: var(--bg-card); padding-top: var(--safe-top); }
+.page-header .bar { height: 56px; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--page-margin); border-bottom: 2px solid var(--border-inverse); }
+.page-header .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-primary); }
+.screen-content > .card-content { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; }

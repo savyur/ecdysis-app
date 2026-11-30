@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "kind": "weapons",
+  "entries": [
+    {
+      "id": "weapon-knuckles",
+      "name": "Кастет",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-knife",
+      "name": "Нож",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d4"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой; брошенный — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-axe",
+      "name": "Топор",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d4"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой; брошенный — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-combat-knife",
+      "name": "Боевой нож",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d6"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d6"
+        }
+      ],
+      "range": "ближний бой; брошенный нож — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-club",
+      "name": "Дубинка",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-tomahawk",
+      "name": "Томагавк",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d8"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой; брошенный томагавк — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-machete",
+      "name": "Мачете",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-bat",
+      "name": "Бейсбольная бита",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-pistol",
+      "name": "Пистолет",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d8"
+        }
+      ],
+      "range": "15 м",
+      "shots": [
+        1,
+        3
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-revolver",
+      "name": "Револьвер",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d10"
+        }
+      ],
+      "range": "15 м",
+      "shots": [
+        1,
+        2
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-carbine",
+      "name": "Карабин",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12"
+        }
+      ],
+      "range": "100 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-rifle",
+      "name": "Винтовка",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        }
+      ],
+      "range": "300 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-shotgun",
+      "name": "Дробовик",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "2d10"
+        }
+      ],
+      "range": "20 м",
+      "shots": [
+        1,
+        2
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-smg",
+      "name": "Пистолет-пулемёт",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d10"
+        }
+      ],
+      "range": "50 м",
+      "shots": [
+        1,
+        3
+      ],
+      "fire": "burst"
+    },
+    {
+      "id": "weapon-bar",
+      "name": "Автоматическая винтовка",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        }
+      ],
+      "range": "300 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "burst"
+    },
+    {
+      "id": "weapon-lmg",
+      "name": "Ручной пулемёт",
+      "description": "",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        }
+      ],
+      "range": "500 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "burst-only"
+    }
+  ]
+}

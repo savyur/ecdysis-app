@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
 import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
-import { ATTACK_SKILLS, UNARMED, WEAPON_BY_ID, type Weapon } from '../data/weapons';
+import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../data/weapons';
 import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
@@ -45,7 +45,7 @@ function saveLast(skill: string, id: string) { try { localStorage.setItem(lastWe
 
 /** Оружие из Инвентаря под это умение; для Ближнего боя ещё «Без оружия». */
 export function weaponsFor(c: Character, skill: string): Weapon[] {
-  const own = c.items.map(i => (i.refId ? WEAPON_BY_ID[i.refId] : undefined)).filter((w): w is Weapon => !!w && w.skills.includes(skill));
+  const own = c.items.map(i => (i.refId && REF_BY_ID[i.refId] ? attackWith(REF_BY_ID[i.refId], skill) : null)).filter((w): w is Weapon => !!w);
   const uniq = [...new Map(own.map(w => [w.id, w])).values()];
   return skill === 'melee' ? [...uniq, UNARMED] : uniq;
 }
@@ -56,6 +56,8 @@ function Illustration() {
 
 /** Предмет Инвентаря под оружие: сначала с патронами. */
 const itemOf = (c: Character, w: Weapon) => c.items.find(i => i.refId === w.id && i.ammo) ?? c.items.find(i => i.refId === w.id);
+/** Патроны считаются только у огнестрельной атаки (штык и приклад их не тратят). */
+const ammoOf = (c: Character, w: Weapon) => (w.magazine !== undefined ? itemOf(c, w)?.ammo : undefined);
 
 /**
  * onResult — итог проверки, один раз при закрытии (после переброса — итог переброса).
@@ -76,9 +78,9 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   });
   const weapon = weapons.find(w => w.id === weaponId) ?? null;
   const item = weapon ? itemOf(c, weapon) : undefined;
-  const ammo = item?.ammo;
+  const ammo = weapon ? ammoOf(c, weapon) : undefined;
   const [fire, setFire] = useState<{ mode: ShotMode; n: number }>(() => (weapon ? defaultFire(weapon, ammo?.cur ?? Infinity) : { mode: 'single', n: 1 }));
-  const pickWeapon = (w: Weapon) => { setWeaponId(w.id); setFire(defaultFire(w, itemOf(c, w)?.ammo?.cur ?? Infinity)); };
+  const pickWeapon = (w: Weapon) => { setWeaponId(w.id); setFire(defaultFire(w, ammoOf(c, w)?.cur ?? Infinity)); };
   const setMode2 = (m: ShotMode) => weapon && setFire({ mode: m, n: ammoRange(weapon, m, ammo?.cur ?? Infinity)[0] });
   const [ammoSpent, setAmmoSpent] = useState(false);
   const [dmgRolls, setDmgRolls] = useState<number[][]>([]);
@@ -138,7 +140,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill }: {
   // Переброс за ОВ: провал (не критический), один раз, ОВ > 0; цена 1d4 списывается сразу.
   const showReroll = s !== null && canReroll(s, willSpent !== null, c);
   const reroll = () => { const n = rerollCost(); onWill?.(n); setWillSpent(n); setRoll(d100()); };
-  const pickShown = attack && (hit || (s !== null && weapons.some(w => itemOf(c, w)?.ammo)));
+  const pickShown = attack && (hit || (s !== null && weapons.some(w => ammoOf(c, w))));
   const noAmmo = !!ammo && fire.n === 0;
   const hasFire = !!weapon && shotModes(weapon).length > 1;
   const [ammoLo, ammoHi] = weapon && ammo ? ammoRange(weapon, fire.mode, ammo.cur) : [0, 0];

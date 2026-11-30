@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { weaponModes, modeAvailable, ammoCost, maxShots, spendAmmo, reload, canReload, volley, rollVolley, suppression, armorAgainst, gearPenalty, defenseCritFail, wearArmor, armorTakesHit, type ArmorPiece } from '../src/engine/combat';
 import { ARMOR_BY_ID } from '../src/data/armor';
-import { WEAPON_BY_ID } from '../src/data/weapons';
+import { WEAPON_BY_ID, LEGACY_WEAPON_ID } from '../src/data/weapons';
 
-const W = WEAPON_BY_ID;
+const W: Record<string, (typeof WEAPON_BY_ID)[string]> = Object.fromEntries(Object.entries(LEGACY_WEAPON_ID).map(([old, id]) => [old, WEAPON_BY_ID[id]]));
 
 describe('Режимы огня', () => {
   it('Очередь — только у оружия с пометкой', () => {

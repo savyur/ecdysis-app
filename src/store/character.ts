@@ -3,13 +3,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../data/types';
 import { demoCharacter, DEMO_ITEMS } from './demo';
 import { idbStore, kvStore, type Store } from './db';
+import { LEGACY_WEAPON_ID } from '../data/weapons';
 
 /** Ключ прежней версии (localStorage, до шага 9). */
 export const LEGACY_KEY = 'ecdysis.character.v1';
 const CURRENT = 'current';
 
+/** Старые refId оружия (до каталога) → id каталога. */
+export function upgradeRefs(c: Character): Character {
+  if (!c.items.some(i => i.refId && LEGACY_WEAPON_ID[i.refId])) return c;
+  return { ...c, items: c.items.map(i => (i.refId && LEGACY_WEAPON_ID[i.refId] ? { ...i, refId: LEGACY_WEAPON_ID[i.refId] } : i)) };
+}
+
 /** Демо из прежней версии: добавить недостающие демо-предметы и патроны к ним. */
-export function upgradeDemo(c: Character): Character {
+export function upgradeDemo(c0: Character): Character {
+  const c = upgradeRefs(c0);
   if (c.id !== 'demo') return c;
   let items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
   items = [...items, ...DEMO_ITEMS.filter(d => !items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];

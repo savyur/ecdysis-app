@@ -57,6 +57,7 @@ export interface RollLogEntry {
 export interface Book { id: string; aspect: AspectId; threshold: number; language: string; skillId: string; }
 export interface OccultSkillRef { id: string; name: string; arts: [string, string]; aspects: [AspectId, AspectId]; starterBook: string; }
 export interface Language { id: string; name: string; kind: 'open'|'ancient'|'unseen'; aspects?: [AspectId, AspectId]; }
+export interface LanguageRef extends CatalogBase { kind: 'open'|'ancient'|'unseen'; quote?: string; aspects?: AspectId[]; arts?: ArtId[]; } // Незримые: quote, aspects, arts из карточки; Явные: description — группа языков
 // Каталоги справочников (28 ноября). Один файл на категорию: data/catalog/<kind>.json
 export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations';
 export interface CatalogFile<T> { schemaVersion: number; kind: CatalogKind; entries: T[]; }

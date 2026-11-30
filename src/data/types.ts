@@ -65,7 +65,10 @@ export type AspectValues = Partial<Record<AspectId, number>>;
 
 export interface AspectRef extends CatalogBase { aspectId: AspectId; symbol: string; contrary?: AspectId; quote: string; } // quote — цитата, показывается перед description курсивом
 export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: AspectId[]; weights: number[]; quote: string; } // aspects — от главного; weights — вес каждого (Хор: Сердце 2, Чаша 1); quote — цитата перед description
-export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; } // threshold чётный, ≥ 4
+export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; author?: string; } // threshold чётный, ≥ 4; language — id в languages.json; skillId — id в occult.json; description — текст карточки целиком
+export type ArtId = 'horomachistry'|'hushery'|'ithastry'|'nyctodromy'|'illumination'|'birdsong'|'bosk'|'skolekosophy'|'preservation'; // Горомахия, Исихастика, Итастрия, Никтодромия, Просветление, Птичья песнь, Пуща, Сколекософия, Сохранение
+export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; description: string; } // применение Навыка в Искусстве; quote — перед description курсивом
+export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; craft?: string; silent?: boolean; } // silent — Нигилит
 export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }
 export interface SkillRef extends CatalogBase { aspect: AspectId; base: number; typed?: boolean; examples: string; notConfuse: string; against: string; } // глава «Прикладные умения»; base — %; typed — умение с типом (Механика, Утончённость, Наука)

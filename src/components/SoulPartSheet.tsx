@@ -1,9 +1,9 @@
 // Шторка части Души (усложнённые правила): трещины, Порчи, отвод трещины (Воля, Связь), сброс, последствие, проявление.
 // Имена — как в Figma (SoulPartSheet; прототип: Overlay / SoulPartSheet, / Armed, / Cast, / Crack, / Bond).
 import { useEffect, useState } from 'react';
-import type { Character, SoulPart } from '../data/types';
+import type { AspectId, Character, SoulPart } from '../data/types';
 import { AILMENT_BY_ID, DISORDER_BY_ID, TAINT_BY_ID, ailmentsOf, disordersOf, manifestationOf, taintsOf } from '../data/soulCatalog';
-import { CRACK_CELLS, castPart, deflectToBond, isLost, partCause, partCracks, restorePart, setPartCracks, setPartTaints, type Cause } from '../engine/soul';
+import { CRACK_CELLS, CRACK_COVER_SOUL, ailmentCure, canCure, cureAilment, cureNeed, cureTaint, setAilmentCure, castPart, deflectToBond, isLost, partCause, partCracks, restorePart, setPartCracks, setPartTaints, type Cause } from '../engine/soul';
 import { rollDice } from '../engine/dice';
 import { ChangeRow, CheckRow, ListRow, SheetActions, SheetTop, Segment, Stepper, ValueText, type Action } from './kit';
 import { SectionHead, aspectName } from './sheet';
@@ -42,6 +42,23 @@ function causeNote(cause: Cause): { short: string; full?: string } | null {
   return { short: d.flare ? `Обострение: ${d.flare}` : d.description, full: d.flare ? d.description : undefined };
 }
 
+/** Лечение порогом Аспекта: «Стук 5 / 7», недобор, «Взять трещину», кнопка. */
+function CureBlock({ c, aspect, value, label, onCure }: { c: Character; aspect: AspectId; value: number; label: string; onCure: (crack: boolean) => void }) {
+  const [crack, setCrack] = useState(false);
+  const n = cureNeed(c, aspect, value);
+  return (
+    <div className="cure">
+      <div className="cure-row">
+        <span className="sans-label">Лечение: {aspectName(aspect)} {value}</span>
+        <span className="sans-value tnum">{n.have} / {value}</span>
+      </div>
+      {n.short > 0 && <span className="warning sans-caption">{n.short <= CRACK_COVER_SOUL ? `Не хватает ${n.short}` : `Не хватает ${n.short}: трещина покрывает до ${CRACK_COVER_SOUL}`}</span>}
+      {n.short > 0 && n.short <= CRACK_COVER_SOUL && <CheckRow label="Взять трещину" checked={crack} signal onChange={setCrack} />}
+      <button className="button sans-button" disabled={!canCure(n, crack)} onClick={() => onCure(crack)}>{label}</button>
+    </div>
+  );
+}
+
 const causeName = (cause?: Cause) => (cause?.id ? (cause.kind === 'ailment' ? AILMENT_BY_ID[cause.id]?.name : DISORDER_BY_ID[cause.id]?.name) : undefined);
 
 export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
@@ -58,6 +75,9 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   const [will, setWill] = useState(false);                     // «Сжечь Волю»: шторка броска
   const [armed, setArmed] = useState<0 | 1 | 2>(0);            // 1 — первое нажатие «Отбросить душу», 2 — выбор последствия
   const [cause, setCause] = useState<Cause>(() => partCause(c, part) ?? { kind: part === RESOLVE ? 'disorder' : 'ailment' });
+  const saved = partCause(c, part);
+  const savedAilment = lost && saved?.kind === 'ailment' && saved.id ? AILMENT_BY_ID[saved.id] : undefined;
+  const [cureAt, setCureAt] = useState(() => (savedAilment ? ailmentCure(c, part, savedAilment.cure.min ?? savedAilment.cure.value ?? 0) : 0));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !will) onClose(); };
@@ -85,7 +105,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   const needCause = causeOptions.length > 0 && !cause.id;
   const apply = () => {
     if (armed === 1) { setArmed(2); return; }
-    if (lost) onApply(x => castPart(x, part, cause));
+    if (lost) onApply(x => { const y = castPart(x, part, cause); return savedAilment && cause.id === savedAilment.id ? setAilmentCure(y, part, cureAt) : y; });
     else if (cast) onApply(x => castPart(bondLoss(x), part, cause));
     else onApply(x => setPartCracks(setPartTaints(bondLoss(x), part, sel), part, left));
     onClose();
@@ -99,7 +119,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
 
   const actions: Action[] = lost
     ? [{ label: 'Восстановить душу', onClick: () => { onApply(x => restorePart(x, part)); onClose(); } },
-      { label: 'Применить', kind: 'primary', disabled: needCause || (cause.id === partCause(c, part)?.id), onClick: apply }]
+      { label: 'Применить', kind: 'primary', disabled: needCause || (cause.id === saved?.id && (!savedAilment || cureAt === ailmentCure(c, part, savedAilment.cure.min ?? 0))), onClick: apply }]
     : cast
       ? [{ label: 'Назад', onClick: back }, { label: 'Применить', kind: 'primary', disabled: needCause, onClick: apply }]
       : [{ label: 'Отбросить душу', kind: armed === 1 ? 'signal' : undefined, onClick: () => setArmed(armed === 1 ? 2 : 1) },
@@ -123,7 +143,11 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
               <div className="checks">
                 {taintsOf(part).map(t => <CheckRow key={t.id} label={t.name} checked={sel.includes(t.id)} signal onChange={on => toggleTaint(t.id, on)} />)}
               </div>
-              {sel.map(id => <Note key={id} short={taintNote(id, part)} full={TAINT_BY_ID[id].description} />)}
+              {sel.map(id => <div key={id} className="group">
+                <Note short={taintNote(id, part)} full={TAINT_BY_ID[id].description} />
+                {baseTaints.includes(id) && <CureBlock c={c} aspect={TAINT_BY_ID[id].cure.aspect} value={TAINT_BY_ID[id].cure.value ?? 0} label="Вылечить Порчу"
+                  onCure={crack => { onApply(x => cureTaint(x, part, id, cureNeed(x, TAINT_BY_ID[id].cure.aspect, TAINT_BY_ID[id].cure.value ?? 0), crack)); onClose(); }} />}
+              </div>)}
             </section>}
             {(fresh > 0 || bond) && <div className="deflect">
               <ChangeRow label="Трещин" from={baseTaints.length + baseCracks} to={cells} />
@@ -153,6 +177,15 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                   onChange={on => setCause({ kind: cause.kind, id: on ? o.id : undefined })} />)}
               </div>
               {note && <Note key={cause.id} short={note.short} full={note.full} />}
+              {savedAilment && cause.id === savedAilment.id && <>
+                <div className="control-row">
+                  <span className="name"><span className="sans-label muted">Порог лечения</span></span>
+                  <Stepper label="Порог лечения" value={cureAt} min={savedAilment.cure.min ?? cureAt} max={savedAilment.cure.max ?? cureAt} onChange={setCureAt} />
+                </div>
+                <span className="sans-caption muted">Свежий Недуг — {savedAilment.cure.min}. За каждую вылазку без лечения +1, до {savedAilment.cure.max}.</span>
+                <CureBlock c={c} aspect={savedAilment.cure.aspect} value={cureAt} label="Исцелить Недуг"
+                  onCure={crack => { onApply(x => cureAilment(x, part, cureNeed(x, savedAilment.cure.aspect, cureAt), crack)); onClose(); }} />
+              </>}
             </section>
             {manifest && <section className="group">
               <SectionHead title="Проявление" />

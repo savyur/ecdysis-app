@@ -28,7 +28,7 @@ export interface Character {
   soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>> }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые)
   disorders: { id: string; part: SoulPart }[];
   taints: { id: string; part: SoulPart }[];
-  ailments?: { id: string; part: SoulPart }[];           // Недуги отброшенных частей
+  ailments?: { id: string; part: SoulPart; cure?: number }[]; // Недуги отброшенных частей; cure — текущий порог лечения (min…max)
   effects: Effect[];
   items: ItemInstance[];
   memories: string[];

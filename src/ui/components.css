@@ -357,3 +357,9 @@ button.status-chip:active { background: var(--fill-pressed); }
 .soul-note { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); }
 .soul-note p { margin: 0; }
 .text-link { background: none; border: 0; padding: 0; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+/* Лечение Порчи и Недуга порогом Аспекта (30 ноября). */
+.soul-part-sheet .cure { display: flex; flex-direction: column; gap: var(--space-8); }
+.soul-part-sheet .cure-row { height: 44px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); color: var(--text-primary); }
+.soul-part-sheet .cure .warning { color: var(--text-signal); }
+.soul-part-sheet .cure .button { width: 100%; }
+.soul-part-sheet .group > .muted { color: var(--text-secondary); }

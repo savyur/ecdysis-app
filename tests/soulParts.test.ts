@@ -1,7 +1,7 @@
 // Усложнённые правила Души: трещины у частей, сброс, восстановление, отвод трещины (экран Души).
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { soulTier, setPartCracks, partCracks, castPart, restorePart, deflectToBond, willRange, setPartTaints, partCause, isLost } from '../src/engine/soul';
+import { soulTier, setPartCracks, partCracks, castPart, restorePart, deflectToBond, willRange, setPartTaints, partCause, isLost, cureNeed, canCure, cureTaint, cureAilment, ailmentCure, setAilmentCure } from '../src/engine/soul';
 import { SOUL_PARTS } from '../src/data/soulParts';
 import { taintsOf, ailmentsOf, disordersOf, manifestationOf } from '../src/data/soulCatalog';
 
@@ -65,5 +65,31 @@ describe('Каталоги Души', () => {
     expect(ailmentsOf('Решимость')).toEqual([]); expect(taintsOf('Решимость')).toEqual([]);
     expect(manifestationOf('Решимость')).toBeUndefined();
     expect(taintsOf('Фост').map(t => t.name)).toEqual(['Актиническая теоплазма', 'Проклятие пятого глаза']);
+  });
+});
+
+describe('Лечение', () => {
+  it('Порча: порог списывается, Порча снята', () => {
+    let c = setPartTaints(c0(), 'Фост', ['taint-aktinicheskaya-teoplazma']);
+    c.aspects.knock.cur = 9;
+    c = cureTaint(c, 'Фост', 'taint-aktinicheskaya-teoplazma', cureNeed(c, 'knock', 7), false);
+    expect(c.aspects.knock.cur).toBe(2); expect(c.taints).toEqual([]);
+  });
+  it('Недобор до 4 — трещина в часть; больше 4 — нельзя', () => {
+    let c = setPartTaints(c0(), 'Фост', ['taint-aktinicheskaya-teoplazma']);
+    c.aspects.knock.cur = 4;
+    const n = cureNeed(c, 'knock', 7);
+    expect(canCure(n, false)).toBe(false); expect(canCure(n, true)).toBe(true);
+    c = cureTaint(c, 'Фост', 'taint-aktinicheskaya-teoplazma', n, true);
+    expect(c.aspects.knock.cur).toBe(0); expect(partCracks(c, 'Фост')).toBe(1);
+    c.aspects.knock.cur = 2; expect(canCure(cureNeed(c, 'knock', 7), true)).toBe(false);
+  });
+  it('Недуг: порог от min, исцеление возвращает часть', () => {
+    let c = castPart(c0(), 'Фост', { kind: 'ailment', id: 'ailment-fiksatsiya' });
+    expect(ailmentCure(c, 'Фост', 5)).toBe(5);
+    c = setAilmentCure(c, 'Фост', 7); expect(ailmentCure(c, 'Фост', 5)).toBe(7);
+    c.aspects.nectar.cur = 8;
+    c = cureAilment(c, 'Фост', cureNeed(c, 'nectar', 7), false);
+    expect(c.soul.whole).toBe(7); expect(isLost(c, 'Фост')).toBe(false); expect(c.aspects.nectar.cur).toBe(1);
   });
 });

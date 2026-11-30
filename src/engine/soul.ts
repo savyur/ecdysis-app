@@ -45,3 +45,72 @@ export function addCrack(c: Character, part?: SoulPart): Character {
   const cracks = c.soul.cracks + 1;
   return cracks >= CRACK_CELLS ? dropPart(c, part) : { ...c, soul: { ...c.soul, cracks } };
 }
+
+// Усложнённые правила: трещины у частей (экран Души, 30 ноября).
+export const SOUL_MAX = 9;
+export type SoulTier = 'human' | 'detached' | 'alien';
+/** Ступень: 9–7 Человек, 6–4 Отстранённый, 3–1 Чужой. */
+export const soulTier = (whole: number): SoulTier => (whole >= 7 ? 'human' : whole >= 4 ? 'detached' : 'alien');
+/** Цена (Связи и ХАР в быту) и дар (Искусства) ступени. */
+export const TIER_MODS: Record<SoulTier, { cost: number; gift: number }> = { human: { cost: 0, gift: 0 }, detached: { cost: -10, gift: 10 }, alien: { cost: -20, gift: 20 } };
+
+export const isLost = (c: Character, part: SoulPart) => c.soul.lostParts.includes(part);
+export const partCracks = (c: Character, part: SoulPart) => c.soul.partCracks?.[part] ?? 0;
+
+/** Трещины части: 0…CRACK_CELLS − 1. Третья клетка — сброс, его делает castPart. */
+export function setPartCracks(c: Character, part: SoulPart, n: number): Character {
+  const v = Math.max(0, Math.min(CRACK_CELLS - 1, n));
+  return { ...c, soul: { ...c.soul, partCracks: { ...c.soul.partCracks, [part]: v } } };
+}
+
+export type Cause = { kind: 'ailment' | 'disorder'; id?: string };
+/** Отбросить часть: Душа −1, трещины и Порчи части снимаются, последствие записывается. */
+export function castPart(c: Character, part: SoulPart, cause?: Cause): Character {
+  if (isLost(c, part)) return withCause(c, part, cause);
+  const next: Character = {
+    ...c,
+    soul: { ...c.soul, whole: Math.max(0, c.soul.whole - 1), lostParts: [...c.soul.lostParts, part], partCracks: { ...c.soul.partCracks, [part]: 0 } },
+    taints: c.taints.filter(t => t.part !== part),
+  };
+  return withCause(next, part, cause);
+}
+
+/** Последствие сброшенной части: одно — Недуг или Расстройство. */
+function withCause(c: Character, part: SoulPart, cause?: Cause): Character {
+  const disorders = c.disorders.filter(d => d.part !== part);
+  const ailments = (c.ailments ?? []).filter(a => a.part !== part);
+  if (cause?.id) (cause.kind === 'ailment' ? ailments : disorders).push({ id: cause.id, part });
+  return { ...c, disorders, ailments };
+}
+
+/** Восстановить часть: Душа +1, часть целая, без трещин, последствие снято. */
+export function restorePart(c: Character, part: SoulPart): Character {
+  if (!isLost(c, part)) return c;
+  return {
+    ...c,
+    soul: { ...c.soul, whole: Math.min(SOUL_MAX, c.soul.whole + 1), lostParts: c.soul.lostParts.filter(p => p !== part), partCracks: { ...c.soul.partCracks, [part]: 0 } },
+    disorders: c.disorders.filter(d => d.part !== part),
+    ailments: (c.ailments ?? []).filter(a => a.part !== part),
+  };
+}
+
+/** «На Связь»: трещину принимает Связь, её значение −1d4 (не ниже 0). */
+export function deflectToBond(c: Character, bondId: string, loss: number): Character {
+  return { ...c, bonds: c.bonds.map(b => (b.id === bondId ? { ...b, value: Math.max(0, b.value - loss) } : b)) };
+}
+
+/** «Сжечь Волю»: N — от 1 до ОВ − 1; ОВ ≤ 1 — нельзя. */
+export const willRange = (wp: number): [number, number] | null => (wp <= 1 ? null : [1, wp - 1]);
+
+/** Порчи части: только вручную игроком. Порча занимает клетку трещины. */
+export function setPartTaints(c: Character, part: SoulPart, ids: string[]): Character {
+  return { ...c, taints: [...c.taints.filter(t => t.part !== part), ...ids.map(id => ({ id, part }))] };
+}
+
+/** Последствие части сейчас: Недуг или Расстройство. */
+export function partCause(c: Character, part: SoulPart): Cause | undefined {
+  const a = (c.ailments ?? []).find(x => x.part === part);
+  if (a) return { kind: 'ailment', id: a.id };
+  const d = c.disorders.find(x => x.part === part);
+  return d ? { kind: 'disorder', id: d.id } : undefined;
+}

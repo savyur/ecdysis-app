@@ -15,7 +15,9 @@ import { MenuSheet, type MenuTarget } from './components/MenuSheet';
 import { PageScreen, type Page } from './components/Pages';
 import { SpendSheet, type SpendStep } from './components/SpendSheet';
 import { spendAspects, resetToBase } from './engine/spendAspects';
-import type { AspectId } from './data/types';
+import type { AspectId, SoulPart } from './data/types';
+import { SoulScreen } from './components/SoulScreen';
+import { SoulPartSheet } from './components/SoulPartSheet';
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 export function App({ initial, store }: { initial: Character; store: Store }) {
@@ -28,6 +30,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const [spendOpen, setSpendOpen] = useState<{ step: SpendStep; aspect?: AspectId } | null>(null);
   const [menu, setMenu] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
+  const [soulPart, setSoulPart] = useState<SoulPart | null>(null);
   // Прокрутка (Экраны, 27 ноября): новый экран — с начала; «←» возвращает прежнюю позицию.
   const content = useRef<HTMLElement>(null);
   const saved = useRef(0);
@@ -53,6 +56,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const closeAspect = useCallback(() => setAspect(null), []);
   const closeSpend = useCallback(() => setSpendOpen(null), []);
   const closeMenu = useCallback(() => setMenu(false), []);
+  const closeSoulPart = useCallback(() => setSoulPart(null), []);
 
   if (page) return <PageScreen page={page} c={c} onBack={back} />;
 
@@ -64,7 +68,8 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
           <SheetHeader c={c} onMenu={() => setMenu(true)} />
           <StatGrid c={c} onStat={s => setRoll({ kind: 'stat', id: s, name: s, value: c.stats[s] * 5 })} />
           <Aspects c={c} onAspect={setAspect} onSpend={() => setSpendOpen({ step: 'pick' })} onSkill={s => setRoll({ kind: 'skill', id: s.id, name: s.name, value: c.skills[s.id] ?? 0 })} />
-        </> : <p className="sans-label" style={{ color: 'var(--text-secondary)' }}>Вкладка в работе.</p>}
+        </> : tab === 'soul' ? <SoulScreen c={c} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
+        : <p className="sans-label" style={{ color: 'var(--text-secondary)' }}>Вкладка в работе.</p>}
       </main>
       <TabBar active={tab} onTab={toTab} />
       {menu && <MenuSheet onClose={closeMenu} onPick={pick} ready={['log', 'characters', 'settings']} />}
@@ -79,9 +84,10 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onReset={ids => update(x => ({ ...x, aspects: resetToBase(x.aspects, ids) }))} />}
       {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
-        onResult={ok => update(x => markOnFail(x, roll.id, ok))}
+        onResult={ok => { if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok)); }}
         onAmmo={(id, n) => update(x => spendItemAmmo(x, id, n))}
         onWill={n => update(x => spendWill(x, n).c)} />}
+      {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}
     </div>
   );
 }

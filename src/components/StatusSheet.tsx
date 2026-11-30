@@ -46,7 +46,7 @@ function ArmorBlock({ c }: { c: Character }) {
 }
 
 /** EffectsBlock: как «ВОЗДЕЙСТВИЯ» листа. «+» и строки откроют EffectPicker — его ещё нет. */
-function EffectsBlock({ c }: { c: Character }) {
+export function EffectsBlock({ c }: { c: Character }) {
   return (
     <section className="group">
       <SectionHead title="Воздействия" action={<button className="icon-button head-action" aria-label="Добавить воздействие" disabled><Icon name="ui/plus" /></button>} />

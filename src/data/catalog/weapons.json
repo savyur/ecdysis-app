@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "kind": "weapons",
+  "entries": [
+    {
+      "id": "weapon-knuckles",
+      "name": "Кастет",
+      "description": "Латунное кольцо на пальцы. Помещается в карман. Удар сильнее, чем кулаком.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-blackjack",
+      "name": "Свинчатка",
+      "description": "Кожаный мешочек со свинцом. Оружие громил и полиции. Почти не оставляет следов.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-steel-toe-boots",
+      "name": "Ботинки со стальным носком",
+      "description": "Рабочие ботинки. Носок усилен сталью. Удар ногой сильнее.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-knife",
+      "name": "Нож",
+      "description": "Складной или кухонный нож. Можно метнуть.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d4"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой; брошенный — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-axe",
+      "name": "Топор",
+      "description": "Плотницкий топор. Можно метнуть.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d4"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d4"
+        }
+      ],
+      "range": "ближний бой; брошенный — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-combat-knife",
+      "name": "Боевой нож",
+      "description": "Армейский нож с гардой. Остался у многих после Великой войны. Можно метнуть.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d6"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d6"
+        }
+      ],
+      "range": "ближний бой; брошенный нож — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-club",
+      "name": "Дубинка",
+      "description": "Полицейская дубинка или тяжёлая трость.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-tomahawk",
+      "name": "Томагавк",
+      "description": "Лёгкий боевой топорик. Сбалансирован для броска.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        },
+        {
+          "skill": "ranged",
+          "damage": "1d8"
+        },
+        {
+          "skill": "sleight",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой; брошенный томагавк — 10 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-machete",
+      "name": "Мачете",
+      "description": "Длинный тяжёлый клинок. Рубит ветки и людей.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-bat",
+      "name": "Бейсбольная бита",
+      "description": "Деревянная бита. Не вызывает вопросов у полиции.",
+      "attacks": [
+        {
+          "skill": "melee",
+          "damage": "1d8"
+        }
+      ],
+      "range": "ближний бой",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none"
+    },
+    {
+      "id": "weapon-pistol",
+      "name": "Пистолет малого калибра",
+      "description": "Карманный самозарядный пистолет. Легко спрятать. Рукоятью можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d8"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "15 м",
+      "shots": [
+        1,
+        3
+      ],
+      "fire": "none",
+      "magazine": 7
+    },
+    {
+      "id": "weapon-revolver",
+      "name": "Револьвер",
+      "description": "Шестизарядный револьвер. Надёжен, не заедает. Рукоятью можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d10"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d4"
+        }
+      ],
+      "range": "15 м",
+      "shots": [
+        1,
+        2
+      ],
+      "fire": "none",
+      "magazine": 6
+    },
+    {
+      "id": "weapon-carbine",
+      "name": "Карабин",
+      "description": "Короткая винтовка. Удобна в машине и в лесу. Штык или приклад в ближнем бою.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "100 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none",
+      "magazine": 5
+    },
+    {
+      "id": "weapon-rifle",
+      "name": "Винтовка",
+      "description": "Армейская магазинная винтовка. Точна на большой дистанции. Штык или приклад в ближнем бою.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "300 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "none",
+      "magazine": 5
+    },
+    {
+      "id": "weapon-shotgun",
+      "name": "Дробовик",
+      "description": "Двуствольное ружьё. Страшно на короткой дистанции. Прикладом можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "2d10"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "20 м",
+      "shots": [
+        1,
+        2
+      ],
+      "fire": "none",
+      "magazine": 2
+    },
+    {
+      "id": "weapon-thompson",
+      "name": "Пистолет-пулемёт Томпсон",
+      "description": "Оружие гангстеров и полиции. Магазин на 20 патронов, диск на 50. Прикладом можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d10"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "50 м",
+      "shots": [
+        1,
+        3
+      ],
+      "fire": "burst",
+      "magazine": 20
+    },
+    {
+      "id": "weapon-mp18",
+      "name": "Пистолет-пулемёт MP 18",
+      "description": "Немецкий пистолет-пулемёт Великой войны. Барабанный магазин. Прикладом можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d10"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "50 м",
+      "shots": [
+        1,
+        3
+      ],
+      "fire": "burst",
+      "magazine": 32
+    },
+    {
+      "id": "weapon-bar",
+      "name": "Автоматическая винтовка (BAR)",
+      "description": "Тяжёлая автоматическая винтовка. Бьёт одиночными и очередями. Прикладом можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "300 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "burst",
+      "magazine": 20
+    },
+    {
+      "id": "weapon-lewis",
+      "name": "Ручной пулемёт Льюиса",
+      "description": "Пулемёт с дисковым магазином. Стреляет только очередями. Прикладом можно ударить.",
+      "attacks": [
+        {
+          "skill": "ranged",
+          "damage": "1d12+2"
+        },
+        {
+          "skill": "melee",
+          "damage": "1d6"
+        }
+      ],
+      "range": "500 м",
+      "shots": [
+        1,
+        1
+      ],
+      "fire": "burst-only",
+      "magazine": 47
+    }
+  ]
+}

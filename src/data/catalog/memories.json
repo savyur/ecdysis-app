@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "kind": "memories",
+  "entries": [
+    {
+      "id": "memory-aromat",
+      "name": "Аромат",
+      "description": "Зелёный запах шепчет о дожде.",
+      "tier": "simple",
+      "aspects": {
+        "nectar": 1
+      }
+    },
+    {
+      "id": "memory-vkus",
+      "name": "Вкус",
+      "description": "«В каждой сладости есть своя горечь» (Эмерсон).",
+      "tier": "simple",
+      "aspects": {
+        "grail": 1
+      }
+    },
+    {
+      "id": "memory-dalnovidnost",
+      "name": "Дальновидность",
+      "description": "«Ум – кузница и пламя, смысл – пресс и винт» (Кольридж, «О поэзии Джона Донна»).",
+      "tier": "simple",
+      "aspects": {
+        "forge": 2,
+        "lantern": 1
+      }
+    },
+    {
+      "id": "memory-zakonomernost",
+      "name": "Закономерность",
+      "description": "Всё один к одному.",
+      "tier": "simple",
+      "aspects": {
+        "forge": 1,
+        "knock": 2
+      }
+    },
+    {
+      "id": "memory-zvuk",
+      "name": "Звук",
+      "description": "Память долговечней эха. Правда, с тех пор, как в мир пришла речь и мы научились перелагать эхо в слова, всё стало уже не столь однозначно.",
+      "tier": "simple",
+      "aspects": {
+        "heart": 1
+      }
+    },
+    {
+      "id": "memory-naitie",
+      "name": "Наитие",
+      "description": "Иногда тебя просто осеняет.",
+      "tier": "simple",
+      "aspects": {
+        "moon": 2,
+        "rose": 2
+      }
+    },
+    {
+      "id": "memory-oblik",
+      "name": "Облик",
+      "description": "«Глаз видит больше, чем сердце знает» (Блейк).",
+      "tier": "simple",
+      "aspects": {
+        "lantern": 1
+      }
+    },
+    {
+      "id": "memory-otdokhnovenie",
+      "name": "Отдохновение",
+      "description": "Покой после тревог.",
+      "tier": "simple",
+      "aspects": {
+        "heart": 2,
+        "sky": 1
+      }
+    },
+    {
+      "id": "memory-otkrovenie",
+      "name": "Откровение",
+      "description": "Есть истины, что приходят к нам извне – или свыше.",
+      "tier": "simple",
+      "aspects": {
+        "lantern": 2
+      }
+    },
+    {
+      "id": "memory-poryv",
+      "name": "Порыв",
+      "description": "В этом нет логики – но я всё равно согласен.",
+      "tier": "simple",
+      "aspects": {
+        "moth": 2,
+        "nectar": 1
+      }
+    },
+    {
+      "id": "memory-prikosnovenie",
+      "name": "Прикосновение",
+      "description": "Мастерству нас учат пальцы.",
+      "tier": "simple",
+      "aspects": {
+        "forge": 1
+      }
+    },
+    {
+      "id": "memory-protivorechie",
+      "name": "Противоречие",
+      "description": "Нечто тревожащее.",
+      "tier": "simple",
+      "aspects": {
+        "edge": 2,
+        "moon": 1
+      }
+    },
+    {
+      "id": "memory-raskayanie",
+      "name": "Раскаяние",
+      "description": "У всего есть последствия.",
+      "tier": "simple",
+      "aspects": {
+        "forge": 1,
+        "winter": 2
+      }
+    },
+    {
+      "id": "memory-slukhi",
+      "name": "Слухи",
+      "description": "Негоже слушать; невозможно оторваться.",
+      "tier": "simple",
+      "aspects": {
+        "grail": 1,
+        "rose": 2
+      }
+    },
+    {
+      "id": "memory-sozhalenie",
+      "name": "Сожаление",
+      "description": "Есть вещи, понять которые можно лишь многим позже.",
+      "tier": "simple",
+      "aspects": {
+        "scale": 1,
+        "winter": 2
+      }
+    },
+    {
+      "id": "memory-sol",
+      "name": "Соль",
+      "description": "Брызги волн, слёзы моря.",
+      "tier": "simple",
+      "aspects": {
+        "knock": 1,
+        "moon": 1,
+        "winter": 1
+      }
+    },
+    {
+      "id": "memory-strakh",
+      "name": "Страх",
+      "description": "«Страх – самое древнее и сильное из человеческих чувств, а самый древний и самый сильный страх – страх неведомого» (Лавкрафт).",
+      "tier": "simple",
+      "aspects": {
+        "edge": 1,
+        "scale": 2
+      }
+    },
+    {
+      "id": "memory-udovletvorenie",
+      "name": "Удовлетворение",
+      "description": "Не всякий голод легко утолить.",
+      "tier": "simple",
+      "aspects": {
+        "grail": 2,
+        "heart": 1
+      }
+    },
+    {
+      "id": "memory-utrata",
+      "name": "Утрата",
+      "description": "Чем бы это ни было, его уже нет.",
+      "tier": "simple",
+      "aspects": {
+        "edge": 1,
+        "winter": 1
+      }
+    },
+    {
+      "id": "memory-chuzhoy-sekret",
+      "name": "Чужой секрет",
+      "description": "Что-то, что я подслушал в снах?",
+      "tier": "simple",
+      "aspects": {
+        "knock": 1,
+        "moon": 2
+      }
+    },
+    {
+      "id": "memory-shtorm",
+      "name": "Шторм",
+      "description": "Бывают волны, каковым под силу сорвать луну с небес, и ветры – изгнать мысли из головы.",
+      "tier": "simple",
+      "aspects": {
+        "heart": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-zhestokiy-gimn",
+      "name": "Жестокий гимн",
+      "description": "Музыка, пробуждающая отвагу и жестокость.",
+      "tier": "melody",
+      "aspects": {
+        "scale": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-zadornaya-pesenka",
+      "name": "Задорная песенка",
+      "description": "Весёленький мотивчик.",
+      "tier": "melody",
+      "aspects": {
+        "heart": 2,
+        "sky": 1
+      }
+    },
+    {
+      "id": "memory-zovushchaya-melodiya",
+      "name": "Зовущая мелодия",
+      "description": "Сладостно-чарующая песнь.",
+      "tier": "melody",
+      "aspects": {
+        "grail": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-pesn-gromovogo-ritma",
+      "name": "Песнь Громового Ритма",
+      "description": "Хвалебный гимн идущего на жертву.",
+      "tier": "melody",
+      "aspects": {
+        "grail": 1,
+        "heart": 4,
+        "scale": 1
+      }
+    },
+    {
+      "id": "memory-pesn-tomleniya",
+      "name": "Песнь томления",
+      "description": "Слёзы и радость, положенные на печальную и прекрасную музыку.",
+      "tier": "melody",
+      "aspects": {
+        "rose": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-plach-ulya",
+      "name": "Плач улья",
+      "description": "Песнь трудолюбивой скорби.",
+      "tier": "melody",
+      "aspects": {
+        "moth": 2,
+        "nectar": 4,
+        "winter": 2
+      }
+    },
+    {
+      "id": "memory-mnogogrannyy-urok",
+      "name": "Многогранный урок",
+      "description": "Куда, откуда, как сочится свет?",
+      "tier": "special",
+      "aspects": {
+        "edge": 1,
+        "forge": 1,
+        "grail": 1,
+        "heart": 1,
+        "knock": 1,
+        "lantern": 1,
+        "moon": 1,
+        "moth": 1,
+        "nectar": 1,
+        "rose": 1,
+        "scale": 1,
+        "sky": 1,
+        "winter": 1
+      }
+    },
+    {
+      "id": "memory-mnogoobeshchayushchaya-perspektiva",
+      "name": "Многообещающая перспектива",
+      "description": "Для благоразумного библиотекаря это – просто универсальное воспоминание. Но есть и иное применение.",
+      "tier": "special",
+      "aspects": {
+        "edge": 1,
+        "forge": 1,
+        "heart": 1,
+        "moon": 1,
+        "moth": 1,
+        "rose": 1
+      }
+    },
+    {
+      "id": "memory-ochishchenie-torrga",
+      "name": "Очищение Торрга",
+      "description": "Библиотекарь Наталия Брюлло научилась этому действенному (хоть и болезненному) приёму от преподобного Торрга, священника и Вечного Грани.",
+      "tier": "special",
+      "aspects": {
+        "edge": 2
+      }
+    },
+    {
+      "id": "memory-ubi-sunt",
+      "name": "«Ubi Sunt?»",
+      "description": "«Где же тот конь и где же конник? Где исконный златодаритель? Где веселье застолий? Где эти все хоромы?»",
+      "tier": "strong",
+      "aspects": {
+        "edge": 2,
+        "winter": 2,
+        "scale": 2
+      }
+    },
+    {
+      "id": "memory-bezumnaya-dogadka",
+      "name": "Безумная догадка",
+      "description": "«Глаза и небо, отворитесь!»",
+      "tier": "strong",
+      "aspects": {
+        "lantern": 3,
+        "moth": 3,
+        "sky": 3
+      }
+    },
+    {
+      "id": "memory-videnie-na-gorizonte",
+      "name": "Видение на горизонте",
+      "description": "«Рассказывают, что в ясный осенний день с вершины Башни Дозорного можно разглядеть Кер-Ис. Не знаю, правда ли это. Но если ясной выдаётся нума... то разглядеть можно град Невозведённый» (доктор Брайан Левинсен).",
+      "tier": "strong",
+      "aspects": {
+        "rose": 4
+      }
+    },
+    {
+      "id": "memory-voznosyashchayasya-garmoniya",
+      "name": "Возносящаяся гармония",
+      "description": "Светлая и звонкая мелодия, напоминающая о лазури нижних небес.",
+      "tier": "strong",
+      "aspects": {
+        "lantern": 2,
+        "sky": 4
+      }
+    },
+    {
+      "id": "memory-dvoynik",
+      "name": "Двойник",
+      "description": "«Звёздам заказан путь на Землю, но мы вольны насылать им сны о нас, и таковой сон может принять форму, которую мы называем двойником» (Томас Девульф).",
+      "tier": "strong",
+      "aspects": {
+        "knock": 3,
+        "lantern": 3,
+        "sky": 6,
+        "winter": 3
+      }
+    },
+    {
+      "id": "memory-duende",
+      "name": "Дуэнде",
+      "description": "«Дуэнде – это мощь, а не труд, битва, а не мысль» (Лорка).",
+      "tier": "strong",
+      "aspects": {
+        "grail": 2,
+        "heart": 2,
+        "nectar": 2
+      }
+    },
+    {
+      "id": "memory-zagadka-imeni",
+      "name": "Загадка имени",
+      "description": "Обманчиво запутанное предсказание, способное раскрыть нам глаза на то, кто мы есть. Гервинус ван Лорен славился любовью к таким загадкам.",
+      "tier": "strong",
+      "aspects": {
+        "knock": 2,
+        "moth": 3
+      }
+    },
+    {
+      "id": "memory-zapretnyy-epos",
+      "name": "Запретный эпос",
+      "description": "«Внимание Часов привлекают самые кровавые войны. Посредством них Истории переплетаются подобно волосам».",
+      "tier": "strong",
+      "aspects": {
+        "edge": 6,
+        "moon": 4,
+        "rose": 4
+      }
+    },
+    {
+      "id": "memory-znak-zemli",
+      "name": "Знак земли",
+      "description": "«В следах зверей, в извилинах собственного панциря, в прожилках на Яйце и тени Скорлупы читал Многоокий знаки, могущие сплестись в Историю». Знак земли – предзнаменование, читаемое зрящими в долинах и горах. Что именно оно пророчит, знают лишь мудрые.",
+      "tier": "strong",
+      "aspects": {
+        "nectar": 2,
+        "scale": 2
+      }
+    },
+    {
+      "id": "memory-imya-zemletryaseniya",
+      "name": "Имя землетрясения",
+      "description": "У всего есть имя, и всяк является, когда его зовёшь. Даже кошмары, от которых во сне ворочается земля.",
+      "tier": "strong",
+      "aspects": {
+        "forge": 3,
+        "scale": 6
+      }
+    },
+    {
+      "id": "memory-neoborimoe-derzanie",
+      "name": "Необоримое дерзание",
+      "description": "«Генералы говорят: сделай правильный выбор – и ты победишь. Просветлённые говорят: победи – и ты увидишь, который выбор был правильным» (Наталия Брюлло).",
+      "tier": "strong",
+      "aspects": {
+        "edge": 6,
+        "forge": 3,
+        "lantern": 3
+      }
+    },
+    {
+      "id": "memory-neprekhodyashchee-otrazhenie",
+      "name": "Непреходящее отражение",
+      "description": "Проясняет то, что есть, напоминает о том, что осталось.",
+      "tier": "strong",
+      "aspects": {
+        "heart": 1,
+        "knock": 1,
+        "rose": 3
+      }
+    },
+    {
+      "id": "memory-ozarenie",
+      "name": "Озарение",
+      "description": "Божественное вдохновение? Или лишь дуновение ветерка в нужный момент?",
+      "tier": "strong",
+      "aspects": {
+        "lantern": 2,
+        "knock": 2,
+        "rose": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-okkultnaya-zametka",
+      "name": "Оккультная заметка",
+      "description": "Тайные истории лежат под явной, наслаиваясь друг на друга, словно оттенки ароматов в редком вине. Библиотекарь знает это лучше других.",
+      "tier": "strong",
+      "aspects": {
+        "knock": 2,
+        "moth": 2,
+        "rose": 2
+      }
+    },
+    {
+      "id": "memory-pobednyy-khod",
+      "name": "Победный ход",
+      "description": "Сведующие в делах Часов Грани нередко называют наш мир ареной незримого противоборства, именуемого Совражеством. Любое событие, которое могло бы разрешиться иначе – очередная битва этого противоборства, конфликт между альтернативными исходами. Есть ветви Мудрости, способные научить, как выходить из них победителем.",
+      "tier": "strong",
+      "aspects": {
+        "edge": 3
+      }
+    },
+    {
+      "id": "memory-polynnyy-son",
+      "name": "Полынный сон",
+      "description": "Если есть законы, что применимы только во снах, то значит, есть и преступления, что можно совершить лишь там же.",
+      "tier": "strong",
+      "aspects": {
+        "edge": 3,
+        "moon": 6,
+        "winter": 6
+      }
+    },
+    {
+      "id": "memory-staraya-rana",
+      "name": "Старая рана",
+      "description": "Раны можно увидеть; боль – нет.",
+      "tier": "strong",
+      "aspects": {
+        "edge": 1,
+        "moon": 2,
+        "winter": 3
+      }
+    },
+    {
+      "id": "memory-strannoe-predchuvstvie",
+      "name": "Странное предчувствие",
+      "description": "Немотивированная и необъяснимая убеждённость.",
+      "tier": "strong",
+      "aspects": {
+        "heart": 3,
+        "knock": 4,
+        "lantern": 3,
+        "moth": 3
+      }
+    },
+    {
+      "id": "memory-taynyy-porog",
+      "name": "Тайный порог",
+      "description": "Создавать собственные двери непросто, но возможно.",
+      "tier": "strong",
+      "aspects": {
+        "knock": 2,
+        "rose": 1
+      }
+    },
+    {
+      "id": "memory-tumannoe-inoskazanie",
+      "name": "Туманное иносказание",
+      "description": "«Истории о сотворении мира, что мы слышали от Мотылька, Чаши и Вечного Яйца, непохожи друг на друга. Одна из них старше прочих, но она не обязательно первая» (аббатиса Нонна).",
+      "tier": "strong",
+      "aspects": {
+        "moon": 2,
+        "rose": 2,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-usluzhlivyy-veter",
+      "name": "Услужливый ветер",
+      "description": "«Когда солнце было красным, когда мир был мягче, когда небом правили Три десятка... ветра были любезней к нам».",
+      "tier": "strong",
+      "aspects": {
+        "grail": 3,
+        "moth": 3,
+        "scale": 3,
+        "sky": 6
+      }
+    },
+    {
+      "id": "memory-fragment-proshlogo",
+      "name": "Фрагмент прошлого",
+      "description": "Всем нам знакомо ощущение: на мгновение ты словно видишь этот мир глазами другого. Но что, если ты в самом деле был им?",
+      "tier": "strong",
+      "aspects": {
+        "lantern": 2,
+        "moth": 2,
+        "scale": 4
+      }
+    },
+    {
+      "id": "memory-shepot-vetra",
+      "name": "Шёпот ветра",
+      "description": "«Если облака – это холст, кто растянул его? Если небо – это полотно, кто ткал его?» Шёпот ветра – предзнаменование, являющееся тем, кто слишком долго вглядывался в небеса. Что именно оно пророчит, знают лишь мудрые.",
+      "tier": "strong",
+      "aspects": {
+        "heart": 1,
+        "sky": 2
+      }
+    },
+    {
+      "id": "memory-shchemyashchaya-uverennost",
+      "name": "Щемящая уверенность",
+      "description": "Рано или поздно Солнце-в-Лохмотьях дарит свой восхитительный финал каждому.",
+      "tier": "strong",
+      "aspects": {
+        "lantern": 1,
+        "winter": 2
+      }
+    },
+    {
+      "id": "memory-epifaniya",
+      "name": "Эпифания",
+      "description": "«Он считал делом, достойным литератора, регистрировать эти эпифании с крайней заботой, полагая, что это весьма деликатные и мимолётные состояния души» (Джойс).",
+      "tier": "strong",
+      "aspects": {
+        "forge": 2,
+        "moth": 2,
+        "moon": 2
+      }
+    }
+  ]
+}

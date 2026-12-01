@@ -4,7 +4,7 @@ import { LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIERS, TIER_ROMAN, artName } from 
 import { artCeiling, openAspects, skillTiers, tierState } from '../engine/occult';
 import { castThreshold } from '../engine/threshold';
 import { ListRow, Message, ValueText } from './kit';
-import { AspectBadge, SectionHead } from './sheet';
+import { AspectBadge, SectionHead, markText } from './sheet';
 
 const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `макс. ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
 
@@ -57,7 +57,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
       <div className="card-content">
         {c.languages.length ? c.languages.map((l, i) => {
           const ref = LANG_BY_ID[l.id];
-          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={c.marks[l.id] ? 'X' : undefined}
+          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={markText(c, l.id)}
             meta={<ValueText value={`${l.pct}%`} />} divider={i > 0} onClick={() => onLanguage(l.id)} />;
         }) : <Message title="Языков нет" text="Языки добавляются в прокачке." />}
       </div>

@@ -477,3 +477,7 @@ button.status-chip:active { background: var(--fill-pressed); }
 .screen-content > .block { display: flex; flex-direction: column; gap: var(--space-8); }
 .screen-content > .block .muted { color: var(--text-secondary); }
 .screen-content > .block .warning { color: var(--text-signal); }
+
+/* RestSheet «Конец вылазки»: «Усвоить горькие уроки» и пояснение. */
+.rest-sheet .lessons { display: flex; flex-direction: column; gap: var(--space-8); }
+.rest-sheet .lessons .muted { color: var(--text-secondary); }

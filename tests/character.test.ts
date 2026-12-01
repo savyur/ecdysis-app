@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { hpMax, wpMax, sleep, endSortie, skillTarget, markOnFail } from '../src/engine/character';
+import { growthRolls, hpMax, wpMax, sleep, endSortie, skillTarget, markOnFail } from '../src/engine/character';
 import type { Effect } from '../src/data/types';
 
 const c0 = () => structuredClone(demoCharacter());
@@ -32,11 +32,20 @@ describe('Персонаж', () => {
     expect(s.effects.map(e => e.id)).toEqual(['a']);
   });
 
-  it('Конец вылазки: +5 по отметке, не выше 95, отметки стёрты', () => {
-    const c = c0(); c.skills.melee = 20; c.skills.ranged = 93;
-    c.marks = { melee: true, ranged: true };
-    const e = endSortie(c);
-    expect(e.skills.melee).toBe(25); expect(e.skills.ranged).toBe(95); expect(e.marks).toEqual({});
+  it('Конец вылазки: бросок роста при трёх отметках, выше умения — +5 (не выше 95); все отметки стёрты', () => {
+    const c = c0(); c.skills.melee = 20; c.skills.ranged = 93; c.skills.dodge = 40; c.skills.stealth = 30;
+    c.marks = { melee: 3, ranged: 3, dodge: 3, stealth: 2 };
+    expect(Object.keys(growthRolls(c)).sort()).toEqual(['dodge', 'melee', 'ranged']);
+    const e = endSortie(c, { melee: 50, ranged: 99, dodge: 40 });
+    expect(e.skills.melee).toBe(25); expect(e.skills.ranged).toBe(95);
+    expect(e.skills.dodge).toBe(40); expect(e.skills.stealth).toBe(30);
+    expect(e.marks).toEqual({});
+  });
+
+  it('Отметки: не больше трёх за вылазку', () => {
+    let c = c0(); c.marks = {};
+    for (let i = 0; i < 5; i++) c = markOnFail(c, 'melee', false);
+    expect(c.marks.melee).toBe(3);
   });
 
   it('Цель умения учитывает Аспект и ситуацию', () => {
@@ -57,6 +66,6 @@ describe('Персонаж', () => {
   it('Провал ставит отметку, успех — нет', () => {
     const c = c0(); c.marks = {};
     expect(markOnFail(c, 'melee', true).marks).toEqual({});
-    expect(markOnFail(c, 'melee', false).marks).toEqual({ melee: true });
+    expect(markOnFail(c, 'melee', false).marks).toEqual({ melee: 1 });
   });
 });

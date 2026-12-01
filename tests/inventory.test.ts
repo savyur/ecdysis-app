@@ -100,7 +100,7 @@ describe('Книги', () => {
   it('Провал: повтор после отдыха, отметка языку', () => {
     const c0_ = c0(); const c = finishStudy({ ...c0_, marks: {} }, 'i-book-kardei', false, 'lang-latin');
     expect(item(c, 'i-book-kardei').studyFailed).toBe(true);
-    expect(c.marks['lang-latin']).toBe(true);
+    expect(c.marks['lang-latin']).toBe(1);
     expect(isRead(c, item(c, 'i-book-kardei'))).toBe(false);
   });
 });

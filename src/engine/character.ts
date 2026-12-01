@@ -3,7 +3,7 @@ import { gearPenalty } from './armor';
 import type { Character, Stat, Effect } from '../data/types';
 import { SKILL_BY_ID } from '../data/skills';
 import { aspectMod } from './aspects';
-import { target, type Mod } from './roll';
+import { d100, target, type Mod } from './roll';
 import { burnoutMod } from './will';
 
 export const STATS: Stat[] = ['СИЛ', 'ТЕЛ', 'ЛОВ', 'ИНТ', 'ВОЛ', 'ХАР'];
@@ -40,23 +40,29 @@ export function sleep(c: Character): Character {
   };
 }
 
-/** Рост по отметкам: +5 каждому отмеченному умению и языку (не выше 95), отметки снимаются. Конец вылазки и прокачка. */
-export function growByMarks(c: Character): Character {
-  const skills = { ...c.skills };
-  const languages = c.languages.map(l => ({ ...l }));
-  for (const [id, marked] of Object.entries(c.marks)) {
-    if (!marked) continue;
-    if (id in skills) skills[id] = Math.min(95, skills[id] + 5);
-    const lang = languages.find(l => l.id === id);
-    if (lang) lang.pct = Math.min(95, lang.pct + 5);
-  }
+/** Отметок на умение за вылазку — не больше трёх; бросок роста — при трёх. */
+export const MARKS_MAX = 3;
+export const markOf = (c: Character, id: string) => Number(c.marks[id] ?? 0);
+/** Значение умения или языка (для броска роста). */
+export const skillValue = (c: Character, id: string) => (id in c.skills ? c.skills[id] : c.languages.find(l => l.id === id)?.pct);
+
+/** Броски роста d100: для каждого умения и языка с тремя отметками. Держатся до «Применить» (RestSheet). */
+export function growthRolls(c: Character, roll: () => number = d100): Record<string, number> {
+  return Object.fromEntries(Object.keys(c.marks).filter(id => markOf(c, id) >= MARKS_MAX && skillValue(c, id) !== undefined).map(id => [id, roll()]));
+}
+
+/** Рост по отметкам: бросок выше умения — +5% (не выше 95). Потом все отметки стираются, и неполные. Конец вылазки и прокачка. */
+export function growByMarks(c: Character, rolls: Record<string, number> = growthRolls(c)): Character {
+  const up = (id: string, v: number) => (rolls[id] !== undefined && rolls[id] > v ? Math.min(95, v + 5) : v);
+  const skills = Object.fromEntries(Object.entries(c.skills).map(([id, v]) => [id, up(id, v)]));
+  const languages = c.languages.map(l => ({ ...l, pct: up(l.id, l.pct) }));
   return { ...c, skills, languages, marks: {} };
 }
 
 /** Конец вылазки: рост по отметкам, снятие «до сна» и «вылазка». */
-export function endSortie(c: Character): Character {
+export function endSortie(c: Character, rolls?: Record<string, number>): Character {
   return {
-    ...growByMarks(c),
+    ...growByMarks(c, rolls),
     effects: c.effects.filter(e => !['next-roll', 'turn', 'scene', 'until-sleep', 'sortie'].includes(e.duration)),
   };
 }
@@ -79,10 +85,10 @@ export function skillTarget(c: Character, skillId: string, extra: Mod[] = []): n
   return target(c.skills[skillId] ?? 0, skillMods(c, skillId, extra), unlocked);
 }
 
-/** Провал умения или языка ставит отметку. */
+/** Провал умения или языка ставит отметку, не больше трёх за вылазку. */
 export function markOnFail(c: Character, id: string, success: boolean): Character {
   if (success) return c;
-  return { ...c, marks: { ...c.marks, [id]: true } };
+  return { ...c, marks: { ...c.marks, [id]: Math.min(MARKS_MAX, markOf(c, id) + 1) } };
 }
 
 /** Списать патроны из оружия (предмет Инвентаря). Нет патронов у предмета — без изменений. */

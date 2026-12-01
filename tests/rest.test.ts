@@ -19,12 +19,14 @@ describe('Отдых', () => {
     const c = c0(); c.marks = {};
     expect(restChanges(c, rest(c, 'sleep'))).toEqual([]);
   });
-  it('Конец вылазки: рост по отметкам (язык +5), отметки стёрты', () => {
-    const c = c0();
-    const n = rest(c, 'end');
+  it('Конец вылазки: бросок роста (язык +5 при броске выше), отметки стёрты', () => {
+    const c = { ...c0(), marks: { 'lang-latin': 3 } };
+    const n = rest(c, 'end', { 'lang-latin': 80 });
     expect(n.languages.find(l => l.id === 'lang-latin')!.pct).toBe(45);
     expect(n.marks).toEqual({});
-    expect(restChanges(c, n).some(r => r.key === 'lang-latin')).toBe(true);
+    expect(restChanges(c, n, { 'lang-latin': 80 }).find(r => r.key === 'lang-latin')?.label).toContain('бросок 80');
+    const miss = rest(c, 'end', { 'lang-latin': 12 });
+    expect(restChanges(c, miss, { 'lang-latin': 12 }).map(r => r.key)).toEqual(expect.arrayContaining(['g-lang-latin', 'marks']));
   });
   it('Отдых снимает запрет изучения книги', () => {
     const c = c0(); c.items = c.items.map(i => (i.id === 'i-book-kardei' ? { ...i, studyFailed: true } : i));

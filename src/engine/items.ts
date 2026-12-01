@@ -1,0 +1,74 @@
+// Предмет инвентаря: вид, название, Аспекты, описание, применения — из своего предмета (custom) или каталога (refId).
+import type { AspectId, AspectValues, ItemInstance } from '../data/types';
+import { ARMOR_BY_ID } from '../data/armor';
+import { REF_BY_ID } from '../data/weapons';
+import { BOOK_BY_ID } from '../data/occult';
+import { MEMORY_BY_ID, SUBSTANCE_BY_ID, TOOL_BY_ID } from '../data/items';
+import type { Source } from './threshold';
+
+export type ItemKind = 'consumable' | 'tool' | 'weapon' | 'armor' | 'book' | 'memory' | 'gear';
+export const GROUPS: { kind: 'consumable' | 'tool' | 'gear' | 'book' | 'memory'; title: string }[] = [
+  { kind: 'consumable', title: 'Расходники' }, { kind: 'tool', title: 'Инструменты' }, { kind: 'gear', title: 'Снаряжение' },
+  { kind: 'book', title: 'Книги' }, { kind: 'memory', title: 'Воспоминания' },
+];
+
+export function itemKind(i: ItemInstance): ItemKind {
+  const id = i.refId;
+  if (id) {
+    if (REF_BY_ID[id]) return 'weapon';
+    if (ARMOR_BY_ID[id]) return 'armor';
+    if (BOOK_BY_ID[id]) return 'book';
+    if (SUBSTANCE_BY_ID[id]) return 'consumable';
+    if (TOOL_BY_ID[id]) return 'tool';
+    if (MEMORY_BY_ID[id]) return 'memory';
+  }
+  const t = i.custom?.type;
+  return t === 'tool' || t === 'memory' || t === 'gear' || t === 'consumable' ? t : 'gear';
+}
+/** Группа экрана: оружие и броня — «Снаряжение». */
+export const itemGroup = (i: ItemInstance) => { const k = itemKind(i); return k === 'weapon' || k === 'armor' ? 'gear' : k; };
+
+const refOf = (i: ItemInstance) => {
+  const id = i.refId ?? '';
+  return REF_BY_ID[id] ?? ARMOR_BY_ID[id] ?? BOOK_BY_ID[id] ?? SUBSTANCE_BY_ID[id] ?? TOOL_BY_ID[id] ?? MEMORY_BY_ID[id];
+};
+export const itemTitle = (i: ItemInstance): string => i.custom?.name ?? refOf(i)?.name ?? i.refId ?? i.id;
+export const itemDescription = (i: ItemInstance): string => i.custom?.description ?? refOf(i)?.description ?? '';
+
+/** Свои Аспекты предмета (без книги: у книги — Аспект порога, не поглощается). */
+export function itemAspectValues(i: ItemInstance): AspectValues {
+  if (i.custom) return i.custom.aspects ?? {};
+  const id = i.refId ?? '';
+  return (SUBSTANCE_BY_ID[id] ?? TOOL_BY_ID[id] ?? MEMORY_BY_ID[id])?.aspects ?? {};
+}
+
+/** Аспекты строки: свои предмета; у книги — Аспект и порог. По убыванию, до 6. */
+export function itemAspects(i: ItemInstance): [AspectId, number][] {
+  const b = i.refId ? BOOK_BY_ID[i.refId] : undefined;
+  const a: AspectValues = b ? { [b.aspect]: b.threshold } : itemAspectValues(i);
+  return (Object.entries(a) as [AspectId, number][]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 6);
+}
+/** «Сильное»: любой Аспект ≥ 4. */
+export const isStrong = (i: ItemInstance) => itemAspects(i).some(([, v]) => v >= 4);
+
+/** Многоразовый инструмент (uses «reusable» в каталоге): не тратится и не поглощается. */
+export const isReusable = (i: ItemInstance) => itemKind(i) === 'tool' && (i.refId ? TOOL_BY_ID[i.refId]?.uses === 'reusable' : !i.custom?.uses);
+
+/** Применения: инструмент и броня — «осталось / всего». */
+export function itemUses(i: ItemInstance): { left: number; max: number } | null {
+  const armor = i.refId ? ARMOR_BY_ID[i.refId] : undefined;
+  if (armor) return { left: i.usesLeft ?? armor.uses, max: armor.uses };
+  if (itemKind(i) !== 'tool') return null;
+  const ref = i.refId ? TOOL_BY_ID[i.refId]?.uses : i.custom?.uses;
+  return typeof ref === 'number' && ref > 0 ? { left: i.usesLeft ?? ref, max: ref } : null;
+}
+
+/** Предмет как источник порога. Расходник поглощается, инструмент тратит применение; многоразовый и Воспоминание — «место», не тратятся. */
+export function itemSource(i: ItemInstance): Source | null {
+  const k = itemKind(i);
+  if (k !== 'consumable' && k !== 'tool' && k !== 'memory') return null;
+  const aspects = itemAspectValues(i);
+  if (!Object.values(aspects).some(v => v! > 0)) return null;
+  const kind: Source['kind'] = k === 'memory' || isReusable(i) ? 'place' : k === 'tool' ? 'tool' : 'consumable';
+  return { id: i.id, kind, aspects, usesLeft: itemUses(i)?.left };
+}

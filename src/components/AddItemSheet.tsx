@@ -5,6 +5,7 @@ import type { AspectId, Character, ItemInstance } from '../data/types';
 import { WEAPON_REFS, parseDice } from '../data/weapons';
 import { ARMOR } from '../data/armor';
 import { BOOKS, TIER_ROMAN } from '../data/occult';
+import { MEMORIES, SUBSTANCES, SUBSTANCE_TYPE, TOOLS, toolUsesFor } from '../data/items';
 import { bookTier } from '../engine/occult';
 import { diceText } from '../engine/damage';
 import { ASPECT_IDS } from '../engine/aspects';
@@ -15,8 +16,11 @@ import { ItemRow, type Group } from './InventoryScreen';
 
 type Entry = { id: string; name: string; spec: string; value?: string; make: () => Omit<ItemInstance, 'id'> };
 
-/** Каталог группы. Вещества, инструменты и воспоминания — после каталогов (сбор данных). */
+/** Каталог группы: расходники — вещества, растения, свечи; инструменты; снаряжение — оружие и броня; книги; Воспоминания. */
 export function catalogFor(g: Group): Entry[] {
+  if (g === 'consumable') return SUBSTANCES.filter(s => !s.hidden).map(s => ({ id: s.id, name: s.name, spec: SUBSTANCE_TYPE[s.type], make: () => ({ refId: s.id }) }));
+  if (g === 'tool') return TOOLS.filter(t => !t.hidden).map(t => ({ id: t.id, name: t.name, spec: t.artifact ? 'Артефакт' : 'Инструмент', make: () => ({ refId: t.id }) }));
+  if (g === 'memory') return MEMORIES.filter(m => !m.hidden).map(m => ({ id: m.id, name: m.name, spec: 'Воспоминание', make: () => ({ refId: m.id }) }));
   if (g === 'gear') return [
     ...WEAPON_REFS.filter(w => !w.hidden).map(w => ({ id: w.id, name: w.name, spec: 'Оружие', value: w.attacks[0] ? diceText(parseDice(w.attacks[0].damage)) : undefined,
       make: () => ({ refId: w.id, ...(w.magazine ? { ammo: { cur: w.magazine, max: w.magazine, reserve: 0 } } : {}) }) })),
@@ -40,7 +44,9 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
   const [name, setName] = useState('');
   const [aspects, setAspects] = useState<Partial<Record<AspectId, number>>>({});
   const toggle = (a: AspectId) => setAspects(x => { const n = { ...x }; if (n[a]) delete n[a]; else n[a] = 1; return n; });
-  const [uses, setUses] = useState(1);
+  const [usesSet, setUses] = useState<number | null>(null);
+  // Применения по умолчанию — по шкале силы, пока игрок не поменял сам.
+  const uses = usesSet ?? toolUsesFor(Object.values(aspects).reduce((a, b) => a + (b ?? 0), 0));
   const [stat, setStat] = useState('');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

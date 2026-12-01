@@ -18,6 +18,17 @@ import { spendAspects, resetToBase } from './engine/spendAspects';
 import type { AspectId, SoulPart } from './data/types';
 import { SoulScreen } from './components/SoulScreen';
 import { SoulPartSheet } from './components/SoulPartSheet';
+import { OccultScreen } from './components/OccultScreen';
+import { OccultSheet } from './components/OccultSheet';
+import { Toast } from './components/kit';
+import { AspectBadge } from './components/sheet';
+import { LANG_BY_ID, artName } from './data/occult';
+import { itemName } from './engine/occult';
+import { isLost } from './engine/soul';
+
+/** «Трещина в Шапте»: предложный падеж частей Души. */
+const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эребе', Фет: 'Фете', Здоровье: 'Здоровье', Решимость: 'Решимости', Фост: 'Фосте', Шапт: 'Шапте', Трист: 'Тристе', Вист: 'Висте' };
+type ToastState = { title: string; aspect: AspectId; from: number; to: number; source?: string; crack?: string; prev: Character };
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 export function App({ initial, store }: { initial: Character; store: Store }) {
@@ -31,6 +42,9 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const [menu, setMenu] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
   const [soulPart, setSoulPart] = useState<SoulPart | null>(null);
+  const [occult, setOccult] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 5000); return () => clearTimeout(id); }, [toast]);
   // Прокрутка (Экраны, 27 ноября): новый экран — с начала; «←» возвращает прежнюю позицию.
   const content = useRef<HTMLElement>(null);
   const saved = useRef(0);
@@ -57,6 +71,8 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const closeSpend = useCallback(() => setSpendOpen(null), []);
   const closeMenu = useCallback(() => setMenu(false), []);
   const closeSoulPart = useCallback(() => setSoulPart(null), []);
+  const closeOccult = useCallback(() => setOccult(null), []);
+  const occultSk = occult ? c.occult.find(s => s.skillId === occult) : undefined;
 
   if (page) return <PageScreen page={page} c={c} onBack={back} />;
 
@@ -69,6 +85,10 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
           <StatGrid c={c} onStat={s => setRoll({ kind: 'stat', id: s, name: s, value: c.stats[s] * 5 })} />
           <Aspects c={c} onAspect={setAspect} onSpend={() => setSpendOpen({ step: 'pick' })} onSkill={s => setRoll({ kind: 'skill', id: s.id, name: s.name, value: c.skills[s.id] ?? 0 })} />
         </> : tab === 'soul' ? <SoulScreen c={c} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
+        : tab === 'occult' ? <OccultScreen c={c}
+          onArt={id => setRoll({ kind: 'art', id, name: artName(id), value: c.arts[id] ?? 0 })}
+          onSkill={sk => setOccult(sk.skillId)}
+          onLanguage={id => setRoll({ kind: 'skill', id, name: LANG_BY_ID[id]?.name ?? id, value: c.languages.find(l => l.id === id)?.pct ?? 0 })} />
         : <p className="sans-label" style={{ color: 'var(--text-secondary)' }}>Вкладка в работе.</p>}
       </main>
       <TabBar active={tab} onTab={toTab} />
@@ -87,6 +107,19 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onResult={ok => { if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok)); }}
         onAmmo={(id, n) => update(x => spendItemAmmo(x, id, n))}
         onWill={n => update(x => spendWill(x, n).c)} />}
+      {occultSk && <OccultSheet c={c} sk={occultSk} onClose={closeOccult}
+        onArt={art => update(x => ({ ...x, occult: x.occult.map(s => (s.skillId === occultSk.skillId ? { ...s, art } : s)) }))}
+        onOppose={(art, cons) => { setOccult(null); setRoll({ kind: 'art', id: art, name: artName(art), value: c.arts[art] ?? 0, consonant: cons }); }}
+        onCast={(r, info) => {
+          const prev = c;
+          update(() => r.c);
+          setOccult(null);
+          const crack = r.part ? (isLost(r.c, r.part) && !isLost(prev, r.part) ? `Часть сброшена: ${r.part}` : `Трещина в ${PART_IN[r.part] ?? r.part}`) : undefined;
+          const names = info.sources.map(id => prev.items.find(i => i.id === id)).filter(Boolean).map(i => `${itemName(i!)} −1`);
+          setToast({ title: info.title, aspect: info.aspect, from: r.from, to: r.to, source: names.join(', ') || undefined, crack, prev });
+        }} />}
+      {toast && <Toast title={toast.title} price={<span className="price"><AspectBadge id={toast.aspect} small /><span className="sans-value tnum">{toast.from} → {toast.to}</span></span>}
+        source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); setToast(null); }} />}
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}
     </div>
   );

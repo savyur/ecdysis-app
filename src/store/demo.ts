@@ -14,6 +14,21 @@ export const DEMO_ITEMS = [
   { id: 'i-vest', refId: 'armor-police-vest', equipped: true },
 ];
 
+/** Оккультное демо: Искусства, Навыки с прочитанными книгами, языки (шаг 11). */
+export const DEMO_ARTS: Record<string, number> = { illumination: 60, preservation: 20, bosk: 20 };
+export const DEMO_OCCULT: Character['occult'] = [
+  { skillId: 'occult-ochishchenie-i-vozvyshenie', art: 'illumination', tiersOpen: [], aspectsOpen: ['lantern'], booksRead: ['book-son-mastera-zamkov-i-svet-v-zamochnoy-skvazhine', 'book-zorkaya-tantra'] },
+  { skillId: 'occult-travy-i-nastoyki', art: 'preservation', tiersOpen: [], aspectsOpen: ['nectar', 'heart'], booksRead: ['book-preizryadno-pechalnyy-konets-ledi-nonny', 'book-napitki-sogrevayushchie-i-uteshayushchie-serdtse'] },
+  { skillId: 'occult-obryady-korney', art: 'bosk', tiersOpen: [], aspectsOpen: ['nectar'], booksRead: ['book-de-horis-kniga-i'] },
+];
+export const DEMO_LANGUAGES = [{ id: 'lang-french', pct: 50 }, { id: 'lang-latin', pct: 40 }, { id: 'lang-kraktak', pct: 40 }, { id: 'lang-greek', pct: 20 }];
+/** Источники порога демо (свои предметы, пока нет каталогов веществ и инструментов). */
+export const DEMO_SOURCES = [
+  { id: 'i-candle', custom: { name: 'Свеча', type: 'consumable', aspects: { lantern: 1 } } },
+  { id: 'i-lockpick', custom: { name: 'Отмычка', type: 'consumable', aspects: { knock: 2 } } },
+  { id: 'i-salve', custom: { name: 'Мазь из корней', type: 'consumable', aspects: { nectar: 2, heart: 1 } } },
+];
+
 /** Связи демо (как в Figma, SoulPartSheet / Bond). */
 export const DEMO_BONDS = [{ id: 'bond-father', name: 'Отец', value: 4 }, { id: 'bond-sister', name: 'Сестра', value: 6 }];
 
@@ -27,7 +42,7 @@ export function demoCharacter(): Character {
     stats: { 'СИЛ': 10, 'ТЕЛ': 11, 'ЛОВ': 12, 'ИНТ': 15, 'ВОЛ': 14, 'ХАР': 10 },
     hp: { cur: 11, max: 11 }, wp: { cur: 14, max: 14 },
     aspects: aspects({ edge: 4, heart: 0, forge: 3, scale: 2, lantern: 5, nectar: 4, moth: 2, rose: 1, grail: 0, winter: 3, sky: 3, moon: 0, knock: 3 }),
-    skills, marks: {}, arts: {}, occult: [], languages: [], bonds: DEMO_BONDS.map(b => ({ ...b })),
-    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], effects: [], items: DEMO_ITEMS.map(i => ({ ...i })), memories: [], notes: '',
+    skills, marks: { 'lang-latin': true }, arts: { ...DEMO_ARTS }, occult: structuredClone(DEMO_OCCULT), languages: DEMO_LANGUAGES.map(l => ({ ...l })), bonds: DEMO_BONDS.map(b => ({ ...b })),
+    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], effects: [], items: [...DEMO_ITEMS.map(i => ({ ...i })), ...structuredClone(DEMO_SOURCES)], memories: [], notes: '',
   };
 }

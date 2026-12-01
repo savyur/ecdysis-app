@@ -1,0 +1,62 @@
+// Экран «Оккультное» (Player / Occult): «ИСКУССТВА», «ОККУЛЬТНЫЕ НАВЫКИ», «ЯЗЫКИ». Имена — как в Figma (OccultRow, OccultStep).
+import type { Character, OccultSkill } from '../data/types';
+import { LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIERS, TIER_ROMAN, artName } from '../data/occult';
+import { artCeiling, openAspects, skillTiers, tierState } from '../engine/occult';
+import { castThreshold } from '../engine/threshold';
+import { ListRow, Message, ValueText } from './kit';
+import { AspectBadge, SectionHead } from './sheet';
+
+const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `макс. ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
+
+/** OccultStep: ступень Навыка «I 4»; open — заливка, pending — книга прочитана, Искусство ниже потолка; closed — рамка. */
+export function OccultStep({ n, state }: { n: number; state: 'open' | 'pending' | 'closed' }) {
+  return <span className={`occult-step ${state}`}><span className="sans-label">{TIER_ROMAN[n - 1]}</span><span className="sans-label tnum">{castThreshold(n as 1)}</span></span>;
+}
+
+export function OccultRow({ c, sk, onOpen }: { c: Character; sk: OccultSkill; onOpen: () => void }) {
+  const ref = OCCULT_BY_ID[sk.skillId];
+  if (!ref) return null;
+  const t = skillTiers(c, sk);
+  return (
+    <button className="occult-row" onClick={onOpen}>
+      <span className="top">
+        <span className="name sans-label">{ref.name}</span>
+        <span className="aspects">{openAspects(sk, ref).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
+      </span>
+      <span className="art sans-label">{artName(sk.art)} {c.arts[sk.art] ?? 0}%</span>
+      <span className="steps">{TIERS.map(n => <OccultStep key={n} n={n} state={tierState(t, n)} />)}</span>
+    </button>
+  );
+}
+
+export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
+  c: Character; onArt: (id: string) => void; onSkill: (sk: OccultSkill) => void; onLanguage: (id: string) => void;
+}) {
+  const arts = Object.entries(c.arts).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  return <>
+    <section className="group">
+      <SectionHead title="Искусства" />
+      <div className="card-content">
+        {arts.length ? arts.map(([id, v], i) => <ListRow key={id} name={artName(id)} spec={ceilingText(v)} meta={<ValueText value={`${v}%`} />} divider={i > 0} onClick={() => onArt(id)} />)
+          : <Message title="Искусств нет" text="Искусства повышает мастер." />}
+      </div>
+    </section>
+    <section className="group">
+      <SectionHead title="Оккультные Навыки" />
+      <div className="card-content occult-list">
+        {c.occult.length ? c.occult.map(sk => <OccultRow key={sk.skillId} c={c} sk={sk} onOpen={() => onSkill(sk)} />)
+          : <Message title="Навыков нет" text="Их дают книги." />}
+      </div>
+    </section>
+    <section className="group">
+      <SectionHead title="Языки" />
+      <div className="card-content">
+        {c.languages.length ? c.languages.map((l, i) => {
+          const ref = LANG_BY_ID[l.id];
+          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={c.marks[l.id] ? '·' : undefined}
+            meta={<ValueText value={`${l.pct}%`} />} divider={i > 0} onClick={() => onLanguage(l.id)} />;
+        }) : <Message title="Языков нет" text="Языки добавляются в прокачке." />}
+      </div>
+    </section>
+  </>;
+}

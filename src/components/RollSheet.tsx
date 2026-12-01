@@ -14,7 +14,8 @@ import { SKILL_BY_ID } from '../data/skills';
 
 export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number }
   | { kind: 'soul'; id: 'soul'; name: string; value: number }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки
-  | { kind: 'will'; id: 'will'; name: string; value: number };  // Сжечь Волю: value не нужен, цель = N ОВ × 5
+  | { kind: 'will'; id: 'will'; name: string; value: number }
+  | { kind: 'art'; id: string; name: string; value: number; consonant?: boolean }; // Искусство: без Аспектов и отметки; встречная — с созвучием +20  // Сжечь Волю: value не нужен, цель = N ОВ × 5
 
 const SITUATION = [-20, -10, 0, 10, 20];
 // Перенос из kind: critSuccess → inverse, success → strong, fail → default, critFail → signal.
@@ -104,6 +105,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const knock = subject.kind === 'soul' ? knockSoulMod(c.aspects) : 0;
   const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id)
     : will ? (c.wp.cur - burn <= BURNOUT_AT ? [BURNOUT] : [])
+    : subject.kind === 'art' ? [...(subject.consonant ? [{ source: 'Созвучие', value: 20 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m)
     : [...(knock ? [{ source: 'Стук', value: knock }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);
   const value = will ? burn * 5 : subject.value;
   const sourceMods: Mod[] = baseMods.map(m => ({ source: m.source === 'aspect' && ref ? aspectName(ref.aspect) : sourceName(m.source), value: m.value }));
@@ -117,7 +119,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
     return value + modSum(all) <= 0;
   };
   const floorHit = value > 0 && blocks(situation);
-  const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.kind === 'soul' ? 'Душа' : will ? 'ОВ × 5' : subject.id;
+  const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.kind === 'soul' ? 'Душа' : subject.kind === 'art' ? 'Искусство' : will ? 'ОВ × 5' : subject.id;
 
   // Сжечь Волю: ОВ тратятся при броске, при любом исходе.
   const finish = (r: number) => { if (will) onWill?.(burn); setRoll(r); setRolledTgt(tgt); setMode('result'); };

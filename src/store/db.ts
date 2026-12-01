@@ -11,6 +11,8 @@ export interface Store {
   /** Журнал: запись и все записи персонажа. */
   addLog(e: RollLogEntry): Promise<void>;
   logFor(characterId: string): Promise<RollLogEntry[]>;
+  /** Удаление персонажа вместе с журналом. */
+  remove(id: string): Promise<void>;
 }
 
 const DB = 'ecdysis', VERSION = 2;
@@ -39,6 +41,12 @@ export async function idbStore(): Promise<Store> {
     setMeta: async (key, value) => { await req(tx('meta', 'readwrite').put(value, key)); },
     addLog: async e => { await req(tx('log', 'readwrite').put(e)); },
     logFor: id => req(tx('log', 'readonly').index('characterId').getAll(id)) as Promise<RollLogEntry[]>,
+    remove: async id => {
+      await req(tx('characters', 'readwrite').delete(id));
+      const keys = await req(tx('log', 'readonly').index('characterId').getAllKeys(id));
+      const log = tx('log', 'readwrite');
+      await Promise.all(keys.map(k => req(log.delete(k))));
+    },
   };
 }
 
@@ -58,6 +66,10 @@ export function kvStore(kv: Pick<Storage, 'getItem' | 'setItem'>): Store {
     setMeta: async (key, value) => { try { kv.setItem(`ecdysis.meta.${key}`, value); } catch { /* нет места */ } },
     addLog: async e => { const all = readLog(); all.push(e); try { kv.setItem('ecdysis.log', JSON.stringify(all.slice(-LOG_KEEP))); } catch { /* нет места */ } },
     logFor: async id => readLog().filter(e => e.characterId === id),
+    remove: async id => {
+      const m = read(); delete m[id]; write(m);
+      try { kv.setItem('ecdysis.log', JSON.stringify(readLog().filter(e => e.characterId !== id))); } catch { /* нет места */ }
+    },
   };
 }
 

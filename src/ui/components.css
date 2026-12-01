@@ -131,6 +131,8 @@
 .button:active { background: var(--fill-pressed); }
 .button.primary { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
 .button.primary:active { background: var(--fill-inverse-pressed); }
+.button.signal { border-color: var(--border-signal); color: var(--text-signal); }
+.button.signal:active { background: var(--fill-pressed); }
 .button:disabled { opacity: 0.4; }
 
 /* RollSheet */
@@ -454,7 +456,7 @@ button.status-chip:active { background: var(--fill-pressed); }
 .occult-step.edit.open { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
 .occult-step.edit.pending { background: var(--fill-band); border-color: var(--border-strong); color: var(--text-primary); }
 .occult-step.edit:active { background: var(--fill-pressed); }
-.page-header .plate.quiet { background: none; border-color: var(--border-inverse); color: var(--text-primary); }
+.page-header .plate.quiet { background: none; border-color: var(--border-inverse); color: var(--text-secondary); }
 .action-bar { background: var(--bg-card); border-top: 1px solid var(--border-default); display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--page-margin) max(var(--safe-bottom), var(--space-16)); }
 .action-bar .warning { color: var(--text-signal); }
 .action-bar .buttons { display: flex; gap: var(--space-16); }
@@ -470,3 +472,8 @@ button.status-chip:active { background: var(--fill-pressed); }
 .rail-track .node { width: 12px; height: 12px; flex-shrink: 0; transform: rotate(45deg) scale(0.7071); background: var(--bg-card); border: 1px solid var(--border-strong); }
 .rail-track .line { width: 1px; flex: 1; background: var(--border-strong); }
 .rail-track.end .line { display: none; }
+
+/* Настройки (Player / Settings): блоки как в OccultSheet; Warning над кнопкой удаления (П14). */
+.screen-content > .block { display: flex; flex-direction: column; gap: var(--space-8); }
+.screen-content > .block .muted { color: var(--text-secondary); }
+.screen-content > .block .warning { color: var(--text-signal); }

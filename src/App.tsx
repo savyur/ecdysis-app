@@ -1,6 +1,7 @@
 // Экран игрока: StatusBar сверху, лист в середине, TabBar снизу.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useCharacter } from './store/character';
+import { deleteCurrent, useCharacter } from './store/character';
+import { RulesContext, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
 import type { Character } from './data/types';
@@ -47,8 +48,10 @@ type ToastState = { title: string; price: { aspect: AspectId; from: number; to: 
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 export function App({ initial, store }: { initial: Character; store: Store }) {
-  const [c, update] = useCharacter(initial, store);
-  const [log, addLog] = useLog(store, c.id);
+  const [c, update, replace] = useCharacter(initial, store);
+  const [log, addLog, clearLog] = useLog(store, c.id);
+  const { settings, setRules, setTheme } = useSettings(store);
+  useThemeEffect(settings.theme);
   /** Правка в журнал: Аспекты «Грань 4 → 6» и прочее через «·». */
   const priceText = (p: { aspect: AspectId; from: number; to: number }[]) => p.map(x => `${aspectName(x.aspect)} ${x.from} → ${x.to}`);
   const logEdit = (what: string, parts: (string | undefined)[]) => addLog({ kind: 'edit', what, details: parts.filter(Boolean).join(' · ') || undefined });
@@ -84,12 +87,6 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
     restore.current = false;
   }, [tab, page, progress]);
   const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else openPage(t); };
-  useEffect(() => {
-    const m = matchMedia('(prefers-color-scheme: dark)');
-    const set = () => { document.documentElement.dataset.theme = m.matches ? 'night' : 'day'; };
-    set(); m.addEventListener('change', set);
-    return () => m.removeEventListener('change', set);
-  }, []);
   const close = useCallback(() => setRoll(null), []);
   const closeFree = useCallback(() => setFree(false), []);
   const closeStatus = useCallback(() => setStatus(null), []);
@@ -104,11 +101,14 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const occultSk = occult ? c.occult.find(s => s.skillId === occult) : undefined;
   const item = itemId ? c.items.find(i => i.id === itemId) : undefined;
 
-  if (page) return <PageScreen page={page} c={c} log={log} onBack={back} />;
+  if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
+    settings={{ settings, onRules: setRules, onTheme: setTheme,
+      onDelete: () => { deleteCurrent(store, c.id).then(next => { clearLog(); replace(next); setTab('sheet'); setPage('characters'); }).catch(() => {}); } }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
 
   return (
+    <RulesContext.Provider value={settings.rules}>
     <LogContext.Provider value={addLog}>
     <div className="screen">
       <StatusBar c={c} onFreeRoll={() => setFree(true)} onStatus={setStatus} onSoul={() => toTab('soul')} />
@@ -189,5 +189,6 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}
     </div>
     </LogContext.Provider>
+    </RulesContext.Provider>
   );
 }

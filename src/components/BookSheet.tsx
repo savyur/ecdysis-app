@@ -10,6 +10,7 @@ import { Note } from './SoulPartSheet';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 import { SourceStep, ThresholdBlock, shortfallOf, thresholdOk } from './Threshold';
 import { RollSheet } from './RollSheet';
+import { useRules } from '../store/settings';
 
 export const STUDY_FAILED = 'Смысл содержимого ускользает. Стоит попробовать позже.';
 
@@ -23,6 +24,7 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
   /** Итог изучения: успех / провал, язык для отметки. */
   onFinish: (ok: boolean, langId?: string) => void;
 }) {
+  const rules = useRules();
   const b = BOOK_BY_ID[item.refId!];
   const read = isRead(c, item);
   const [step, setStep] = useState<'closed' | 'study' | 'source' | 'roll' | 'read'>(read ? 'read' : 'closed');
@@ -39,14 +41,14 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
   }, [onClose]);
 
   const tier = bookTier(b.threshold);
-  const cost = studyCost(b.threshold);
+  const cost = studyCost(b.threshold, rules);
   const lang = b.language ? LANG_BY_ID[b.language] : undefined;
   const pct = b.language ? c.languages.find(l => l.id === b.language)?.pct ?? 0 : 0;
   const mod = tierLangMod(tier);
   const langName = lang?.name ?? b.language ?? '';
   const short = shortfallOf(c, b.aspect, b.threshold, sources);
   const ok = thresholdOk(short, crack);
-  const preview = ok && step === 'study' ? payStudy(c, item.id, sources) : null;
+  const preview = ok && step === 'study' ? payStudy(c, item.id, sources, rules) : null;
   const skill = b.skillId ? OCCULT_BY_ID[b.skillId] : undefined;
   const text = paragraphs(b.description);
   const have = c.aspects[b.aspect].cur;

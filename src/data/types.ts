@@ -71,7 +71,8 @@ export interface BookRef extends CatalogBase { aspect: AspectId; threshold: numb
 export type ArtId = 'horomachistry'|'hushery'|'ithastry'|'nyctodromy'|'illumination'|'birdsong'|'bosk'|'skolekosophy'|'preservation'; // Горомахия, Исихастика, Итастрия, Никтодромия, Просветление, Птичья песнь, Пуща, Сколекософия, Сохранение
 export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; description: string; } // применение Навыка в Искусстве; quote — перед description курсивом
 export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
-export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; craft?: string; silent?: boolean; } // silent — Нигилит
+export type SubstanceGroup = 'medicine'|'metal'|'drink'|'pigment'|'spirits'|'essence'|'ink'|'poison'; // лекарство, металл, напиток, пигмент, спиртное, субстанция, чернила, яд
+export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; group?: SubstanceGroup; craft?: AspectValues; latin?: string; silent?: boolean; } // craft — пороги создания; latin — у растений; silent — Нигилит
 export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }
 export interface SkillRef extends CatalogBase { aspect: AspectId; base: number; typed?: boolean; examples: string; notConfuse: string; against: string; } // глава «Прикладные умения»; base — %; typed — умение с типом (Механика, Утончённость, Наука)
 export interface WeaponAttack { skill: string; damage: string; } // damage «1d10», «1d4-1»: урон зависит от умения атаки

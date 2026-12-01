@@ -428,3 +428,10 @@ button.status-chip:active { background: var(--fill-pressed); }
 .key-value-row .key { width: 104px; flex-shrink: 0; color: var(--text-secondary); }
 .key-value-row .val { flex: 1; min-width: 0; color: var(--text-primary); }
 .add-sheet .results-list .item-row, .add-sheet .results-list .message { flex-shrink: 0; }
+
+/* RestSheet: одна высота на оба режима (min 617), Body прокручивается; Медитация — Message в рамке */
+.rest-sheet { min-height: min(617px, calc(100dvh - var(--space-24))); max-height: calc(100dvh - var(--space-24)); }
+.rest-sheet .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-8) 0; }
+.rest-sheet .changes { display: flex; flex-direction: column; }
+.rest-sheet .changes .change-row + .change-row { border-top: 1px solid var(--border-default); }
+.meditation-box { border: 1px solid var(--border-default); }

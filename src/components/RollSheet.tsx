@@ -13,7 +13,7 @@ import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
 export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number; extra?: Mod[] } // extra — ярус книги при чтении и т. п.
-  | { kind: 'soul'; id: 'soul'; name: string; value: number }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки
+  | { kind: 'soul'; id: 'soul'; name: string; value: number; meditation?: boolean }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки. Медитация — «Связь рядом +10»
   | { kind: 'will'; id: 'will'; name: string; value: number }
   | { kind: 'art'; id: string; name: string; value: number; consonant?: boolean }; // Искусство: без Аспектов и отметки; встречная — с созвучием +20  // Сжечь Волю: value не нужен, цель = N ОВ × 5
 
@@ -96,6 +96,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const [armor, setArmor] = useState(0);
   const [text, setText] = useState('');
   const [roll, setRoll] = useState<number | null>(null);
+  const meditation = subject.kind === 'soul' && !!subject.meditation;
+  const [bond, setBond] = useState(false);
 
 
   const ref = subject.kind === 'skill' ? SKILL_BY_ID[subject.id] : undefined;
@@ -106,7 +108,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id, subject.extra)
     : will ? (c.wp.cur - burn <= BURNOUT_AT ? [BURNOUT] : [])
     : subject.kind === 'art' ? [...(subject.consonant ? [{ source: 'Созвучие', value: 20 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m)
-    : [...(knock ? [{ source: 'Стук', value: knock }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);
+    : [...(knock ? [{ source: 'Стук', value: knock }] : []), ...(bond ? [{ source: 'Связь', value: 10 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);
   const value = will ? burn * 5 : subject.value;
   const sourceMods: Mod[] = baseMods.map(m => ({ source: m.source === 'aspect' && ref ? aspectName(ref.aspect) : sourceName(m.source), value: m.value }));
   const shown: Mod[] = [...sourceMods, ...situational];
@@ -163,7 +165,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const dmgDice = weapon && fire.mode === 'burst' ? { ...weapon.damage, count: weapon.damage.count * BURST_DICE } : weapon?.damage;
   const markText = s === 'crit-fail' && attack ? 'Осечка или оружие выпало — решает мастер. Отметка поставлена: +5% между вылазками' : 'Отметка поставлена: +5% между вылазками';
   const spentText = willSpent !== null ? `Потрачено ${willSpent} ОВ` : '';
-  const markNote = will && s ? `Потрачено ${burn} ОВ. ${isSuccess(s) ? 'Трещина отведена' : 'Трещина стоит'}`
+  const markNote = meditation && s ? (isSuccess(s) ? 'Трещины стёрты' : 'Трещины стёрты. Одна часть Души сброшена')
+    : will && s ? `Потрачено ${burn} ОВ. ${isSuccess(s) ? 'Трещина отведена' : 'Трещина стоит'}`
     : s && subject.kind === 'skill' && !isSuccess(s) ? (spentText ? `${spentText}. ${markText}` : markText) : spentText;
   const resultActions: Action[] = hit
     ? [{ label: 'Готово', onClick: close }, { label: 'Урон', kind: 'primary', disabled: !weapon || noAmmo, onClick: toDamage }]
@@ -193,6 +196,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
             {attack && <Segment label="Вид атаки" value={kind} onChange={setKind}
               options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} />}
             {will ? <FieldRow label="ОВ" stepper={<Stepper label="ОВ" value={burn} min={1} max={Math.max(1, c.wp.cur - 1)} onChange={setBurn} />} />
+              : meditation ? <Segment label="Связь" value={bond ? 'near' : 'none'} onChange={v => setBond(v === 'near')} options={[{ value: 'none', label: 'Без Связи' }, { value: 'near', label: 'Связь рядом +10' }]} />
               : <Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} />}
           </div>
           <SheetActions actions={[

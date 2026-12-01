@@ -31,6 +31,8 @@ import { BookSheet } from './components/BookSheet';
 import { AddItemSheet } from './components/AddItemSheet';
 import { absorbItem, discardItem, finishStudy, itemKind, itemTitle, reload, setReserve, toggleEquip } from './engine/inventory';
 import { ASPECT_IDS } from './engine/aspects';
+import { RestSheet } from './components/RestSheet';
+import { wipeCracks, type RestMode } from './engine/rest';
 
 /** «Трещина в Шапте»: предложный падеж частей Души. */
 const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эребе', Фет: 'Фете', Здоровье: 'Здоровье', Решимость: 'Решимости', Фост: 'Фосте', Шапт: 'Шапте', Трист: 'Тристе', Вист: 'Висте' };
@@ -52,6 +54,9 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
   const [addTo, setAddTo] = useState<Group | null>(null);
+  const [restOpen, setRestOpen] = useState<RestMode | null>(null);
+  const [notice, setNotice] = useState<{ title: string; prev: Character } | null>(null);
+  useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(id); }, [notice]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 5000); return () => clearTimeout(id); }, [toast]);
   // Прокрутка (Экраны, 27 ноября): новый экран — с начала; «←» возвращает прежнюю позицию.
   const content = useRef<HTMLElement>(null);
@@ -65,7 +70,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
     content.current.scrollTop = restore.current ? saved.current : 0;
     restore.current = false;
   }, [tab, page]);
-  const pick = (t: MenuTarget) => { setMenu(false); if (t !== 'rest') openPage(t); };
+  const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else openPage(t); };
   useEffect(() => {
     const m = matchMedia('(prefers-color-scheme: dark)');
     const set = () => { document.documentElement.dataset.theme = m.matches ? 'night' : 'day'; };
@@ -82,6 +87,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const closeOccult = useCallback(() => setOccult(null), []);
   const closeItem = useCallback(() => setItemId(null), []);
   const closeAdd = useCallback(() => setAddTo(null), []);
+  const closeRest = useCallback(() => setRestOpen(null), []);
   const occultSk = occult ? c.occult.find(s => s.skillId === occult) : undefined;
   const item = itemId ? c.items.find(i => i.id === itemId) : undefined;
 
@@ -103,7 +109,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         : <InventoryScreen c={c} onItem={i => setItemId(i.id)} onAdd={setAddTo} />}
       </main>
       <TabBar active={tab} onTab={toTab} />
-      {menu && <MenuSheet onClose={closeMenu} onPick={pick} ready={['log', 'characters', 'settings']} />}
+      {menu && <MenuSheet onClose={closeMenu} onPick={pick} ready={['rest', 'log', 'characters', 'settings']} />}
       {free && <FreeRollSheet onClose={closeFree} />}
       {aspect && <AspectSheet c={c} id={aspect} onClose={closeAspect}
         onApply={d => update(x => ({ ...x, aspects: changeAspect(x.aspects, aspect, d) }))}
@@ -115,7 +121,15 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onReset={ids => update(x => ({ ...x, aspects: resetToBase(x.aspects, ids) }))} />}
       {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
-        onResult={ok => { if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok)); }}
+        onBack={roll.kind === 'soul' && roll.meditation ? () => { setRoll(null); setRestOpen('end'); } : undefined}
+        onResult={ok => {
+          if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok));
+          // Медитация: трещины стираются; провал — часть Души выбирает игрок на экране Души.
+          if (roll.kind === 'soul' && roll.meditation) {
+            const prev = c; update(x => wipeCracks(x));
+            if (!ok) { toTab('soul'); setNotice({ title: 'Выберите часть Души для сброса', prev }); }
+          }
+        }}
         onAmmo={(id, n) => update(x => spendItemAmmo(x, id, n))}
         onWill={n => update(x => spendWill(x, n).c)} />}
       {occultSk && <OccultSheet c={c} sk={occultSk} onClose={closeOccult}
@@ -144,6 +158,9 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onPay={r => update(() => r.c)}
         onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
       {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
+      {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest} onApply={next => update(() => next)}
+        onMeditate={() => { setRestOpen(null); setRoll({ kind: 'soul', id: 'soul', name: 'Медитация', value: c.soul.whole * 10, meditation: true }); }} />}
+      {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}
       {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → {p.to}</span></span>)}</>}
         source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); setToast(null); }} />}
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}

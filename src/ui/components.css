@@ -435,3 +435,9 @@ button.status-chip:active { background: var(--fill-pressed); }
 .rest-sheet .changes { display: flex; flex-direction: column; }
 .rest-sheet .changes .change-row + .change-row { border-top: 1px solid var(--border-default); }
 .meditation-box { border: 1px solid var(--border-default); }
+
+/* EffectPicker: высота 760, Body прокручивается */
+.effect-picker { height: min(760px, calc(100dvh - var(--space-24))); }
+.effect-picker .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-8) 0; }
+.effect-picker .amounts { display: flex; flex-direction: column; gap: var(--space-8); }
+.effect-picker .picker { padding: 0; }

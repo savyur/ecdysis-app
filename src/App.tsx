@@ -32,6 +32,9 @@ import { AddItemSheet } from './components/AddItemSheet';
 import { absorbItem, discardItem, finishStudy, itemKind, itemTitle, reload, setReserve, toggleEquip } from './engine/inventory';
 import { ASPECT_IDS } from './engine/aspects';
 import { RestSheet } from './components/RestSheet';
+import { EffectPicker } from './components/EffectPicker';
+import { addEffect, removeEffect, updateEffect } from './engine/effects';
+import type { Effect } from './data/types';
 import { wipeCracks, type RestMode } from './engine/rest';
 
 /** «Трещина в Шапте»: предложный падеж частей Души. */
@@ -54,6 +57,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
   const [addTo, setAddTo] = useState<Group | null>(null);
+  const [effectOpen, setEffectOpen] = useState<{ effect?: Effect; from?: StatusKind } | null>(null);
   const [restOpen, setRestOpen] = useState<RestMode | null>(null);
   const [notice, setNotice] = useState<{ title: string; prev: Character } | null>(null);
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(id); }, [notice]);
@@ -101,7 +105,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
           <SheetHeader c={c} onMenu={() => setMenu(true)} />
           <StatGrid c={c} onStat={s => setRoll({ kind: 'stat', id: s, name: s, value: c.stats[s] * 5 })} />
           <Aspects c={c} onAspect={setAspect} onSpend={() => setSpendOpen({ step: 'pick' })} onSkill={s => setRoll({ kind: 'skill', id: s.id, name: s.name, value: c.skills[s.id] ?? 0 })} />
-        </> : tab === 'soul' ? <SoulScreen c={c} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
+        </> : tab === 'soul' ? <SoulScreen c={c} onEffect={e => setEffectOpen({ effect: e })} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
         : tab === 'occult' ? <OccultScreen c={c}
           onArt={id => setRoll({ kind: 'art', id, name: artName(id), value: c.arts[id] ?? 0 })}
           onSkill={sk => setOccult(sk.skillId)}
@@ -119,7 +123,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onBack={spendOpen.aspect ? () => { setAspect(spendOpen.aspect!); setSpendOpen(null); } : undefined}
         onSpend={m => update(x => spendAspects(x, m))}
         onReset={ids => update(x => ({ ...x, aspects: resetToBase(x.aspects, ids) }))} />}
-      {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
+      {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onEffect={e => { setEffectOpen({ effect: e, from: status }); setStatus(null); }} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
       {roll && <RollSheet c={c} subject={roll} onClose={close}
         onBack={roll.kind === 'soul' && roll.meditation ? () => { setRoll(null); setRestOpen('end'); } : undefined}
         onResult={ok => {
@@ -158,6 +162,10 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onPay={r => update(() => r.c)}
         onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
       {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
+      {effectOpen && <EffectPicker key={effectOpen.effect?.id ?? 'new'} effect={effectOpen.effect} onClose={() => setEffectOpen(null)}
+        onBack={effectOpen.from ? () => { setStatus(effectOpen.from!); setEffectOpen(null); } : undefined}
+        onSave={e => update(x => (x.effects.some(y => y.id === e.id) ? updateEffect(x, e) : addEffect(x, e)))}
+        onRemove={id => update(x => removeEffect(x, id))} />}
       {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest} onApply={next => update(() => next)}
         onMeditate={() => { setRestOpen(null); setRoll({ kind: 'soul', id: 'soul', name: 'Медитация', value: c.soul.whole * 10, meditation: true }); }} />}
       {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}

@@ -1,5 +1,5 @@
 // Экран Души (Player / Soul): SoulTrack (усложнённые правила), «Связи», «Воздействия». Имена — как в Figma.
-import type { Character, SoulPart } from '../data/types';
+import type { Character, Effect, SoulPart } from '../data/types';
 import { SOUL_PARTS, soulIcon } from '../data/soulParts';
 import { Icon } from '../ui/icons';
 import { CRACK_CELLS, SOUL_MAX, TIER_MODS, isLost, partCracks, soulTier, type SoulTier } from '../engine/soul';
@@ -75,10 +75,10 @@ function BondsBlock({ c }: { c: Character }) {
   );
 }
 
-export function SoulScreen({ c, onPart, onCheck }: { c: Character; onPart: (p: SoulPart) => void; onCheck: () => void }) {
+export function SoulScreen({ c, onPart, onCheck, onEffect }: { c: Character; onPart: (p: SoulPart) => void; onCheck: () => void; onEffect?: (e?: Effect) => void }) {
   return <>
     <section className="soul"><SectionHead title="Душа" /><SoulTrack c={c} onPart={onPart} onCheck={onCheck} /></section>
     <BondsBlock c={c} />
-    <EffectsBlock c={c} />
+    <EffectsBlock c={c} onEffect={onEffect} />
   </>;
 }

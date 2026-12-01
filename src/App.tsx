@@ -26,7 +26,8 @@ import { Toast } from './components/kit';
 import { AspectBadge } from './components/sheet';
 import { LANG_BY_ID, artName } from './data/occult';
 import { itemName } from './engine/occult';
-import { isLost } from './engine/soul';
+import { isLost, overflowCrossed } from './engine/soul';
+import { crackFor } from './engine/occult';
 import { InventoryScreen, type Group } from './components/InventoryScreen';
 import { ItemSheet } from './components/ItemSheet';
 import { BookSheet } from './components/BookSheet';
@@ -88,6 +89,20 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   }, [tab, page, progress]);
   const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else openPage(t); };
   const close = useCallback(() => setRoll(null), []);
+  // Перенасыщение (усложнённые): Аспект перешёл через 12 — бросок Души, провал — трещина. Несколько Аспектов — по очереди.
+  const prevAspects = useRef(c.aspects);
+  const [overflowQueue, setOverflowQueue] = useState<AspectId[]>([]);
+  useEffect(() => {
+    const crossed = settings.rules === 'advanced' ? overflowCrossed(prevAspects.current, c.aspects) : [];
+    prevAspects.current = c.aspects;
+    if (crossed.length) setOverflowQueue(q => [...q, ...crossed.filter(a => !q.includes(a))]);
+  }, [c.aspects, settings.rules]);
+  useEffect(() => {
+    if (roll || !overflowQueue.length) return;
+    const a = overflowQueue[0];
+    setOverflowQueue(q => q.slice(1));
+    setRoll({ kind: 'soul', id: 'soul', name: `Перенасыщение: ${aspectName(a)}`, value: c.soul.whole * 10, overflow: a });
+  }, [roll, overflowQueue, c.soul.whole]);
   const closeFree = useCallback(() => setFree(false), []);
   const closeStatus = useCallback(() => setStatus(null), []);
   const closeAspect = useCallback(() => setAspect(null), []);
@@ -140,6 +155,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onBack={roll.kind === 'soul' && roll.meditation ? () => { setRoll(null); setRestOpen('end'); } : undefined}
         onResult={ok => {
           if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok));
+          if (roll.kind === 'soul' && roll.overflow && !ok) { const a = roll.overflow; update(x => crackFor(x, a, settings.rules).c); }
           // Медитация: трещины стираются; провал — часть Души выбирает игрок на экране Души.
           if (roll.kind === 'soul' && roll.meditation) {
             const prev = c; update(x => wipeCracks(x));

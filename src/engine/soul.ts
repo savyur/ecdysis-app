@@ -49,6 +49,11 @@ export function addCrack(c: Character, part?: SoulPart): Character {
 
 // Усложнённые правила: трещины у частей (экран Души, 30 ноября).
 export const SOUL_MAX = 9;
+
+/** Перенасыщение (усложнённые правила): текущее значение Аспекта 12 и выше. Переход через порог — бросок Души, провал — трещина. */
+export const OVERFLOW = 12;
+export const overflowCrossed = (prev: Character['aspects'], next: Character['aspects']) =>
+  (Object.keys(next) as (keyof Character['aspects'])[]).filter(a => prev[a] && prev[a].cur < OVERFLOW && next[a].cur >= OVERFLOW);
 export type SoulTier = 'human' | 'detached' | 'alien';
 /** Ступень: 9–7 Человек, 6–4 Отстранённый, 3–1 Чужой. */
 export const soulTier = (whole: number): SoulTier => (whole >= 7 ? 'human' : whole >= 4 ? 'detached' : 'alien');

@@ -17,7 +17,7 @@ export function Note({ short, full, quote, expanded }: { short: string; full?: s
   const [open, setOpen] = useState(!!expanded);
   return (
     <div className="soul-note">
-      <p className={quote ? 'serif-body-italic' : 'serif-body'}>{short}</p>
+      {short.split('\n').filter(Boolean).map((t, i) => <p key={i} className={quote ? 'serif-body-italic' : 'serif-body'}>{t}</p>)}
       {full && open && full.split('\n').filter(Boolean).map((t, i) => <p key={i} className="serif-body">{t}</p>)}
       {full && <button className="text-link sans-caption" onClick={() => setOpen(!open)}>{open ? 'Свернуть' : 'Ещё'}</button>}
     </div>
@@ -27,8 +27,8 @@ export function Note({ short, full, quote, expanded }: { short: string; full?: s
 function taintNote(id: string, part: SoulPart) {
   const t = TAINT_BY_ID[id];
   const ail = t.ailments.map(a => AILMENT_BY_ID[a]).find(a => a?.part === part);
-  return `${t.name}, ${t.aspects.map(aspectName).join(', ')}. Занимает клетку трещины, Волей и Медитацией не снимается. Лечение: ${aspectName(t.cure.aspect)} ${t.cure.value ?? t.cure.min}.`
-    + (ail ? ` Не вылечена к концу вылазки — проверка Души, провал сбрасывает ${part} с Недугом ${ail.name}.` : '');
+  return `${t.name}, ${t.aspects.map(aspectName).join(', ')}.\nЗанимает клетку трещины, Волей и Медитацией не снимается.\nЛечение: ${aspectName(t.cure.aspect)} ${t.cure.value ?? t.cure.min}.`
+    + (ail ? `\nНе вылечена к концу вылазки — проверка Души, провал сбрасывает ${part} с Недугом ${ail.name}.` : '');
 }
 
 function causeNote(cause: Cause): { short: string; full?: string } | null {
@@ -36,7 +36,7 @@ function causeNote(cause: Cause): { short: string; full?: string } | null {
   if (cause.kind === 'ailment') {
     const a = AILMENT_BY_ID[cause.id];
     const cure = a.cure.min !== undefined ? `${aspectName(a.cure.aspect)} ${a.cure.min}, за каждую вылазку порог растёт на 1, до ${a.cure.max}` : `${aspectName(a.cure.aspect)} ${a.cure.value}`;
-    return { short: `${a.effect} Лечение: ${cure}. Исцеление возвращает часть.`, full: [`Маска: ${a.mask}`, a.description].join('\n') };
+    return { short: `${a.effect}\nЛечение: ${cure}.\nИсцеление возвращает часть.`, full: [`Маска: ${a.mask}`, a.description].join('\n') };
   }
   const d = DISORDER_BY_ID[cause.id];
   return { short: d.flare ? `Обострение: ${d.flare}` : d.description, full: d.flare ? d.description : undefined };
@@ -113,7 +113,8 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   const back = () => { setArmed(0); if (cells >= CRACK_CELLS) setCracks(n => Math.max(0, n - (cells - CRACK_CELLS + 1))); };
 
   const status = lost ? `Отброшена${causeName(partCause(c, part)) ? ` · ${causeName(partCause(c, part))}` : ''}` : `Цела${sel.length ? ' · Порча' : ''}`;
-  const handle = armed === 1 ? 'crestSignal' : !lost && !cast && sel.length ? 'crest' : 'grip';
+  const warn = armed === 1 || (cast && !lost); // отбрасывание — красная линия и ромб
+  const handle = warn ? 'crestSignal' : !lost && !cast && sel.length ? 'crest' : 'grip';
   const manifest = manifestationOf(part);
   const note = causeNote(cause);
 
@@ -127,7 +128,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className={`sheet soul-part-sheet${armed === 1 ? ' signal-line' : ''}`} role="dialog" aria-modal="true" aria-label={part} onClick={e => e.stopPropagation()}>
+      <div className={`sheet soul-part-sheet${warn ? ' signal-line' : ''}`} role="dialog" aria-modal="true" aria-label={part} onClick={e => e.stopPropagation()}>
         <SheetTop title={part} subtitle={status} lead={<SoulBadge part={part} cast={lost} />} onClose={onClose} handle={handle} />
         <div className="body">
           {!cast && <>

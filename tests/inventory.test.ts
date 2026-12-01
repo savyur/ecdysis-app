@@ -21,7 +21,7 @@ describe('Группы и строки', () => {
   it('Аспекты книги — Аспект и порог; «Сильное» от 4', () => {
     const c = c0();
     expect(itemAspects(item(c, 'i-book-kardei'))).toEqual([['knock', 8]]);
-    expect(isStrong(item(c, 'i-tincture'))).toBe(true);
+    expect(isStrong({ id: 'x', refId: 'substance-labricheskiy-kagor' })).toBe(true);
     expect(isStrong(item(c, 'i-candle'))).toBe(false);
   });
   it('Применения: инструмент и броня', () => {
@@ -37,8 +37,8 @@ describe('Поглощение', () => {
     expect(netAspects({ winter: 4, grail: 1, moth: 1 })).toEqual({ net: { winter: 3, moth: 1 }, cancelled: [['winter', 'grail']] });
   });
   it('Вещество: Аспекты растут, предмет сгорает', () => {
-    const c = c0(); const n = absorbItem(c, 'i-tincture');
-    expect(n.aspects.winter.cur).toBe(c.aspects.winter.cur + 3);
+    const c = c0(); const n = absorbItem(c, 'i-tincture'); // Вино из одуванчиков: Нектар 2, Лампада 1 → Нектар +1
+    expect(n.aspects.nectar.cur).toBe(c.aspects.nectar.cur + 1);
     expect(n.items.some(i => i.id === 'i-tincture')).toBe(false);
   });
   it('Инструмент теряет одно применение, последнее — исчезает', () => {

@@ -49,6 +49,14 @@ export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem'
   return c;
 }
 
+/** Удалить персонажа и журнал; текущим становится новое демо (создание персонажа — шаг 17). */
+export async function deleteCurrent(store: Store, id: string): Promise<Character> {
+  await store.remove(id);
+  const c = upgradeDemo(demoCharacter());
+  await store.put(c); await store.setMeta(CURRENT, c.id);
+  return c;
+}
+
 /** IndexedDB; если браузер её не даёт (частный режим) — localStorage. */
 export async function openStore(): Promise<Store> {
   try { return await idbStore(); } catch { return kvStore(localStorage); }
@@ -64,5 +72,7 @@ export function useCharacter(initial: Character, store: Store) {
     queue.current = queue.current.then(() => store.put(c)).catch(() => { /* нет места — правка остаётся в памяти */ });
   }, [c, store]);
   const update = useCallback((f: (c: Character) => Character) => setC(prev => ({ ...f(prev), updatedAt: new Date().toISOString() })), []);
-  return [c, update] as const;
+  /** Другой персонаж целиком (после удаления): без updatedAt-правки. */
+  const replace = useCallback((next: Character) => setC(next), []);
+  return [c, update, replace] as const;
 }

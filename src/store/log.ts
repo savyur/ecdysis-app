@@ -14,13 +14,14 @@ export function makeEntry(characterId: string, e: LogInput, at = new Date()): Ro
 /** Записи персонажа и запись новой; новые — в начале списка. */
 export function useLog(store: Store, characterId: string) {
   const [entries, setEntries] = useState<RollLogEntry[]>([]);
-  useEffect(() => { let on = true; store.logFor(characterId).then(l => { if (on) setEntries(newestFirst(l)); }).catch(() => {}); return () => { on = false; }; }, [store, characterId]);
+  useEffect(() => { let on = true; setEntries([]); store.logFor(characterId).then(l => { if (on) setEntries(newestFirst(l)); }).catch(() => {}); return () => { on = false; }; }, [store, characterId]);
   const add = useCallback((e: LogInput) => {
     const entry = makeEntry(characterId, e);
     setEntries(l => [entry, ...l]);
     store.addLog(entry).catch(() => { /* нет места — запись остаётся в памяти */ });
   }, [store, characterId]);
-  return [entries, add] as const;
+  const clear = useCallback(() => setEntries([]), []);
+  return [entries, add, clear] as const;
 }
 
 export const newestFirst = (l: RollLogEntry[]) => [...l].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));

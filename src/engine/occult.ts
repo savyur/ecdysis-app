@@ -45,7 +45,7 @@ export function tiers(bookThresholds: number[], art: number) {
 
 // ——— Экран «Оккультное» и каст (шаг 11). Источник: Данные → «Оккультное и прокачка: логика».
 
-/** Правила до экрана настроек: усложнённые (как экран Души). */
+/** Правила по умолчанию для движка; в интерфейсе — из настроек (RulesContext). */
 export const RULES: RulesVersion = 'advanced';
 
 export type TierState = 'open' | 'pending' | 'closed';

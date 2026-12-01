@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import type { AspectId, ArtId, Character, OccultSkill, Tier } from '../data/types';
 import { OCCULT_BY_ID, SCALE_ROWS, TIERS, TIER_ROMAN, TIER_SCALE, artName } from '../data/occult';
-import { RULES, castSkill, consonant, openAspects, skillTiers, tierState, type CastResult } from '../engine/occult';
+import { useRules } from '../store/settings';
+import { castSkill, consonant, openAspects, skillTiers, tierState, type CastResult } from '../engine/occult';
 import { castCost, castThreshold } from '../engine/threshold';
 import { SourceStep, ThresholdBlock, shortfallOf, thresholdOk } from './Threshold';
 import { ChangeRow, Segment, SheetActions, SheetTop } from './kit';
@@ -15,6 +16,7 @@ export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
   onCast: (r: CastResult, info: { title: string; aspect: AspectId; sources: string[] }) => void;
   onOppose: (art: string, consonant: boolean) => void; onArt: (art: string) => void;
 }) {
+  const rules = useRules();
   const ref = OCCULT_BY_ID[sk.skillId];
   const t = skillTiers(c, sk);
   const pays = openAspects(sk, ref);
@@ -33,8 +35,8 @@ export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
   const short = shortfallOf(c, pay, need, sources);
   const tierOpen = tierState(t, tier) === 'open';
   const ok = tierOpen && thresholdOk(short, crack);
-  const preview = ok ? castSkill(c, pay, tier, sources) : null;
-  const cost = castCost(tier, RULES);
+  const preview = ok ? castSkill(c, pay, tier, sources, rules) : null;
+  const cost = castCost(tier, rules);
   const scale = TIER_SCALE[tier];
   const use = ref.arts.find(a => a.art === sk.art) ?? ref.arts[0];
 

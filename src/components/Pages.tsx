@@ -1,13 +1,17 @@
 // Экраны-режимы из MenuSheet (П2): PageHeader и Content. Без StatusBar и TabBar.
-import type { Character, RollLogEntry } from '../data/types';
-import { PageHeader, ListRow, Message } from './kit';
+import { useState } from 'react';
+import type { Character, RollLogEntry, RulesVersion } from '../data/types';
+import type { Settings, Theme } from '../store/settings';
+import { KeyValueRow, PageHeader, ListRow, Message, Segment } from './kit';
 import { SectionHead, levelText } from './sheet';
 import { StepTag } from './RollSheet';
 
 export type Page = 'log' | 'characters' | 'settings';
 const TITLE: Record<Page, string> = { log: 'Журнал', characters: 'Персонажи', settings: 'Настройки' };
 
-export function PageScreen({ page, c, log = [], onBack }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void }) {
+export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onDelete: () => void }
+
+export function PageScreen({ page, c, log = [], onBack, settings }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void; settings?: SettingsProps }) {
   return (
     <div className="screen">
       <PageHeader title={TITLE[page]} onBack={onBack} />
@@ -15,6 +19,7 @@ export function PageScreen({ page, c, log = [], onBack }: { page: Page; c: Chara
         {page === 'characters'
           ? <div className="card-content"><ListRow name={c.name} details={[c.profession, levelText(c)].filter(Boolean).join(' · ')} divider={false} onClick={onBack} /></div>
           : page === 'log' ? <LogDays log={log} />
+          : page === 'settings' && settings ? <SettingsBlocks c={c} {...settings} />
           : <Message title="Экран в работе" text="Появится следующими шагами." />}
       </main>
     </div>
@@ -72,4 +77,36 @@ function LogDays({ log }: { log: RollLogEntry[] }) {
       </div>
     ))}
   </div>;
+}
+
+export const RULES_NOTE = 'Усложнённые: каст забирает столько Аспекта, каков номер ступени; Аспект от 12 даёт трещину.';
+export const DELETE_WARNING = 'Персонаж и его журнал удалятся. Нажмите «Удалить персонажа» ещё раз.';
+const savedAt = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? 'Сохранено на телефоне' : `Сохранено в ${time(iso)}`; };
+
+/** Player / Settings: «ПРАВИЛА», «ТЕМА», «АККАУНТ», «ПЕРСОНАЖ». Правки сразу; удаление в два нажатия, уход с экрана сбрасывает первое. */
+function SettingsBlocks({ c, settings, onRules, onTheme, onDelete }: { c: Character } & SettingsProps) {
+  const [armed, setArmed] = useState(false);
+  const systemNight = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
+  return <>
+    <section className="block">
+      <SectionHead title="Правила" />
+      <Segment label="Правила" value={settings.rules} onChange={onRules} options={[{ value: 'basic', label: 'Базовые' }, { value: 'advanced', label: 'Усложнённые' }]} />
+      <span className="sans-caption muted">{RULES_NOTE}</span>
+    </section>
+    <section className="block">
+      <SectionHead title="Тема" />
+      <Segment label="Тема" value={settings.theme ?? (systemNight ? 'night' : 'day')} onChange={onTheme} options={[{ value: 'day', label: 'День' }, { value: 'night', label: 'Ночь' }]} />
+    </section>
+    <section className="block">
+      <SectionHead title="Аккаунт" />
+      <KeyValueRow k="Почта" value="Без входа" />
+      <KeyValueRow k="Синхронизация" value={savedAt(c.updatedAt)} />
+      <button className="button sans-button" disabled>Выйти</button>
+    </section>
+    <section className="block">
+      <SectionHead title="Персонаж" />
+      {armed && <span className="sans-caption warning">{DELETE_WARNING}</span>}
+      <button className={`button sans-button${armed ? ' signal' : ''}`} onClick={() => { if (armed) onDelete(); else setArmed(true); }}>Удалить персонажа</button>
+    </section>
+  </>;
 }

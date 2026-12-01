@@ -15,7 +15,11 @@ export const wpMax = (c: Pick<Character, 'stats'>) => c.stats['ВОЛ'];
 /** Сдвиги Аспектов от воздействий «До снятия»: держатся после сна. */
 function lastingAspectShift(effects: Effect[]) {
   const shift: Record<string, number> = {};
-  for (const e of effects) if (e.kind === 'aspect' && e.duration === 'until-removed' && e.target) shift[e.target] = (shift[e.target] ?? 0) + (e.value ?? 0);
+  for (const e of effects) {
+    if (e.duration !== 'until-removed') continue;
+    if (e.kind === 'aspect' && e.target && !e.aspects) shift[e.target] = (shift[e.target] ?? 0) + (e.value ?? 0);
+    for (const [a, v] of Object.entries(e.aspects ?? {})) shift[a] = (shift[a] ?? 0) + (v ?? 0);
+  }
   return shift;
 }
 

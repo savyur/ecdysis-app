@@ -19,7 +19,9 @@ const DURATION: Record<Duration, string> = {
 };
 const ASPECT_IDS_SET = new Set(['edge', 'heart', 'forge', 'scale', 'lantern', 'nectar', 'moth', 'rose', 'grail', 'winter', 'sky', 'moon', 'knock']);
 const targetName = (t?: string) => (!t ? '' : SKILL_BY_ID[t]?.name ?? (ASPECT_IDS_SET.has(t) ? aspectName(t as AspectId) : t));
-const effectDetails = (e: Effect) => [targetName(e.target), DURATION[e.duration]].filter(Boolean).join(' · ');
+const turnsText = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'хода' : 'ходов'}`;
+const shiftText = (e: Effect) => Object.entries(e.aspects ?? {}).map(([a, v]) => `${aspectName(a as AspectId)} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`).join(', ');
+const effectDetails = (e: Effect) => [e.nature === 'unseen' && 'Незримое', targetName(e.target), shiftText(e), e.duration === 'turn' && e.turns ? turnsText(e.turns) : DURATION[e.duration]].filter(Boolean).join(' · ');
 
 /** ArmorBlock: надетая броня, только чтение. Строка: название, штраф, значение, прочность. */
 function ArmorBlock({ c }: { c: Character }) {
@@ -45,14 +47,14 @@ function ArmorBlock({ c }: { c: Character }) {
   );
 }
 
-/** EffectsBlock: как «ВОЗДЕЙСТВИЯ» листа. «+» и строки откроют EffectPicker — его ещё нет. */
-export function EffectsBlock({ c }: { c: Character }) {
+/** EffectsBlock: «ВОЗДЕЙСТВИЯ». «+» и строки открывают EffectPicker. */
+export function EffectsBlock({ c, onEffect }: { c: Character; onEffect?: (e?: Effect) => void }) {
   return (
     <section className="group">
-      <SectionHead title="Воздействия" action={<button className="icon-button head-action" aria-label="Добавить воздействие" disabled><Icon name="ui/plus" /></button>} />
+      <SectionHead title="Воздействия" action={<button className="icon-button head-action" aria-label="Добавить воздействие" disabled={!onEffect} onClick={() => onEffect?.()}><Icon name="ui/plus" /></button>} />
       <div className="card-content">
         {c.effects.length ? c.effects.map((e, i) => (
-          <ListRow key={i} name={e.source} details={effectDetails(e)} divider={false}
+          <ListRow key={e.id ?? i} name={e.source} details={effectDetails(e)} divider={i > 0} onClick={onEffect ? () => onEffect(e) : undefined}
             meta={e.value && e.kind === 'modifier' ? <Badge value={e.value} /> : undefined} />
         )) : <Message title="Воздействий нет" />}
       </div>
@@ -60,8 +62,8 @@ export function EffectsBlock({ c }: { c: Character }) {
   );
 }
 
-export function StatusSheet({ c, kind, onClose, onApply }: {
-  c: Character; kind: StatusKind; onClose: () => void; onApply: (delta: number, onArmor: boolean) => void;
+export function StatusSheet({ c, kind, onClose, onApply, onEffect }: {
+  c: Character; kind: StatusKind; onClose: () => void; onApply: (delta: number, onArmor: boolean) => void; onEffect?: (e?: Effect) => void;
 }) {
   const [delta, setDelta] = useState(0);
   const [onArmor, setOnArmor] = useState(true);
@@ -100,7 +102,7 @@ export function StatusSheet({ c, kind, onClose, onApply }: {
           )}
           {warning && <span className="warning sans-caption">{warning}</span>}
         </div>
-        {kind === 'hp' && <div className="blocks"><ArmorBlock c={c} /><EffectsBlock c={c} /></div>}
+        {kind === 'hp' && <div className="blocks"><ArmorBlock c={c} /><EffectsBlock c={c} onEffect={onEffect} /></div>}
         <SheetActions actions={[
           { label: 'К максимуму', disabled: next === max, onClick: () => setDelta(max - cur) },
           { label: 'Применить', kind: 'primary', disabled: delta === 0, onClick: () => { onApply(delta, !!hit && onArmor); onClose(); } },

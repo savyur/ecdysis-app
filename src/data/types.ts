@@ -42,6 +42,9 @@ export interface Effect {
   target?: string;                                       // умение, Аспект, характеристика
   value?: number;                                        // ±10, ±20, подъём Аспекта…
   duration: Duration; source: string; condition?: string;
+  nature?: 'explicit'|'unseen';                           // EffectPicker: «Явное» / «Незримое»
+  aspects?: Partial<Record<AspectId, number>>;           // сдвиг Аспектов (вниз — минус); снимается вместе с воздействием
+  turns?: number;                                        // duration 'turn': сколько ходов осталось
 }
 
 export interface ItemInstance { id: string; refId?: string; usesLeft?: number;

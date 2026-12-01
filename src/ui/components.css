@@ -481,3 +481,39 @@ button.status-chip:active { background: var(--fill-pressed); }
 /* RestSheet «Конец вылазки»: «Усвоить горькие уроки» и пояснение. */
 .rest-sheet .lessons { display: flex; flex-direction: column; gap: var(--space-8); }
 .rest-sheet .lessons .muted { color: var(--text-secondary); }
+
+/* Создание персонажа (Create / *): StepBar в PageHeader, StatCell selected, AspectPick disabled, TemptationRow, Pool. */
+.page-header .steps { padding: var(--space-8) var(--page-margin); }
+.step-bar { display: flex; align-items: center; height: 16px; }
+.step-bar .step-wrap { display: flex; align-items: center; }
+.step-bar .step-wrap:not(:first-child) { flex: 1; }
+.step-bar .step-line { flex: 1; height: 1px; background: var(--border-strong); }
+.step-node { width: 16px; height: 16px; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.step-node::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg) scale(0.7071); box-sizing: border-box; }
+.step-node.done::before { background: var(--fill-inverse); }
+.step-node.todo::before { border: 1px solid var(--border-strong); background: var(--bg-card); }
+.step-node.current::before { background: var(--fill-inverse); }
+.step-node.current::after { content: ''; position: absolute; width: 14px; height: 14px; transform: rotate(45deg) scale(0.7071); border: 1px solid var(--border-inverse); box-sizing: border-box; }
+.stat-cell.selected { background: var(--fill-band); }
+div.stat-cell { cursor: default; }
+.aspect-pick:disabled { cursor: default; }
+.aspect-pick:disabled .aspect-badge { opacity: 0.4; }
+.create-screen .picker { display: grid; grid-template-columns: repeat(7, 44px); justify-content: space-between; padding: 0; }
+.create-screen .stat-grid .cells, .create-screen .cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.create-screen .left { height: 44px; display: flex; align-items: center; gap: var(--space-8); }
+.create-screen .left .label { flex: 1; }
+.create-screen .muted { color: var(--text-secondary); }
+.create-screen .stack { display: flex; flex-direction: column; gap: var(--space-8); }
+.create-screen .stack.tight { gap: var(--space-4); }
+.create-screen .pool { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16) var(--page-margin) 0; }
+.input-field .readonly { cursor: pointer; text-align: left; }
+.temptation-row { height: 44px; width: 100%; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--card-padding); border: 1px solid var(--border-default); background: none; color: var(--text-primary); text-align: left; cursor: pointer; }
+.temptation-row .label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.temptation-row .signs { display: flex; gap: var(--space-4); align-items: center; }
+.temptation-row:active { background: var(--fill-pressed); }
+.temptation-row.selected { background: var(--fill-band); border-color: var(--border-strong); }
+.temptation-sheet .list { width: 100%; display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-8); overflow-y: auto; }
+.temptation-sheet .items { display: flex; flex-direction: column; gap: var(--space-4); }
+.temptation-sheet .note { color: var(--text-secondary); }
+.occult-row.edit > button.info { display: flex; flex-direction: column; gap: inherit; width: 100%; background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.list-row.changed { position: relative; }

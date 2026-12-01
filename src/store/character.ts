@@ -40,13 +40,15 @@ export function upgradeDemo(c0: Character): Character {
 }
 
 /**
- * Текущий персонаж: из хранилища; нет — перенос из localStorage прежней версии; нет и его — демо.
+ * Текущий персонаж: из хранилища; нет — перенос из localStorage прежней версии; нет и его — демо (только при первом запуске).
+ * После удаления текущего (метка пуста) — null: открывается список персонажей.
  * Перенесённый ключ удаляется только после записи в хранилище.
  */
-export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem' | 'removeItem'>): Promise<Character> {
+export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem' | 'removeItem'>): Promise<Character | null> {
   const id = await store.getMeta(CURRENT);
   const found = id ? await store.get(id) : undefined;
   if (found) return upgradeDemo(found);
+  if (id === '') return null;
   let c: Character | undefined;
   try { const s = legacy?.getItem(LEGACY_KEY); if (s) c = JSON.parse(s) as Character; } catch { /* битая запись */ }
   c = upgradeDemo(c ?? demoCharacter());
@@ -55,12 +57,13 @@ export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem'
   return c;
 }
 
-/** Удалить персонажа и журнал; текущим становится новое демо (создание персонажа — шаг 17). */
-export async function deleteCurrent(store: Store, id: string): Promise<Character> {
+/** Сделать персонажа текущим. */
+export const setCurrent = (store: Store, id: string) => store.setMeta(CURRENT, id);
+
+/** Удалить персонажа и журнал; текущего больше нет — откроется список персонажей. */
+export async function deleteCurrent(store: Store, id: string): Promise<void> {
   await store.remove(id);
-  const c = upgradeDemo(demoCharacter());
-  await store.put(c); await store.setMeta(CURRENT, c.id);
-  return c;
+  await store.setMeta(CURRENT, '');
 }
 
 /** IndexedDB; если браузер её не даёт (частный режим) — localStorage. */

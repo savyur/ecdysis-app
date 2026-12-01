@@ -20,10 +20,11 @@ export interface Character {
   hp: { cur: number; max: number }; wp: { cur: number; max: number };
   aspects: Record<AspectId, { base: number; cur: number }>;
   skills: Record<string, number>;                        // умения: id → %
+  skillTypes?: Record<string, string>;                   // тип умения: Механика (электрик), Утончённость, Наука — один на умение
   marks: Record<string, number>;                         // отметки провала: 0–3 за вылазку на умение или язык
   arts: Record<string, number>;                          // Искусства: id → %
   occult: OccultSkill[];
-  languages: { id: string; pct: number }[];
+  languages: { id: string; pct: number; name?: string }[]; // name — свой язык «Другой» (только нарративный)
   bonds: { id: string; name: string; value: number }[];
   soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>> }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые)
   disorders: { id: string; part: SoulPart }[];
@@ -33,6 +34,7 @@ export interface Character {
   items: ItemInstance[];
   memories: string[];
   notes: string;
+  create?: import('../engine/create').CreateState;       // черновик: состояние мастера создания
 }
 
 export interface OccultSkill { skillId: string; art: string; tiersOpen: Tier[]; aspectsOpen: AspectId[]; booksRead: string[];

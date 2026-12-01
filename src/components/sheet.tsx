@@ -123,8 +123,8 @@ export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; on
 }
 
 /** SkillRow → ListRow lines=one; ноль — tone=muted. */
-export function SkillRow({ skill, value, mark, onClick }: { skill: SkillRef; value: number; mark?: string; onClick: () => void }) {
-  return <ListRow name={skill.name} mark={mark} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
+export function SkillRow({ skill, value, mark, type, onClick }: { skill: SkillRef; value: number; mark?: string; type?: string; onClick: () => void }) {
+  return <ListRow name={skill.name} spec={type ? `(${type})` : undefined} mark={mark} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
 export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
@@ -132,10 +132,13 @@ export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: As
   return (
     <div className="aspect-block" style={{ ['--aspect-current' as string]: `var(--aspect-${id})` }}>
       <AspectHeader c={c} id={id} onOpen={onAspect && (() => onAspect(id))} />
-      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} mark={markText(c, s.id)} onClick={() => onSkill(s)} />)}</div>
+      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} mark={markText(c, s.id)} type={c.skillTypes?.[s.id]} onClick={() => onSkill(s)} />)}</div>
     </div>
   );
 }
+
+/** Умения в порядке листа: по Аспектам от Грани к Стуку, внутри — по названию. */
+export const sheetSkills = () => ASPECT_IDS.flatMap(id => SKILLS.filter(s => s.aspect === id).sort((a, b) => a.name.localeCompare(b.name, 'ru')));
 
 export function Aspects({ c, onSkill, onAspect, onSpend }: { c: Character; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void; onSpend?: () => void }) {
   return (

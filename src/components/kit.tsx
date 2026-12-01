@@ -180,8 +180,20 @@ export function MenuItem({ name, onClick, disabled }: { name: string; onClick: (
   );
 }
 
-/** PageHeader: шапка экрана-режима. Bar 56: Back, Title; сверху safe/top. */
-export function PageHeader({ title, onBack, role }: { title: string; onBack?: () => void; role?: string }) {
+/** StepBar: 8 ромбов StepNode (done / current / todo) и линии между ними. */
+export function StepBar({ step, total }: { step: number; total: number }) {
+  return (
+    <div className="step-bar" aria-label={`Шаг ${step} из ${total}`}>
+      {Array.from({ length: total }, (_, i) => <span key={i} className="step-wrap">
+        {i > 0 && <span className="step-line" />}
+        <span className={`step-node ${i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'todo'}`} />
+      </span>)}
+    </div>
+  );
+}
+
+/** PageHeader: шапка экрана-режима. Bar 56: Back, Title, Role; Steps — StepBar (hasSteps). */
+export function PageHeader({ title, onBack, role, steps }: { title: string; onBack?: () => void; role?: string; steps?: { step: number; total: number } }) {
   return (
     <header className="page-header">
       <div className="bar">
@@ -189,18 +201,23 @@ export function PageHeader({ title, onBack, role }: { title: string; onBack?: ()
         <span className="title sans-title">{title}</span>
         {role && <span className="plate quiet sans-section">{role}</span>}
       </div>
+      {steps && <div className="steps"><StepBar {...steps} /></div>}
     </header>
   );
 }
 
-/** ActionBar: нижняя панель экрана-режима. Warning, «Сбросить» (quiet) и «Сохранить N» (primary); при 0 правок — «Сохранить», disabled. */
-export function ActionBar({ count, warning, onReset, onSave }: { count: number; warning?: string; onReset: () => void; onSave: () => void }) {
+/** ActionBar: нижняя панель экрана-режима. Warning, «Сбросить» (quiet) и «Сохранить N» (primary); при 0 правок — «Сохранить», disabled.
+ *  labels — другие кнопки (создание: «Назад» / «Далее»). */
+export function ActionBar({ count, warning, onReset, onSave, labels }: {
+  count: number; warning?: string; onReset: () => void; onSave: () => void;
+  labels?: { reset: string; save: string; resetDisabled?: boolean; saveDisabled?: boolean };
+}) {
   return (
     <footer className="action-bar">
       {warning && <span className="warning sans-caption">{warning}</span>}
       <div className="buttons">
-        <button className="button sans-button" disabled={!count} onClick={onReset}>Сбросить</button>
-        <button className="button primary sans-button" disabled={!count} onClick={onSave}>{count ? `Сохранить ${count}` : 'Сохранить'}</button>
+        <button className="button sans-button" disabled={labels ? labels.resetDisabled : !count} onClick={onReset}>{labels?.reset ?? 'Сбросить'}</button>
+        <button className="button primary sans-button" disabled={labels ? labels.saveDisabled : !count} onClick={onSave}>{labels?.save ?? (count ? `Сохранить ${count}` : 'Сохранить')}</button>
       </div>
     </footer>
   );

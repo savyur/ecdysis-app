@@ -1,6 +1,6 @@
 // Экран игрока: StatusBar сверху, лист в середине, TabBar снизу.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { deleteCurrent, useCharacter } from './store/character';
+import { useCharacter } from './store/character';
 import { RulesContext, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
@@ -48,9 +48,10 @@ const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эре�
 type ToastState = { title: string; price: { aspect: AspectId; from: number; to: number }[]; source?: string; crack?: string; prev: Character };
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
-export function App({ initial, store }: { initial: Character; store: Store }) {
-  const [c, update, replace] = useCharacter(initial, store);
-  const [log, addLog, clearLog] = useLog(store, c.id);
+/** onCharacters — «Персонажи» в меню (с последним состоянием листа); onDelete — второе нажатие «Удалить персонажа». */
+export function App({ initial, store, onCharacters, onDelete }: { initial: Character; store: Store; onCharacters?: (c: Character) => void; onDelete?: (id: string) => void }) {
+  const [c, update] = useCharacter(initial, store);
+  const [log, addLog] = useLog(store, c.id);
   const { settings, setRules, setTheme } = useSettings(store);
   useThemeEffect(settings.theme);
   /** Правка в журнал: Аспекты «Грань 4 → 6» и прочее через «·». */
@@ -87,7 +88,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
     content.current.scrollTop = restore.current ? saved.current : 0;
     restore.current = false;
   }, [tab, page, progress]);
-  const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else openPage(t); };
+  const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else if (t === 'characters') onCharacters?.(c); else openPage(t); };
   const close = useCallback(() => setRoll(null), []);
   // Перенасыщение (усложнённые): Аспект перешёл через 12 — бросок Души, провал — трещина. Несколько Аспектов — по очереди.
   const prevAspects = useRef(c.aspects);
@@ -118,7 +119,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
 
   if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
     settings={{ settings, onRules: setRules, onTheme: setTheme,
-      onDelete: () => { deleteCurrent(store, c.id).then(next => { clearLog(); replace(next); setTab('sheet'); setPage('characters'); }).catch(() => {}); } }} />;
+      onDelete: () => onDelete?.(c.id) }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
 

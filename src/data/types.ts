@@ -73,7 +73,7 @@ export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string;
 export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
 export type SubstanceGroup = 'medicine'|'metal'|'drink'|'pigment'|'spirits'|'essence'|'ink'|'poison'; // лекарство, металл, напиток, пигмент, спиртное, субстанция, чернила, яд
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; group?: SubstanceGroup; craft?: AspectValues; latin?: string; silent?: boolean; } // craft — пороги создания; latin — у растений; silent — Нигилит
-export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }
+export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; artifact?: boolean; }
 export interface SkillRef extends CatalogBase { aspect: AspectId; base: number; typed?: boolean; examples: string; notConfuse: string; against: string; } // глава «Прикладные умения»; base — %; typed — умение с типом (Механика, Утончённость, Наука)
 export interface WeaponAttack { skill: string; damage: string; } // damage «1d10», «1d4-1»: урон зависит от умения атаки
 export interface WeaponRef extends CatalogBase { attacks: WeaponAttack[]; range: string; shots: [number, number]; fire: 'none'|'burst'|'burst-only'; magazine?: number; } // shots [1,3]; range, shots, fire, magazine — для огнестрельной атаки

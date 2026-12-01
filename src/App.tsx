@@ -1,6 +1,7 @@
 // Экран игрока: StatusBar сверху, лист в середине, TabBar снизу.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCharacter } from './store/character';
+import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
 import type { Character } from './data/types';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
@@ -36,7 +37,9 @@ import { ProgressScreen } from './components/ProgressScreen';
 import { EffectPicker } from './components/EffectPicker';
 import { addEffect, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
-import { wipeCracks, type RestMode } from './engine/rest';
+import { restChanges, wipeCracks, type RestMode } from './engine/rest';
+import { aspectName } from './components/sheet';
+import { changeCount } from './engine/progress';
 
 /** «Трещина в Шапте»: предложный падеж частей Души. */
 const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эребе', Фет: 'Фете', Здоровье: 'Здоровье', Решимость: 'Решимости', Фост: 'Фосте', Шапт: 'Шапте', Трист: 'Тристе', Вист: 'Висте' };
@@ -45,6 +48,10 @@ import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 export function App({ initial, store }: { initial: Character; store: Store }) {
   const [c, update] = useCharacter(initial, store);
+  const [log, addLog] = useLog(store, c.id);
+  /** Правка в журнал: Аспекты «Грань 4 → 6» и прочее через «·». */
+  const priceText = (p: { aspect: AspectId; from: number; to: number }[]) => p.map(x => `${aspectName(x.aspect)} ${x.from} → ${x.to}`);
+  const logEdit = (what: string, parts: (string | undefined)[]) => addLog({ kind: 'edit', what, details: parts.filter(Boolean).join(' · ') || undefined });
   const [tab, setTab] = useState<Tab>('sheet');
   const [roll, setRoll] = useState<RollSubject | null>(null);
   const [free, setFree] = useState(false);
@@ -97,10 +104,12 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const occultSk = occult ? c.occult.find(s => s.skillId === occult) : undefined;
   const item = itemId ? c.items.find(i => i.id === itemId) : undefined;
 
-  if (page) return <PageScreen page={page} c={c} onBack={back} />;
-  if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }} onSave={next => update(() => next)} />;
+  if (page) return <PageScreen page={page} c={c} log={log} onBack={back} />;
+  if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
+    onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
 
   return (
+    <LogContext.Provider value={addLog}>
     <div className="screen">
       <StatusBar c={c} onFreeRoll={() => setFree(true)} onStatus={setStatus} onSoul={() => toTab('soul')} />
       <main className="screen-content" ref={content}>
@@ -149,6 +158,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
           const crack = r.part ? (isLost(r.c, r.part) && !isLost(prev, r.part) ? `Часть сброшена: ${r.part}` : `Трещина в ${PART_IN[r.part] ?? r.part}`) : undefined;
           const names = info.sources.map(id => prev.items.find(i => i.id === id)).filter(Boolean).map(i => `${itemName(i!)} −1`);
           setToast({ title: info.title, price: [{ aspect: info.aspect, from: r.from, to: r.to }], source: names.join(', ') || undefined, crack, prev });
+          logEdit(info.title, [...priceText([{ aspect: info.aspect, from: r.from, to: r.to }]), names.join(', ') || undefined, crack]);
         }} />}
       {item && itemKind(item) !== 'book' && <ItemSheet c={c} item={item} onClose={closeItem}
         onAbsorb={() => {
@@ -156,6 +166,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
           update(() => next);
           const price = ASPECT_IDS.filter(a => next.aspects[a].cur !== prev.aspects[a].cur).map(a => ({ aspect: a, from: prev.aspects[a].cur, to: next.aspects[a].cur }));
           setToast({ title: `Поглощено: ${itemTitle(item)}`, price, prev });
+          logEdit(`Поглощено: ${itemTitle(item)}`, priceText(price));
         }}
         onDiscard={one => update(x => discardItem(x, item.id, one))}
         onReload={() => update(x => reload(x, item.id))}
@@ -169,12 +180,14 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
         onBack={effectOpen.from ? () => { setStatus(effectOpen.from!); setEffectOpen(null); } : undefined}
         onSave={e => update(x => (x.effects.some(y => y.id === e.id) ? updateEffect(x, e) : addEffect(x, e)))}
         onRemove={id => update(x => removeEffect(x, id))} />}
-      {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest} onApply={next => update(() => next)}
+      {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest}
+        onApply={(next, mode) => { logEdit(mode === 'sleep' ? 'Сон' : 'Конец вылазки', restChanges(c, next).map(r => r.aspect ? `${aspectName(r.aspect)} ${r.from} → ${r.to}` : r.from !== undefined ? `${r.label} ${r.from} → ${r.to}` : r.label)); update(() => next); }}
         onMeditate={() => { setRestOpen(null); setRoll({ kind: 'soul', id: 'soul', name: 'Медитация', value: c.soul.whole * 10, meditation: true }); }} />}
       {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}
       {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → {p.to}</span></span>)}</>}
-        source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); setToast(null); }} />}
+        source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); logEdit(`Отменено: ${toast.title}`, []); setToast(null); }} />}
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}
     </div>
+    </LogContext.Provider>
   );
 }

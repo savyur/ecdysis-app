@@ -57,7 +57,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
       <div className="card-content">
         {c.languages.length ? c.languages.map((l, i) => {
           const ref = LANG_BY_ID[l.id];
-          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={c.marks[l.id] ? '·' : undefined}
+          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={c.marks[l.id] ? 'X' : undefined}
             meta={<ValueText value={`${l.pct}%`} />} divider={i > 0} onClick={() => onLanguage(l.id)} />;
         }) : <Message title="Языков нет" text="Языки добавляются в прокачке." />}
       </div>

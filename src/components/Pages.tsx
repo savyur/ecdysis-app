@@ -1,20 +1,75 @@
 // Экраны-режимы из MenuSheet (П2): PageHeader и Content. Без StatusBar и TabBar.
-import type { Character } from '../data/types';
+import type { Character, RollLogEntry } from '../data/types';
 import { PageHeader, ListRow, Message } from './kit';
-import { levelText } from './sheet';
+import { SectionHead, levelText } from './sheet';
+import { StepTag } from './RollSheet';
 
 export type Page = 'log' | 'characters' | 'settings';
 const TITLE: Record<Page, string> = { log: 'Журнал', characters: 'Персонажи', settings: 'Настройки' };
 
-export function PageScreen({ page, c, onBack }: { page: Page; c: Character; onBack: () => void }) {
+export function PageScreen({ page, c, log = [], onBack }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void }) {
   return (
     <div className="screen">
       <PageHeader title={TITLE[page]} onBack={onBack} />
       <main className="screen-content">
         {page === 'characters'
           ? <div className="card-content"><ListRow name={c.name} details={[c.profession, levelText(c)].filter(Boolean).join(' · ')} divider={false} onClick={onBack} /></div>
+          : page === 'log' ? <LogDays log={log} />
           : <Message title="Экран в работе" text="Появится следующими шагами." />}
       </main>
     </div>
   );
+}
+
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+/** Заголовок дня: «Сегодня», «Вчера», «21 ноября» (другой год — с годом). */
+export function dayTitle(d: Date, now = new Date()): string {
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (dayKey(d) === dayKey(now)) return 'Сегодня';
+  if (dayKey(d) === dayKey(y)) return 'Вчера';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+}
+
+/** Дни от новых к старым, строки внутри дня — от новых к старым. */
+export function groupByDay(log: RollLogEntry[], now = new Date()): { title: string; entries: RollLogEntry[] }[] {
+  const out: { key: string; title: string; entries: RollLogEntry[] }[] = [];
+  for (const e of [...log].sort((a, b) => (a.at < b.at ? 1 : -1))) {
+    const d = new Date(e.at); const key = dayKey(d);
+    const last = out[out.length - 1];
+    if (last?.key === key) last.entries.push(e); else out.push({ key, title: dayTitle(d, now), entries: [e] });
+  }
+  return out;
+}
+
+const time = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+
+/** Details строки: бросок — «34 из 60 · Ситуация +10 · 22:41»; правка — что изменилось и время. */
+export function logDetails(e: RollLogEntry): string {
+  const parts = e.kind !== 'edit' && e.result !== undefined
+    ? [`${e.result === 100 ? '100' : String(e.result).padStart(2, '0')} из ${e.target}`, ...(e.modifiers ?? []).map(m => `${m.source} ${sign(m.value)}`)]
+    : e.details ? [e.details] : [];
+  return [...parts, time(e.at)].join(' · ');
+}
+
+/** RollLog: дни на рельсе (RailTrack), в каждом Group с ListRow lines=two; справа Tag исхода. */
+function LogDays({ log }: { log: RollLogEntry[] }) {
+  const days = groupByDay(log.filter(e => !e.hidden));
+  if (!days.length) return <div className="card-content"><Message title="Бросков пока нет" /></div>;
+  return <div className="log-days">
+    {days.map((d, i) => (
+      <div className="log-day" key={d.title}>
+        <span className={`rail-track${i === days.length - 1 ? ' end' : ''}`} aria-hidden="true"><span className="node" /><span className="line" /></span>
+        <section className="group">
+          <SectionHead title={d.title} />
+          <div className="card-content">
+            {d.entries.map((e, n) => <ListRow key={e.id} name={e.what} details={logDetails(e)} divider={n > 0}
+              meta={e.step ? <StepTag s={e.step} /> : undefined} />)}
+          </div>
+        </section>
+      </div>
+    ))}
+  </div>;
 }

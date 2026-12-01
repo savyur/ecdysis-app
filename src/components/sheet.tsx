@@ -122,7 +122,7 @@ export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; on
 
 /** SkillRow → ListRow lines=one; ноль — tone=muted. */
 export function SkillRow({ skill, value, marked, onClick }: { skill: SkillRef; value: number; marked?: boolean; onClick: () => void }) {
-  return <ListRow name={skill.name} mark={marked ? '·' : undefined} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
+  return <ListRow name={skill.name} mark={marked ? 'X' : undefined} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
 export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {

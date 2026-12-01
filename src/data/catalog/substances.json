@@ -1382,6 +1382,104 @@
         "lantern": 4,
         "sky": 2
       }
+    },
+    {
+      "id": "candle-svecha-s-maslom-aglaofotisa",
+      "name": "Свеча с маслом аглаофотиса",
+      "description": "Свеча, в которую добавлен аромат аглаофотиса.",
+      "type": "candle",
+      "aspects": {
+        "heart": 2,
+        "knock": 2,
+        "lantern": 2,
+        "rose": 2
+      }
+    },
+    {
+      "id": "candle-voskovaya-svecha",
+      "name": "Восковая свеча",
+      "description": "Простая и светлая.",
+      "type": "candle",
+      "aspects": {
+        "lantern": 1
+      }
+    },
+    {
+      "id": "candle-svecha-s-maslom-chashechnika",
+      "name": "Свеча с маслом чашечника",
+      "description": "Свеча, в которую добавлен аромат чашечника душистого.",
+      "type": "candle",
+      "aspects": {
+        "grail": 2,
+        "lantern": 1
+      }
+    },
+    {
+      "id": "candle-svecha-s-sokom-vekovika",
+      "name": "Свеча с соком вековика",
+      "description": "Свеча, в которую добавлен сок «вечного растения», вековика бессменного.",
+      "type": "candle",
+      "aspects": {
+        "lantern": 3
+      }
+    },
+    {
+      "id": "candle-moroznaya-svecha",
+      "name": "Морозная свеча",
+      "description": "Тихо искрящаяся, словно снег.",
+      "type": "candle",
+      "aspects": {
+        "winter": 1
+      }
+    },
+    {
+      "id": "candle-vdovya-svecha",
+      "name": "Вдовья свеча",
+      "description": "Зажги её, чтобы почтить ушедших.",
+      "type": "candle",
+      "aspects": {
+        "moon": 1
+      }
+    },
+    {
+      "id": "candle-bessonnaya-svecha",
+      "name": "Бессонная свеча",
+      "description": "Малый светоч.",
+      "type": "candle",
+      "aspects": {
+        "lantern": 1
+      }
+    },
+    {
+      "id": "candle-svecha-s-maslom-zhasminnika",
+      "name": "Свеча с маслом жасминника",
+      "description": "Свеча, в которую добавлен аромат жасминника медового.",
+      "type": "candle",
+      "aspects": {
+        "forge": 2,
+        "rose": 1
+      }
+    },
+    {
+      "id": "candle-svecha-s-maslom-falenopsisa",
+      "name": "Свеча с маслом фаленопсиса",
+      "description": "Свеча, в которую добавлен аромат орхидеи-мотылька.",
+      "type": "candle",
+      "aspects": {
+        "knock": 2,
+        "moth": 1
+      }
+    },
+    {
+      "id": "candle-svecha-s-ekstraktom-grushi",
+      "name": "Свеча с экстрактом груши",
+      "description": "Свеча, в которую добавлен аромат груши медноплодной.",
+      "type": "candle",
+      "aspects": {
+        "forge": 4,
+        "lantern": 1,
+        "nectar": 4
+      }
     }
   ]
 }

@@ -16,17 +16,20 @@ export function OccultStep({ n, state, onClick }: { n: number; state: 'open' | '
   return <span className={`occult-step ${state}`}>{body}</span>;
 }
 
-/** OccultRow: mode view — кнопка, открывает OccultSheet; mode edit — прокачка, ступени нажимаются (onStep). */
+/** OccultRow: mode view — кнопка, открывает OccultSheet; mode edit — прокачка, ступени нажимаются (onStep); с onOpen нажимается и Info (создание: снять Навык). */
 export function OccultRow({ c, sk, onOpen, onStep, changed }: { c: Character; sk: OccultSkill; onOpen?: () => void; onStep?: (n: number) => void; changed?: boolean }) {
   const ref = OCCULT_BY_ID[sk.skillId];
   if (!ref) return null;
   const t = skillTiers(c, sk);
-  const body = <>
+  const info = <>
     <span className="top">
       <span className="name sans-label">{ref.name}</span>
       <span className="aspects">{openAspects(sk, ref).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
     </span>
     <span className="art sans-label">{artName(sk.art)} {c.arts[sk.art] ?? 0}%</span>
+  </>;
+  const body = <>
+    {onStep && onOpen ? <button className="info" aria-label={`Снять: ${ref.name}`} onClick={onOpen}>{info}</button> : info}
     <span className="steps">{TIERS.map(n => <OccultStep key={n} n={n} state={tierState(t, n)} onClick={onStep ? () => onStep(n) : undefined} />)}</span>
   </>;
   if (onStep) return <div className={`occult-row edit${changed ? ' changed' : ''}`}>{body}</div>;
@@ -57,7 +60,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
       <div className="card-content">
         {c.languages.length ? c.languages.map((l, i) => {
           const ref = LANG_BY_ID[l.id];
-          return <ListRow key={l.id} name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={markText(c, l.id)}
+          return <ListRow key={l.id} name={l.name ?? ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : l.name ? LANG_KIND.open : undefined} mark={markText(c, l.id)}
             meta={<ValueText value={`${l.pct}%`} />} divider={i > 0} onClick={() => onLanguage(l.id)} />;
         }) : <Message title="Языков нет" text="Языки добавляются в прокачке." />}
       </div>

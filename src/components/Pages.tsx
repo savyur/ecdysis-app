@@ -3,11 +3,11 @@ import { useState } from 'react';
 import type { Character, RollLogEntry, RulesVersion } from '../data/types';
 import type { Settings, Theme } from '../store/settings';
 import { KeyValueRow, PageHeader, ListRow, Message, Segment } from './kit';
-import { SectionHead, levelText } from './sheet';
+import { SectionHead } from './sheet';
 import { StepTag } from './RollSheet';
 
-export type Page = 'log' | 'characters' | 'settings';
-const TITLE: Record<Page, string> = { log: 'Журнал', characters: 'Персонажи', settings: 'Настройки' };
+export type Page = 'log' | 'settings';
+const TITLE: Record<Page, string> = { log: 'Журнал', settings: 'Настройки' };
 
 export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onDelete: () => void }
 
@@ -16,9 +16,7 @@ export function PageScreen({ page, c, log = [], onBack, settings }: { page: Page
     <div className="screen">
       <PageHeader title={TITLE[page]} onBack={onBack} />
       <main className="screen-content">
-        {page === 'characters'
-          ? <div className="card-content"><ListRow name={c.name} details={[c.profession, levelText(c)].filter(Boolean).join(' · ')} divider={false} onClick={onBack} /></div>
-          : page === 'log' ? <LogDays log={log} />
+        {page === 'log' ? <LogDays log={log} />
           : page === 'settings' && settings ? <SettingsBlocks c={c} {...settings} />
           : <Message title="Экран в работе" text="Появится следующими шагами." />}
       </main>

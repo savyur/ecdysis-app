@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './ui/base.css';
 import './ui/components.css';
-import { App } from './App';
+import { Root } from './Root';
 import { EngineCheck } from './screens/EngineCheck';
 import { openStore, loadCurrent } from './store/character';
 
@@ -13,5 +13,5 @@ else openStore().then(async store => {
   let legacy: Storage | undefined;
   try { legacy = localStorage; } catch { /* нет localStorage */ }
   const initial = await loadCurrent(store, legacy);
-  root.render(<StrictMode><App initial={initial} store={store} /></StrictMode>);
+  root.render(<StrictMode><Root initial={initial} store={store} /></StrictMode>);
 });

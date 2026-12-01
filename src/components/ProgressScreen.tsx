@@ -94,9 +94,9 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
           <div className="card-content">
             {d.languages.length ? d.languages.map((l, i) => {
               const ref = LANG_BY_ID[l.id];
-              return <ListRow key={l.id} control name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={markText(d, l.id)}
+              return <ListRow key={l.id} control name={l.name ?? ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : l.name ? LANG_KIND.open : undefined} mark={markText(d, l.id)}
                 divider={i > 0} changed={changed.lang(c, d, l.id)}
-                meta={<Stepper label={ref?.name ?? l.id} value={l.pct} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => setPct(l.id, v)} />} />;
+                meta={<Stepper label={l.name ?? ref?.name ?? l.id} value={l.pct} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => setPct(l.id, v)} />} />;
             }) : <Message title="Языков нет" text="Язык добавляется кнопкой «+»." />}
           </div>
         </section>
@@ -170,7 +170,7 @@ export function PickSheet({ c, kind, onClose, onAdd }: { c: Character; kind: Pic
 }
 
 /** FormSheet (Связь): add / edit / delete. Имя и «Значение» 0…ХАР; «Удалить» в два нажатия. */
-export function FormSheet({ bond, max, onClose, onSave, onRemove }: { bond?: Bond; max: number; onClose: () => void; onSave: (b: Bond) => void; onRemove: (id: string) => void }) {
+export function FormSheet({ bond, min = 0, max, onClose, onSave, onRemove }: { bond?: Bond; min?: number; max: number; onClose: () => void; onSave: (b: Bond) => void; onRemove: (id: string) => void }) {
   const [name, setName] = useState(bond?.name ?? '');
   const [value, setValue] = useState(bond?.value ?? max);
   const [armed, setArmed] = useState(false);
@@ -196,7 +196,7 @@ export function FormSheet({ bond, max, onClose, onSave, onRemove }: { bond?: Bon
             <input autoFocus value={name} onChange={e => setName(e.target.value)} aria-label="Имя" />
             <span className="helper sans-caption">Имя</span>
           </label>
-          <FieldRow label="Значение" stepper={<Stepper label="Значение" value={value} min={0} max={max} onChange={setValue} />} />
+          <FieldRow label="Значение" stepper={<Stepper label="Значение" value={value} min={min} max={max} onChange={setValue} />} />
         </div>
         <SheetActions tight warning={armed ? 'Связь удалится. Нажмите «Удалить» ещё раз' : undefined} actions={actions} />
       </div>

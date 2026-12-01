@@ -4,6 +4,8 @@ import { demoCharacter } from '../src/store/demo';
 import { absorbItem, canAbsorb, discardItem, finishStudy, isRead, itemAspects, itemGroup, itemKind, itemUses, isStrong, netAspects, payStudy, reload, setReserve, studyCost, tierLangMod, toggleEquip } from '../src/engine/inventory';
 import { gearPenalty } from '../src/engine/armor';
 import { catalogFor } from '../src/components/AddItemSheet';
+import { itemSource } from '../src/engine/items';
+import { SUBSTANCES, TOOLS, MEMORIES } from '../src/data/items';
 
 const c0 = () => structuredClone(demoCharacter());
 const item = (c: ReturnType<typeof c0>, id: string) => c.items.find(i => i.id === id)!;
@@ -104,11 +106,37 @@ describe('Книги', () => {
 });
 
 describe('Каталог добавления', () => {
-  it('Снаряжение — оружие и броня; книги — books.json; вещества пока пусты', () => {
+  it('Каталоги групп: снаряжение, книги, расходники, инструменты, Воспоминания', () => {
     expect(catalogFor('gear').some(e => e.spec === 'Броня')).toBe(true);
     expect(catalogFor('book').length).toBeGreaterThan(50);
-    expect(catalogFor('consumable')).toEqual([]);
+    expect(catalogFor('consumable').some(e => e.spec === 'Свеча')).toBe(true);
+    expect(catalogFor('tool').length).toBeGreaterThan(0);
+    expect(catalogFor('memory').length).toBeGreaterThan(0);
     const w = catalogFor('gear').find(e => e.id === 'weapon-revolver')!.make();
     expect(w.ammo).toEqual({ cur: 6, max: 6, reserve: 0 });
+  });
+});
+
+describe('Предметы из каталога', () => {
+  const withRef = (refId: string) => { const c = c0(); return { ...c, items: [...c.items, { id: 'x', refId }] }; };
+  it('Вещество из каталога поглощается и сгорает', () => {
+    const s = SUBSTANCES.find(x => x.type === 'substance' && Object.keys(x.aspects).length)!;
+    const c = withRef(s.id); const i = item(c, 'x');
+    expect(itemKind(i)).toBe('consumable');
+    expect(canAbsorb(i)).toBe(true);
+    expect(absorbItem(c, 'x').items.some(x => x.id === 'x')).toBe(false);
+  });
+  it('Многоразовый инструмент — источник порога, не поглощается и не тратится', () => {
+    const t = TOOLS.find(x => x.uses === 'reusable' && Object.keys(x.aspects).length)!;
+    const i = item(withRef(t.id), 'x');
+    expect(itemGroup(i)).toBe('tool');
+    expect(canAbsorb(i)).toBe(false);
+    expect(itemSource(i)!.kind).toBe('place');
+  });
+  it('Воспоминание из каталога — источник «место»', () => {
+    const m = MEMORIES[0]; const i = item(withRef(m.id), 'x');
+    expect(itemGroup(i)).toBe('memory');
+    expect(itemSource(i)!.kind).toBe('place');
+    expect(itemSource(i)!.aspects).toEqual(m.aspects);
   });
 });

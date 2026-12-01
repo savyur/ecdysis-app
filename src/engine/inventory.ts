@@ -1,52 +1,13 @@
 // Инвентарь и поглощение. Источник: Экраны → «Инвентарь и поглощение»; Компоненты → ItemSheet, AddItemSheet, BookSheet.
 import type { AspectId, Character, ItemInstance, RulesVersion, Tier } from '../data/types';
-import { ARMOR_BY_ID } from '../data/armor';
-import { REF_BY_ID } from '../data/weapons';
 import { BOOK_BY_ID, OCCULT_BY_ID } from '../data/occult';
 import { CONTRARY, raise, type Aspects } from './aspects';
 import { bookTier } from './occult';
 import { RULES, payWithSources, type CastResult } from './occult';
+import { isReusable, itemAspectValues, itemAspects, itemKind, itemUses } from './items';
 import { markOnFail } from './character';
 
-export type ItemKind = 'consumable' | 'tool' | 'weapon' | 'armor' | 'book' | 'memory' | 'gear';
-export const GROUPS: { kind: 'consumable' | 'tool' | 'gear' | 'book' | 'memory'; title: string }[] = [
-  { kind: 'consumable', title: 'Расходники' }, { kind: 'tool', title: 'Инструменты' }, { kind: 'gear', title: 'Снаряжение' },
-  { kind: 'book', title: 'Книги' }, { kind: 'memory', title: 'Воспоминания' },
-];
-
-export function itemKind(i: ItemInstance): ItemKind {
-  if (i.refId) {
-    if (REF_BY_ID[i.refId]) return 'weapon';
-    if (ARMOR_BY_ID[i.refId]) return 'armor';
-    if (BOOK_BY_ID[i.refId]) return 'book';
-  }
-  const t = i.custom?.type;
-  return t === 'tool' || t === 'memory' || t === 'gear' ? t : t === 'consumable' ? 'consumable' : 'gear';
-}
-/** Группа экрана: оружие и броня — «Снаряжение». */
-export const itemGroup = (i: ItemInstance) => { const k = itemKind(i); return k === 'weapon' || k === 'armor' ? 'gear' : k; };
-
-export function itemTitle(i: ItemInstance): string {
-  const id = i.refId ?? '';
-  return i.custom?.name ?? REF_BY_ID[id]?.name ?? ARMOR_BY_ID[id]?.name ?? BOOK_BY_ID[id]?.name ?? id;
-}
-
-/** Аспекты строки: свои предмета; у книги — Аспект и порог. По убыванию, до 6. */
-export function itemAspects(i: ItemInstance): [AspectId, number][] {
-  const b = i.refId ? BOOK_BY_ID[i.refId] : undefined;
-  const a: Partial<Record<AspectId, number>> = b ? { [b.aspect]: b.threshold } : i.custom?.aspects ?? {};
-  return (Object.entries(a) as [AspectId, number][]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 6);
-}
-/** «Сильное»: любой Аспект ≥ 4. */
-export const isStrong = (i: ItemInstance) => itemAspects(i).some(([, v]) => v >= 4);
-
-/** Применения: инструмент и броня — «осталось / всего». */
-export function itemUses(i: ItemInstance): { left: number; max: number } | null {
-  const armor = i.refId ? ARMOR_BY_ID[i.refId] : undefined;
-  if (armor) return { left: i.usesLeft ?? armor.uses, max: armor.uses };
-  const max = i.custom?.uses;
-  return itemKind(i) === 'tool' && max ? { left: i.usesLeft ?? max, max } : null;
-}
+export { GROUPS, itemKind, itemGroup, itemTitle, itemAspectValues, itemAspects, itemDescription, isStrong, isReusable, itemUses, type ItemKind } from './items';
 
 /** Контрарные Аспекты внутри предмета гасят друг друга; персонажу — остаток. */
 export function netAspects(a: Partial<Record<AspectId, number>>): { net: Partial<Record<AspectId, number>>; cancelled: [AspectId, AspectId][] } {
@@ -63,11 +24,11 @@ export function netAspects(a: Partial<Record<AspectId, number>>): { net: Partial
   return { net, cancelled };
 }
 
-/** Поглощаются расходники и инструменты с Аспектами; Воспоминание — источник порога, не тратится. */
-export const canAbsorb = (i: ItemInstance) => ['consumable', 'tool'].includes(itemKind(i)) && itemAspects(i).length > 0;
+/** Поглощаются расходники и инструменты с применениями; многоразовый инструмент и Воспоминание — источник порога, не тратятся. */
+export const canAbsorb = (i: ItemInstance) => ['consumable', 'tool'].includes(itemKind(i)) && !isReusable(i) && itemAspects(i).length > 0;
 
 /** Аспекты после поглощения (с качелями). */
-export const absorbAspects = (a: Aspects, i: ItemInstance) => raise(a, netAspects(i.custom?.aspects ?? {}).net);
+export const absorbAspects = (a: Aspects, i: ItemInstance) => raise(a, netAspects(itemAspectValues(i)).net);
 
 /** Поглотить: Аспекты растут; расходник исчезает, инструмент теряет одно применение (последнее — исчезает). */
 export function absorbItem(c: Character, itemId: string): Character {

@@ -6,7 +6,8 @@ import { ARMOR_BY_ID } from '../data/armor';
 import { SKILL_BY_ID } from '../data/skills';
 import { diceText } from '../engine/damage';
 import { aspectMod, knockSoulMod } from '../engine/aspects';
-import { absorbAspects, canAbsorb, canReload, isStrong, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
+import { absorbAspects, canAbsorb, canReload, isReusable, isStrong, itemAspectValues, itemDescription, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
+import { SUBSTANCE_BY_ID, SUBSTANCE_TYPE, TOOL_BY_ID } from '../data/items';
 import { ASPECT_IDS } from '../engine/aspects';
 import { ChangeRow, FieldRow, Segment, SheetActions, SheetTop, Stepper, signed, type Action } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
@@ -24,8 +25,14 @@ export function itemSubtitle(i: ItemInstance): string {
     const pen = a.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : '';
     return [`Броня ${a.value}`, `прочность ${u.left} из ${u.max}`, i.equipped && 'надета', pen].filter(Boolean).join(' · ');
   }
-  if (k === 'tool') { const u = itemUses(i); return u ? `Инструмент · ${u.left} из ${u.max} применений` : 'Инструмент'; }
-  if (k === 'consumable') return `Вещество${isStrong(i) ? ' · сильное' : ''}`;
+  if (k === 'tool') {
+    const u = itemUses(i); const art = i.refId && TOOL_BY_ID[i.refId]?.artifact;
+    return [art ? 'Артефакт' : 'Инструмент', u ? `${u.left} из ${u.max} применений` : isReusable(i) && 'не тратится', isStrong(i) && 'сильный'].filter(Boolean).join(' · ');
+  }
+  if (k === 'consumable') {
+    const s = i.refId ? SUBSTANCE_BY_ID[i.refId] : undefined;
+    return [s ? SUBSTANCE_TYPE[s.type] : 'Вещество', s?.latin, isStrong(i) && 'сильное'].filter(Boolean).join(' · ');
+  }
   if (k === 'memory') return 'Воспоминание · источник порога, не тратится';
   return ['Снаряжение', i.custom?.stat].filter(Boolean).join(' · ');
 }
@@ -50,10 +57,10 @@ export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onR
   const next = absorb ? absorbAspects(c.aspects, item) : c.aspects;
   const changed = ASPECT_IDS.filter(a => next[a].cur !== c.aspects[a].cur);
   const soulMod = absorb && knockSoulMod(next) !== knockSoulMod(c.aspects) ? knockSoulMod(next) : 0;
-  const { cancelled } = netAspects(item.custom?.aspects ?? {});
-  const desc = item.custom?.description ?? (item.refId ? (REF_BY_ID[item.refId] ?? ARMOR_BY_ID[item.refId])?.description : '') ?? '';
+  const { cancelled } = netAspects(itemAspectValues(item));
+  const desc = itemDescription(item);
   const multi = k === 'tool' && !!uses && uses.left > 1;
-  const note = k === 'tool' && uses ? (uses.left > 1 ? `Останется ${uses.left - 1} ${uses.left - 1 === 1 ? 'применение' : uses.left - 1 < 5 ? 'применения' : 'применений'}` : 'Инструмент исчезает') : 'Вещество сгорает';
+  const note = k === 'tool' && uses ? (uses.left > 1 ? `Останется ${uses.left - 1} ${uses.left - 1 === 1 ? 'применение' : uses.left - 1 < 5 ? 'применения' : 'применений'}` : 'Инструмент исчезает') : k === 'consumable' && item.refId && SUBSTANCE_BY_ID[item.refId] ? `${SUBSTANCE_TYPE[SUBSTANCE_BY_ID[item.refId].type]} сгорает` : 'Вещество сгорает';
 
   const main: Action[] = [{ label: 'Лишиться', onClick: () => setStep('discard') }];
   if (absorb) main.push({ label: 'Поглотить', kind: 'primary', onClick: () => { onAbsorb(); onClose(); } });

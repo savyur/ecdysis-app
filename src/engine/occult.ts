@@ -1,5 +1,6 @@
 // Книги и ступени Навыка. Источник: Ядро правил, «Ступени и книги».
 import type { Tier } from '../data/types';
+import { itemSource } from './items';
 import type { AspectId, Character, ItemInstance, OccultSkill, OccultRef, RulesVersion, SoulPart } from '../data/types';
 import { BOOK_BY_ID, LANG_BY_ID } from '../data/occult';
 import { SOUL_PARTS } from '../data/soulParts';
@@ -70,15 +71,8 @@ export const consonant = (c: Character, ref: OccultRef) =>
   c.languages.some(l => { const L = LANG_BY_ID[l.id]; return L?.kind === 'unseen' && l.pct >= 20 && (L.aspects ?? []).some(a => ref.aspects.includes(a)); });
 export const CONSONANCE = 20;
 
-/** Предмет инвентаря как источник порога: свои Аспекты (custom); тип — расходник, инструмент или место. */
-export function itemSource(i: ItemInstance): Source | null {
-  const aspects = i.custom?.aspects;
-  if (!aspects || !Object.keys(aspects).length) return null;
-  const t = i.custom!.type;
-  const kind: Source['kind'] = t === 'tool' ? 'tool' : t === 'place' || t === 'memory' ? 'place' : 'consumable';
-  return { id: i.id, kind, aspects, usesLeft: i.usesLeft };
-}
-export const itemName = (i: ItemInstance) => i.custom?.name ?? i.refId ?? i.id;
+export { itemSource } from './items';
+export { itemTitle as itemName } from './items';
 
 /** Часть Души для трещины от Аспекта (усложнённые): где Аспект главный, иначе первая с этим Аспектом; сброшенные пропускаются. */
 export function partFor(c: Character, aspect: AspectId): SoulPart | undefined {

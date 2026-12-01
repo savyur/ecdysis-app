@@ -427,3 +427,4 @@ button.status-chip:active { background: var(--fill-pressed); }
 .key-value-row { display: flex; gap: var(--space-8); align-items: flex-start; }
 .key-value-row .key { width: 104px; flex-shrink: 0; color: var(--text-secondary); }
 .key-value-row .val { flex: 1; min-width: 0; color: var(--text-primary); }
+.add-sheet .results-list .item-row, .add-sheet .results-list .message { flex-shrink: 0; }

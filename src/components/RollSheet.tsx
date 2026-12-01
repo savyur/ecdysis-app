@@ -155,7 +155,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   // Переброс за ОВ: провал (не критический), один раз, ОВ > 0; цена 1d4 списывается сразу.
   const showReroll = !will && s !== null && canReroll(s, willSpent !== null, c);
   const reroll = () => { const n = rerollCost(); onWill?.(n); setWillSpent(n); setRoll(d100()); };
-  const pickShown = attack && (hit || (s !== null && weapons.some(w => ammoOf(c, w))));
+  // Список оружия — только при попадании (заметки тестирования 1 декабря); при промахе патроны списываются с выбранного оружия.
+  const pickShown = attack && hit;
   const noAmmo = !!ammo && fire.n === 0;
   const hasFire = !!weapon && shotModes(weapon).length > 1;
   const [ammoLo, ammoHi] = weapon && ammo ? ammoRange(weapon, fire.mode, ammo.cur) : [0, 0];

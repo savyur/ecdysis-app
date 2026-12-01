@@ -14,14 +14,14 @@ export const DEMO_ITEMS = [
   { id: 'i-vest', refId: 'armor-police-vest', equipped: true },
 ];
 
-/** Инвентарь демо (шаг 12): книги (одна прочитана), инструмент с применениями, вещество с контрарной парой, воспоминание. */
+/** Инвентарь демо: книги (одна прочитана), инструмент с применениями, вещество с контрарной парой, Воспоминание — из каталогов. */
 export const DEMO_INVENTORY = [
   { id: 'i-book-horis', refId: 'book-de-horis-kniga-i' },
   { id: 'i-book-quercuum', refId: 'book-de-ratio-quercuum' },
   { id: 'i-book-kardei', refId: 'book-radosti-kardei' },
-  { id: 'i-chalk', custom: { name: 'Мел для знаков', type: 'tool', aspects: { knock: 1, moon: 1 }, uses: 3 } },
-  { id: 'i-tincture', custom: { name: 'Настойка полыни', type: 'consumable', aspects: { winter: 4, grail: 1, moth: 1 } } },
-  { id: 'i-memory', custom: { name: 'Голос матери', type: 'memory', aspects: { heart: 2 } } },
+  { id: 'i-chalk', refId: 'tool-bronzovyy-nozh' },
+  { id: 'i-tincture', refId: 'substance-vino-iz-oduvanchikov' },
+  { id: 'i-memory', refId: 'memory-otdokhnovenie' },
 ];
 
 /** Оккультное демо: Искусства, Навыки с прочитанными книгами, языки (шаг 11). */
@@ -32,12 +32,15 @@ export const DEMO_OCCULT: Character['occult'] = [
   { skillId: 'occult-obryady-korney', art: 'bosk', tiersOpen: [], aspectsOpen: ['nectar'], booksRead: ['book-de-horis-kniga-i'] },
 ];
 export const DEMO_LANGUAGES = [{ id: 'lang-french', pct: 50 }, { id: 'lang-latin', pct: 40 }, { id: 'lang-kraktak', pct: 40 }, { id: 'lang-greek', pct: 20 }];
-/** Источники порога демо (свои предметы, пока нет каталогов веществ и инструментов). */
+/** Источники порога демо — предметы каталога. */
 export const DEMO_SOURCES = [
-  { id: 'i-candle', custom: { name: 'Свеча', type: 'consumable', aspects: { lantern: 1 } } },
-  { id: 'i-lockpick', custom: { name: 'Отмычка', type: 'consumable', aspects: { knock: 2 } } },
-  { id: 'i-salve', custom: { name: 'Мазь из корней', type: 'consumable', aspects: { nectar: 2, heart: 1 } } },
+  { id: 'i-candle', refId: 'candle-voskovaya-svecha' },
+  { id: 'i-lockpick', refId: 'plant-orkhideya-motylek' },
+  { id: 'i-salve', refId: 'substance-buzinnaya-nastoyka' },
 ];
+
+/** Свои предметы прежнего демо → предметы каталога (те же id). */
+export const DEMO_CATALOG_IDS: Record<string, string> = Object.fromEntries([...DEMO_SOURCES, ...DEMO_INVENTORY].map(i => [i.id, i.refId]));
 
 /** Связи демо (как в Figma, SoulPartSheet / Bond). */
 export const DEMO_BONDS = [{ id: 'bond-father', name: 'Отец', value: 4 }, { id: 'bond-sister', name: 'Сестра', value: 6 }];

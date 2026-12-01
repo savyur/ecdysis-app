@@ -1,7 +1,7 @@
 // Персонаж на телефоне: IndexedDB, перенос из прежнего localStorage, демо при первом запуске.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../data/types';
-import { demoCharacter, DEMO_ITEMS, DEMO_BONDS, DEMO_ARTS, DEMO_OCCULT, DEMO_LANGUAGES, DEMO_SOURCES, DEMO_INVENTORY } from './demo';
+import { demoCharacter, DEMO_ITEMS, DEMO_BONDS, DEMO_ARTS, DEMO_OCCULT, DEMO_LANGUAGES, DEMO_SOURCES, DEMO_INVENTORY, DEMO_CATALOG_IDS } from './demo';
 import { idbStore, kvStore, type Store } from './db';
 import { LEGACY_WEAPON_ID } from '../data/weapons';
 
@@ -24,6 +24,8 @@ export function upgradeDemo(c0: Character): Character {
   const bonds = c.bonds.length ? c.bonds : DEMO_BONDS.map(b => ({ ...b }));
   // Инвентарь демо (шаг 12): добавляется один раз, по первой книге.
   if (!items.some(i => i.id === 'i-book-horis')) items = [...items, ...structuredClone(DEMO_INVENTORY)];
+  // Свои предметы прежнего демо заменены предметами каталога.
+  items = items.map(i => (i.custom && DEMO_CATALOG_IDS[i.id] ? { id: i.id, refId: DEMO_CATALOG_IDS[i.id] } : i));
   // Оккультное демо (шаг 11): добавляется один раз, если у демо ещё нет Навыков.
   if (c.occult.length) return { ...c, items, bonds };
   return { ...c, items: [...items, ...structuredClone(DEMO_SOURCES).filter(d => !items.some(i => i.id === d.id))], bonds,

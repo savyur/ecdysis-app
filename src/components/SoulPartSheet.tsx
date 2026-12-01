@@ -13,11 +13,11 @@ import { RollSheet } from './RollSheet';
 const RESOLVE: SoulPart = 'Решимость';
 
 /** Текст с кнопкой «Ещё» / «Свернуть»: короткий текст всегда, полный — по нажатию. */
-function Note({ short, full }: { short: string; full?: string }) {
+export function Note({ short, full, quote }: { short: string; full?: string; quote?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="soul-note">
-      <p className="serif-body">{short}</p>
+      <p className={quote ? 'serif-body-italic' : 'serif-body'}>{short}</p>
       {full && open && full.split('\n').filter(Boolean).map((t, i) => <p key={i} className="serif-body">{t}</p>)}
       {full && <button className="text-link sans-caption" onClick={() => setOpen(!open)}>{open ? 'Свернуть' : 'Ещё'}</button>}
     </div>

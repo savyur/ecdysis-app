@@ -182,3 +182,17 @@ export function PageHeader({ title, onBack }: { title: string; onBack?: () => vo
     </header>
   );
 }
+
+/** Toast: после каста и поглощения. Price «5 → 4», Source, Crack; «Отменить». 5 секунд, над TabBar. */
+export function Toast({ title, price, source, crack, onUndo }: { title: string; price: ReactNode; source?: string; crack?: string; onUndo: () => void }) {
+  return (
+    <div className="toast" role="status">
+      <div className="info">
+        <span className="title sans-label">{title}</span>
+        <span className="cost">{price}{source && <><span className="sep sans-label">·</span><span className="source sans-label">{source}</span></>}</span>
+        {crack && <span className="crack"><span className="soul-crack cracked" /><span className="sans-label">{crack}</span></span>}
+      </div>
+      <button className="button primary sans-button" onClick={onUndo}>Отменить</button>
+    </div>
+  );
+}

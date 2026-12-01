@@ -142,7 +142,7 @@
 .roll-sheet .target { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) 0; }
 .roll-sheet .target-number { display: flex; gap: var(--space-4); align-items: baseline; color: var(--text-primary); }
 .roll-sheet .formula { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; color: var(--text-secondary); }
-.roll-sheet .formula .group { display: flex; gap: var(--space-8); align-items: center; }
+.roll-sheet .formula .group { display: flex; flex-direction: row; gap: var(--space-8); align-items: center; }
 .badge { height: 20px; width: 36px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-primary); }
 .badge.minus { border-color: var(--border-signal); color: var(--text-signal); }
 .roll-sheet .result { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0; }
@@ -363,3 +363,36 @@ button.status-chip:active { background: var(--fill-pressed); }
 .soul-part-sheet .cure .warning { color: var(--text-signal); }
 .soul-part-sheet .cure .button { width: 100%; }
 .soul-part-sheet .group > .muted { color: var(--text-secondary); }
+
+/* Оккультное (шаг 11): OccultRow, OccultStep, OccultSheet, Toast. */
+.occult-list { gap: 0; }
+.occult-row { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); background: none; border: 0; border-top: 1px solid var(--border-default); width: 100%; text-align: left; color: var(--text-primary); cursor: pointer; }
+.occult-row:first-child { border-top: 0; }
+.occult-row:active { background: var(--fill-pressed); }
+.occult-row .top { display: flex; align-items: center; gap: var(--space-8); }
+.occult-row .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.occult-row .aspects { display: flex; flex-direction: row; gap: var(--space-8); }
+.occult-row .art { color: var(--text-secondary); }
+.occult-row .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+.aspect-num, .toast .price { display: inline-flex; align-items: center; gap: var(--space-4); }
+.occult-step { height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-8); border: 1px solid var(--border-default); color: var(--text-secondary); }
+.occult-step.open { background: var(--fill-inverse); border-color: var(--border-inverse); color: var(--on-inverse); }
+.occult-step.pending { background: var(--fill-band); border-color: var(--border-strong); color: var(--text-primary); }
+.occult-sheet { height: min(760px, calc(100dvh - var(--space-24))); }
+.occult-sheet .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-8) 0; }
+.occult-sheet .body.results { gap: 0; }
+.occult-sheet .block { display: flex; flex-direction: column; gap: var(--space-8); }
+.occult-sheet .scale { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); color: var(--text-primary); }
+.occult-sheet .scale-row { display: grid; grid-template-columns: 112px 1fr; gap: var(--space-8); }
+.occult-sheet .scale-row .key { color: var(--text-secondary); }
+.occult-sheet .sum { height: 44px; display: flex; align-items: center; gap: var(--space-8); color: var(--text-primary); }
+.occult-sheet .sum .parts { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.occult-sheet .warning { color: var(--text-signal); }
+.occult-sheet .button.slot { width: 100%; }
+.toast { position: fixed; left: var(--page-margin); right: var(--page-margin); bottom: calc(var(--space-16) + 69px + var(--safe-bottom)); z-index: 5; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12); background: var(--bg-card); border: 2px solid var(--border-strong); max-width: 600px; margin: 0 auto; }
+.toast .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); color: var(--text-primary); }
+.toast .title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.toast .cost { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.toast .sep, .toast .source { color: var(--text-secondary); }
+.toast .source { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.toast .crack { display: flex; align-items: center; gap: var(--space-8); color: var(--text-signal); }

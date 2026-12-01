@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { kvStore, memoryKV } from '../src/store/db';
-import { loadCurrent, LEGACY_KEY } from '../src/store/character';
+import { loadCurrent, LEGACY_KEY, upgradeDemo } from '../src/store/character';
 import { demoCharacter } from '../src/store/demo';
 
 describe('Хранение персонажа', () => {
@@ -31,5 +31,13 @@ describe('Хранение персонажа', () => {
   it('Битая запись прежней версии — демо', async () => {
     const legacy = memoryKV(); legacy.setItem(LEGACY_KEY, '{');
     expect((await loadCurrent(kvStore(memoryKV()), legacy)).name).toBe(demoCharacter().name);
+  });
+});
+
+describe('Демо: предметы из каталога', () => {
+  it('Свои предметы прежнего демо заменяются предметами каталога', () => {
+    const c = demoCharacter();
+    const old = { ...c, items: c.items.map(i => (i.id === 'i-candle' ? { id: 'i-candle', custom: { name: 'Свеча', type: 'consumable' as const, aspects: { lantern: 1 } } } : i)) };
+    expect(upgradeDemo(old).items.find(i => i.id === 'i-candle')).toEqual({ id: 'i-candle', refId: 'candle-voskovaya-svecha' });
   });
 });

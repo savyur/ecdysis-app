@@ -327,11 +327,11 @@ button.status-chip:active { background: var(--fill-pressed); }
 .soul-track .note { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); align-items: center; }
 .soul-track .note .pair { display: inline-flex; gap: var(--space-8); align-items: center; color: var(--text-primary); }
 .soul-track .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
-.soul-part { height: 96px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8); background: var(--bg-card); border: 1px solid var(--border-default); text-align: left; color: var(--text-primary); }
+.soul-part { height: 100px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8); background: var(--bg-card); border: 1px solid var(--border-default); text-align: left; color: var(--text-primary); }
 .soul-part:active { background: var(--fill-pressed); }
 .soul-part .top { height: 32px; display: flex; gap: var(--space-8); align-items: center; }
 .soul-part .aspects { display: flex; flex-direction: row; gap: var(--space-4); }
-.soul-part .name { height: 12px; line-height: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.soul-part .name { flex-shrink: 0; height: 16px; line-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .soul-part.cast .name { color: var(--text-secondary); }
 .soul-part .bottom { height: 20px; display: flex; align-items: center; min-width: 0; }
 .soul-part .cracks { display: flex; gap: var(--space-4); }

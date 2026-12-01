@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Character } from '../data/types';
 import { meditationCracks, rest, restChanges, type RestMode } from '../engine/rest';
+import { growthRolls } from '../engine/character';
 import { ChangeRow, Message, Segment, SheetActions, SheetTop } from './kit';
 import { AspectBadge, aspectName } from './sheet';
 
@@ -9,13 +10,15 @@ export function RestSheet({ c, initial = 'sleep', onClose, onApply, onMeditate }
   c: Character; initial?: RestMode; onClose: () => void; onApply: (next: Character, mode: RestMode) => void; onMeditate: () => void;
 }) {
   const [mode, setMode] = useState<RestMode>(initial);
+  // Броски роста — при открытии шторки, держатся до «Применить» или «Отмена».
+  const [rolls] = useState(() => growthRolls(c));
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const next = rest(c, mode);
-  const changes = restChanges(c, next);
+  const next = rest(c, mode, rolls);
+  const changes = restChanges(c, next, mode === 'end' ? rolls : {});
   const cracks = meditationCracks(c);
   return (
     <div className="overlay" onClick={onClose}>

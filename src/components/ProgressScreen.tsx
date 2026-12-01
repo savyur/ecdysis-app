@@ -6,7 +6,8 @@ import { SKILLS } from '../data/skills';
 import { ART_NAME, LANGUAGES, LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIER_ROMAN, artName } from '../data/occult';
 import { STATS } from '../engine/character';
 import { artCeiling } from '../engine/occult';
-import { NEW_PCT, SKILL_MAX, STAT_MAX, STAT_MIN, STEP, addSkill, addableSkills, changeCount, changed, growByMarks, markCount, setStat, toggleTier } from '../engine/progress';
+import { NEW_PCT, SKILL_MAX, STAT_MAX, STAT_MIN, STEP, addSkill, addableSkills, changeCount, changed, growByMarks, markCount, readyCount, setStat, toggleTier } from '../engine/progress';
+import { markText } from './sheet';
 import { ActionBar, FieldRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action } from './kit';
 import { OccultRow } from './OccultScreen';
 import { Icon } from '../ui/icons';
@@ -37,7 +38,8 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
   const edit = (f: (x: Character) => Character) => { setArmed(false); setD(f); };
 
   const marks = markCount(d);
-  const skills = [...SKILLS].sort((a, b) => Number(!!d.marks[b.id]) - Number(!!d.marks[a.id]));
+  const ready = readyCount(d);
+  const skills = [...SKILLS].sort((a, b) => Number(d.marks[b.id] ?? 0) - Number(d.marks[a.id] ?? 0));
   const arts = Object.keys(d.arts);
   const setPct = (id: string, v: number) => edit(x => ({ ...x, languages: x.languages.map(l => (l.id === id ? { ...l, pct: v } : l)) }));
 
@@ -48,8 +50,8 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
         {marks > 0 && <section className="group">
           <SectionHead title="По отметкам" />
           <div className="card-content">
-            <Message title={`Отметок: ${marks}`} text="Каждому отмеченному умению и языку +5, отметки снимаются."
-              action={{ label: 'Применить', onClick: () => edit(growByMarks) }} />
+            <Message title={`С тремя отметками: ${ready}`} text="Бросок роста d100: выше умения — +5%. Потом все отметки стираются, и неполные."
+              action={{ label: 'Применить', onClick: () => edit(x => growByMarks(x)) }} />
           </div>
         </section>}
 
@@ -64,7 +66,7 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
         <section className="group">
           <SectionHead title="Умения" />
           <div className="card-content">
-            {skills.map((s, i) => <ListRow key={s.id} control name={s.name} mark={d.marks[s.id] ? 'X' : undefined} divider={i > 0} changed={changed.skill(c, d, s.id)}
+            {skills.map((s, i) => <ListRow key={s.id} control name={s.name} mark={markText(d, s.id)} divider={i > 0} changed={changed.skill(c, d, s.id)}
               meta={<Stepper label={s.name} value={d.skills[s.id] ?? 0} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => edit(x => ({ ...x, skills: { ...x.skills, [s.id]: v } }))} />} />)}
           </div>
         </section>
@@ -92,7 +94,7 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
           <div className="card-content">
             {d.languages.length ? d.languages.map((l, i) => {
               const ref = LANG_BY_ID[l.id];
-              return <ListRow key={l.id} control name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={d.marks[l.id] ? 'X' : undefined}
+              return <ListRow key={l.id} control name={ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : undefined} mark={markText(d, l.id)}
                 divider={i > 0} changed={changed.lang(c, d, l.id)}
                 meta={<Stepper label={ref?.name ?? l.id} value={l.pct} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => setPct(l.id, v)} />} />;
             }) : <Message title="Языков нет" text="Язык добавляется кнопкой «+»." />}

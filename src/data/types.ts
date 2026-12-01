@@ -20,7 +20,7 @@ export interface Character {
   hp: { cur: number; max: number }; wp: { cur: number; max: number };
   aspects: Record<AspectId, { base: number; cur: number }>;
   skills: Record<string, number>;                        // умения: id → %
-  marks: Record<string, boolean>;                        // отметки провала
+  marks: Record<string, number>;                         // отметки провала: 0–3 за вылазку на умение или язык
   arts: Record<string, number>;                          // Искусства: id → %
   occult: OccultSkill[];
   languages: { id: string; pct: number }[];

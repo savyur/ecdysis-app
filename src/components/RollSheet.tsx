@@ -7,7 +7,7 @@ import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../d
 import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
-import { skillMods } from '../engine/character';
+import { MARKS_MAX, markOf, skillMods } from '../engine/character';
 import { burnoutMod, canReroll, rerollCost, BURNOUT, BURNOUT_AT } from '../engine/will';
 import { knockSoulMod } from '../engine/aspects';
 import { aspectName } from './sheet';
@@ -167,7 +167,9 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const ignoreArmor = kind === 'precise';
   const dmg = weapon && s && mode === 'damage' ? volley(weapon, fire.mode, dmgRolls, effectiveArmor(kind, armor), s) : null;
   const dmgDice = weapon && fire.mode === 'burst' ? { ...weapon.damage, count: weapon.damage.count * BURST_DICE } : weapon?.damage;
-  const markText = s === 'crit-fail' && attack ? 'Осечка или оружие выпало — решает мастер. Отметка поставлена: +5% между вылазками' : 'Отметка поставлена: +5% между вылазками';
+  const marks = Math.min(MARKS_MAX, markOf(c, subject.id) + 1);
+  const markLine = markOf(c, subject.id) >= MARKS_MAX ? 'Отметок уже три: в конце вылазки бросок роста' : marks >= MARKS_MAX ? 'Отметка 3 из 3: в конце вылазки бросок роста' : `Отметка ${marks} из 3`;
+  const markText = s === 'crit-fail' && attack ? `Осечка или оружие выпало — решает мастер. ${markLine}` : markLine;
   const spentText = willSpent !== null ? `Потрачено ${willSpent} ОВ` : '';
   const markNote = meditation && s ? (isSuccess(s) ? 'Трещины стёрты' : 'Трещины стёрты. Одна часть Души сброшена')
     : will && s ? `Потрачено ${burn} ОВ. ${isSuccess(s) ? 'Трещина отведена' : 'Трещина стоит'}`

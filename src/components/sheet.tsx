@@ -13,6 +13,8 @@ const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as
 const LEVEL = Object.fromEntries(seed.levels.map(l => [l.id, l])) as Record<string, { name: string; aspectSum: number }>;
 const LIGHT_SYMBOL: AspectId[] = ['sky', 'knock'];
 export const aspectName = (id: AspectId) => ASPECT_NAME[id];
+/** Mark в ListRow: «X», «XX», «XXX» по числу отметок. */
+export const markText = (c: Character, id: string) => { const n = Math.min(3, Number(c.marks[id] ?? 0)); return n > 0 ? 'X'.repeat(n) : undefined; };
 /** «Новичок 20»: уровень и сумма Аспектов. */
 export const levelText = (c: Character) => (LEVEL[c.level] ? `${LEVEL[c.level].name} ${LEVEL[c.level].aspectSum}` : '');
 export { signed };
@@ -121,8 +123,8 @@ export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; on
 }
 
 /** SkillRow → ListRow lines=one; ноль — tone=muted. */
-export function SkillRow({ skill, value, marked, onClick }: { skill: SkillRef; value: number; marked?: boolean; onClick: () => void }) {
-  return <ListRow name={skill.name} mark={marked ? 'X' : undefined} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
+export function SkillRow({ skill, value, mark, onClick }: { skill: SkillRef; value: number; mark?: string; onClick: () => void }) {
+  return <ListRow name={skill.name} mark={mark} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
 export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
@@ -130,7 +132,7 @@ export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: As
   return (
     <div className="aspect-block" style={{ ['--aspect-current' as string]: `var(--aspect-${id})` }}>
       <AspectHeader c={c} id={id} onOpen={onAspect && (() => onAspect(id))} />
-      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} marked={c.marks[s.id]} onClick={() => onSkill(s)} />)}</div>
+      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} mark={markText(c, s.id)} onClick={() => onSkill(s)} />)}</div>
     </div>
   );
 }

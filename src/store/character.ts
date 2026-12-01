@@ -16,8 +16,14 @@ export function upgradeRefs(c: Character): Character {
 }
 
 /** Демо из прежней версии: добавить недостающие демо-предметы и патроны к ним. */
+/** Отметки прежней версии (true) → число отметок (1). */
+export function upgradeMarks(c: Character): Character {
+  if (!Object.values(c.marks).some(v => typeof v !== 'number')) return c;
+  return { ...c, marks: Object.fromEntries(Object.entries(c.marks).filter(([, v]) => v).map(([id, v]) => [id, typeof v === 'number' ? v : 1])) };
+}
+
 export function upgradeDemo(c0: Character): Character {
-  const c = upgradeRefs(c0);
+  const c = upgradeMarks(upgradeRefs(c0));
   if (c.id !== 'demo') return c;
   let items = c.items.map(i => { const d = DEMO_ITEMS.find(x => x.id === i.id); return d?.ammo && !i.ammo ? { ...i, ammo: { ...d.ammo } } : i; });
   items = [...items, ...DEMO_ITEMS.filter(d => !items.some(i => i.id === d.id)).map(i => ({ ...i, ...(i.ammo ? { ammo: { ...i.ammo } } : {}) }))];

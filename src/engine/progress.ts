@@ -2,7 +2,7 @@
 // Данные → «Оккультное и прокачка: логика»; Экраны → Player / Progress.
 import type { Character, OccultSkill, Stat } from '../data/types';
 import { OCCULT, OCCULT_BY_ID } from '../data/occult';
-import { STATS, growByMarks, hpMax, wpMax } from './character';
+import { MARKS_MAX, STATS, growByMarks, hpMax, wpMax, markOf } from './character';
 import { skillTiers } from './occult';
 
 /** Шаг Stepper: умения, Искусства и языки — 5; характеристики и Связи — 1. */
@@ -15,7 +15,9 @@ export const NEW_PCT = 5;
 
 export { growByMarks };
 
-export const markCount = (c: Character) => Object.values(c.marks).filter(Boolean).length;
+/** Умения и языки с отметками; ready — с тремя (бросок роста). */
+export const markCount = (c: Character) => Object.values(c.marks).filter(v => Number(v) > 0).length;
+export const readyCount = (c: Character) => Object.keys(c.marks).filter(id => markOf(c, id) >= MARKS_MAX).length;
 
 /** Характеристика: максимумы ОЗ и ОВ пересчитываются, текущие — не выше максимума; Связи — не выше ХАР. */
 export function setStat(c: Character, s: Stat, v: number): Character {

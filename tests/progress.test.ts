@@ -15,12 +15,13 @@ describe('Прокачка', () => {
     const d = { ...c, skills: { ...c.skills, medicine: c.skills.medicine + 5 }, stats: { ...c.stats, 'СИЛ': c.stats['СИЛ'] + 1 } };
     expect(changeCount(c, d)).toBe(2);
   });
-  it('По отметкам: +5 и отметки сняты, как в конце вылазки', () => {
-    const c = c0();
-    const n = growByMarks(c);
+  it('По отметкам: бросок роста при трёх отметках, отметки сняты', () => {
+    const c = { ...c0(), marks: { 'lang-latin': 3 } };
+    const n = growByMarks(c, { 'lang-latin': 99 });
     expect(n.marks).toEqual({});
     expect(n.languages.find(l => l.id === 'lang-latin')!.pct).toBe(45);
     expect(changeCount(c, n)).toBeGreaterThan(0);
+    expect(growByMarks({ ...c0(), marks: { 'lang-latin': 2 } }).languages.find(l => l.id === 'lang-latin')!.pct).toBe(40);
   });
   it('Характеристика пересчитывает максимумы ОЗ и ОВ, Связи не выше ХАР', () => {
     const c = c0(); c.bonds = [{ id: 'b1', name: 'Брат', value: c.stats['ХАР'] }];
@@ -52,5 +53,13 @@ describe('Прокачка', () => {
     const n = addPicked(addPicked(c, 'art', ['hushery']), 'language', ['lang-test']);
     expect(n.arts.hushery).toBe(5);
     expect(n.languages.at(-1)).toEqual({ id: 'lang-test', pct: 5 });
+  });
+});
+
+import { upgradeMarks } from '../src/store/character';
+describe('Отметки прежней версии', () => {
+  it('true → 1, false убирается', () => {
+    const c = { ...c0(), marks: { melee: true, dodge: false } as unknown as Record<string, number> };
+    expect(upgradeMarks(c).marks).toEqual({ melee: 1 });
   });
 });

@@ -4,7 +4,7 @@ import { AILMENT_BY_ID } from '../data/soulCatalog';
 import { SKILL_BY_ID } from '../data/skills';
 import { LANG_BY_ID } from '../data/occult';
 import { ASPECT_IDS } from './aspects';
-import { endSortie, sleep } from './character';
+import { endSortie, skillValue, sleep } from './character';
 import { itemTitle } from './items';
 
 export type RestMode = 'sleep' | 'end';
@@ -24,20 +24,26 @@ function raiseAilmentCures(c: Character): Character {
 }
 
 /** Сон: Аспекты к базе, ОВ полностью, ОЗ +1, снять «До сна». Конец вылазки: рост по отметкам, снять «До сна» и «вылазка», порог Недугов +1. */
-export function rest(c: Character, mode: RestMode): Character {
-  return clearStudy(mode === 'sleep' ? sleep(c) : raiseAilmentCures(endSortie(c)));
+export function rest(c: Character, mode: RestMode, rolls?: Record<string, number>): Character {
+  return clearStudy(mode === 'sleep' ? sleep(c) : raiseAilmentCures(endSortie(c, rolls)));
 }
+
+const nameOf = (id: string) => SKILL_BY_ID[id]?.name ?? LANG_BY_ID[id]?.name ?? id;
 
 export type RestChange = { key: string; label: string; aspect?: AspectId; from?: number; to?: number };
 
 /** Строки Changes: Аспект не на базе, ОЗ и ОВ, умения и языки по отметкам, снятые воздействия, Недуги, книги. */
-export function restChanges(c: Character, next: Character): RestChange[] {
+export function restChanges(c: Character, next: Character, rolls: Record<string, number> = {}): RestChange[] {
   const out: RestChange[] = [];
   for (const a of ASPECT_IDS) if (next.aspects[a].cur !== c.aspects[a].cur) out.push({ key: a, label: '', aspect: a, from: c.aspects[a].cur, to: next.aspects[a].cur });
   if (next.hp.cur !== c.hp.cur) out.push({ key: 'hp', label: 'ОЗ', from: c.hp.cur, to: next.hp.cur });
   if (next.wp.cur !== c.wp.cur) out.push({ key: 'wp', label: 'ОВ', from: c.wp.cur, to: next.wp.cur });
-  for (const [id, v] of Object.entries(next.skills)) if (v !== c.skills[id]) out.push({ key: id, label: SKILL_BY_ID[id]?.name ?? id, from: c.skills[id], to: v });
-  for (const l of next.languages) { const was = c.languages.find(x => x.id === l.id)?.pct; if (was !== undefined && was !== l.pct) out.push({ key: l.id, label: LANG_BY_ID[l.id]?.name ?? l.id, from: was, to: l.pct }); }
+  for (const [id, v] of Object.entries(next.skills)) if (v !== c.skills[id]) out.push({ key: id, label: `${nameOf(id)} · бросок ${rolls[id] ?? '—'}`, from: c.skills[id], to: v });
+  for (const l of next.languages) { const was = c.languages.find(x => x.id === l.id)?.pct; if (was !== undefined && was !== l.pct) out.push({ key: l.id, label: `${nameOf(l.id)} · бросок ${rolls[l.id] ?? '—'}`, from: was, to: l.pct }); }
+  // Бросок роста не выше умения — без роста.
+  for (const [id, r] of Object.entries(rolls)) { const v = skillValue(c, id); if (v !== undefined && skillValue(next, id) === v) out.push({ key: `g-${id}`, label: `${nameOf(id)} · бросок ${r}, без роста` }); }
+  const marked = Object.values(c.marks).some(v => Number(v) > 0);
+  if (marked && !Object.keys(next.marks).length) out.push({ key: 'marks', label: 'Отметки стёрты' });
   for (const e of c.effects) if (!next.effects.some(x => x.id === e.id)) out.push({ key: `e-${e.id}`, label: `Снять: ${e.source}` });
   for (const a of next.ailments ?? []) {
     const was = c.ailments?.find(x => x.id === a.id && x.part === a.part);

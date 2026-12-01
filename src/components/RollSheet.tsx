@@ -5,7 +5,7 @@ import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '..
 import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
 import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../data/weapons';
 import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
-import type { Character } from '../data/types';
+import type { AspectId, Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
 import { MARKS_MAX, markOf, skillMods } from '../engine/character';
 import { burnoutMod, canReroll, rerollCost, BURNOUT, BURNOUT_AT } from '../engine/will';
@@ -14,7 +14,7 @@ import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
 export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number; extra?: Mod[] } // extra — ярус книги при чтении и т. п.
-  | { kind: 'soul'; id: 'soul'; name: string; value: number; meditation?: boolean }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки. Медитация — «Связь рядом +10»
+  | { kind: 'soul'; id: 'soul'; name: string; value: number; meditation?: boolean; overflow?: AspectId }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки. Медитация — «Связь рядом +10»; overflow — перенасыщение Аспекта
   | { kind: 'will'; id: 'will'; name: string; value: number }
   | { kind: 'art'; id: string; name: string; value: number; consonant?: boolean }; // Искусство: без Аспектов и отметки; встречная — с созвучием +20  // Сжечь Волю: value не нужен, цель = N ОВ × 5
 
@@ -171,7 +171,9 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const markLine = markOf(c, subject.id) >= MARKS_MAX ? 'Отметок уже три: в конце вылазки бросок роста' : marks >= MARKS_MAX ? 'Отметка 3 из 3: в конце вылазки бросок роста' : `Отметка ${marks} из 3`;
   const markText = s === 'crit-fail' && attack ? `Осечка или оружие выпало — решает мастер. ${markLine}` : markLine;
   const spentText = willSpent !== null ? `Потрачено ${willSpent} ОВ` : '';
+  const overflow = subject.kind === 'soul' ? subject.overflow : undefined;
   const markNote = meditation && s ? (isSuccess(s) ? 'Трещины стёрты' : 'Трещины стёрты. Одна часть Души сброшена')
+    : overflow && s ? (isSuccess(s) ? 'Перенасыщение выдержано' : 'Трещина от перенасыщения')
     : will && s ? `Потрачено ${burn} ОВ. ${isSuccess(s) ? 'Трещина отведена' : 'Трещина стоит'}`
     : s && subject.kind === 'skill' && !isSuccess(s) ? (spentText ? `${spentText}. ${markText}` : markText) : spentText;
   const resultActions: Action[] = hit

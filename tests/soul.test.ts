@@ -50,3 +50,14 @@ describe('Трещины', () => {
     expect(dropPart(c).soul.whole).toBe(0);
   });
 });
+
+import { overflowCrossed, OVERFLOW } from '../src/engine/soul';
+describe('Перенасыщение', () => {
+  it('Только переход через 12 снизу вверх', () => {
+    const a = structuredClone(demoCharacter().aspects);
+    const b = structuredClone(a); b.edge.cur = OVERFLOW; b.heart.cur = 5;
+    expect(overflowCrossed(a, b)).toEqual(['edge']);
+    const c = structuredClone(b); c.edge.cur = 13;
+    expect(overflowCrossed(b, c)).toEqual([]);
+  });
+});

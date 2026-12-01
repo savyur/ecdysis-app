@@ -1,4 +1,5 @@
 // Производные значения и отдых. Источник: Данные → «Что считает приложение», глава «Создание персонажа».
+import { gearPenalty } from './armor';
 import type { Character, Stat, Effect } from '../data/types';
 import { SKILL_BY_ID } from '../data/skills';
 import { aspectMod } from './aspects';
@@ -57,6 +58,7 @@ export function skillMods(c: Character, skillId: string, extra: Mod[] = []): Mod
   const mods: Mod[] = [...extra];
   if (ref) { const v = aspectMod(c.aspects, ref.aspect); if (v) mods.push({ source: 'aspect', value: v }); }
   for (const e of c.effects) if (e.kind === 'modifier' && e.value && (e.target === skillId || (ref && e.target === ref.aspect))) mods.push({ source: e.source, value: e.value });
+  const g = gearPenalty(c, skillId); if (g) mods.push({ source: 'снаряжение', value: g });
   const b = burnoutMod(c); if (b) mods.push(b);
   return mods;
 }

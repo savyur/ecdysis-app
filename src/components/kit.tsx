@@ -90,6 +90,10 @@ export function ListRow({ name, spec, details, mark, lead, meta, muted, selected
   );
 }
 
+/** KeyValueRow: Key 104 (sans/caption, text/secondary) и Value (Fill, перенос). Не нажимается. */
+export const KeyValueRow = ({ k, value }: { k: string; value: string }) =>
+  <div className="key-value-row"><span className="key sans-caption">{k}</span><span className="val sans-caption">{value}</span></div>;
+
 /** Message (вместо EmptyState и Notice): title, text, action. */
 export function Message({ title, text, action }: { title: string; text?: string; action?: Action }) {
   return (

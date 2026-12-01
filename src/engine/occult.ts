@@ -3,7 +3,7 @@ import type { Tier } from '../data/types';
 import type { AspectId, Character, ItemInstance, OccultSkill, OccultRef, RulesVersion, SoulPart } from '../data/types';
 import { BOOK_BY_ID, LANG_BY_ID } from '../data/occult';
 import { SOUL_PARTS } from '../data/soulParts';
-import { cast, type Source } from './threshold';
+import { castAt, castCost, castThreshold, type Source } from './threshold';
 import { addCrack, castPart, isLost, partCracks, setPartCracks, CRACK_CELLS } from './soul';
 
 /** Ярус книги по порогу: 4–6 I, 8–10 II, 12–14 III, 16+ IV. */
@@ -96,11 +96,11 @@ export function crackFor(c: Character, aspect: AspectId, rules: RulesVersion = R
 }
 
 export interface CastResult { c: Character; from: number; to: number; part?: SoulPart }
-/** Каст: источники поглощаются, Аспект −1 (усложнённые — номер ступени), при недоборе — трещина. */
-export function castSkill(c: Character, aspect: AspectId, tier: Tier, sourceIds: string[], rules: RulesVersion = RULES): CastResult | null {
-  const items = c.items.filter(i => sourceIds.includes(i.id));
-  const sources = items.map(itemSource).filter((s): s is Source => !!s);
-  const r = cast(c.aspects, aspect, tier, sources, rules);
+
+/** Порог с источниками: поглощение (расходник исчезает, инструмент −1 применение), трата cost, трещина за недобор. */
+export function payWithSources(c: Character, aspect: AspectId, threshold: number, cost: number, sourceIds: string[], rules: RulesVersion = RULES): CastResult | null {
+  const sources = c.items.filter(i => sourceIds.includes(i.id)).map(itemSource).filter((s): s is Source => !!s);
+  const r = castAt(c.aspects, aspect, threshold, cost, sources);
   if (!r) return null;
   const left = new Map(r.sources.map(s => [s.id, s]));
   const used = new Set(sources.map(s => s.id));
@@ -110,3 +110,7 @@ export function castSkill(c: Character, aspect: AspectId, tier: Tier, sourceIds:
   if (r.crack) ({ c: next, part } = crackFor(next, aspect, rules));
   return { c: next, from: c.aspects[aspect].cur, to: r.aspects[aspect].cur, part };
 }
+
+/** Каст: порог ступени, Аспект −1 (усложнённые — номер ступени). */
+export const castSkill = (c: Character, aspect: AspectId, tier: Tier, sourceIds: string[], rules: RulesVersion = RULES) =>
+  payWithSources(c, aspect, castThreshold(tier), castCost(tier, rules), sourceIds, rules);

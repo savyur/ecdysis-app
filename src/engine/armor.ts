@@ -21,3 +21,14 @@ export function strongestIntact(worn: Worn[]): number {
   worn.forEach((w, i) => { if (w.usesLeft > 0 && (index < 0 || w.ref.value > worn[index].ref.value)) index = i; });
   return index;
 }
+
+/** Штраф снаряжения: модификатор «снаряжение» от надетой брони (сильнейший штраф по умению). */
+export function gearPenalty(c: Pick<Character, 'items'>, skillId: string): number {
+  let v = 0;
+  for (const i of c.items) {
+    const p = i.equipped && i.refId ? ARMOR_BY_ID[i.refId]?.penalty : undefined;
+    if (p && p.skills.includes(skillId)) v = Math.min(v, p.value);
+  }
+  return v;
+}
+

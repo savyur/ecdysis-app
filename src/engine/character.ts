@@ -40,8 +40,8 @@ export function sleep(c: Character): Character {
   };
 }
 
-/** Конец вылазки: рост умений по отметкам (+5, не выше 95), отметки стёрты, снятие «до сна» и «вылазка». */
-export function endSortie(c: Character): Character {
+/** Рост по отметкам: +5 каждому отмеченному умению и языку (не выше 95), отметки снимаются. Конец вылазки и прокачка. */
+export function growByMarks(c: Character): Character {
   const skills = { ...c.skills };
   const languages = c.languages.map(l => ({ ...l }));
   for (const [id, marked] of Object.entries(c.marks)) {
@@ -50,8 +50,13 @@ export function endSortie(c: Character): Character {
     const lang = languages.find(l => l.id === id);
     if (lang) lang.pct = Math.min(95, lang.pct + 5);
   }
+  return { ...c, skills, languages, marks: {} };
+}
+
+/** Конец вылазки: рост по отметкам, снятие «до сна» и «вылазка». */
+export function endSortie(c: Character): Character {
   return {
-    ...c, skills, languages, marks: {},
+    ...growByMarks(c),
     effects: c.effects.filter(e => !['next-roll', 'turn', 'scene', 'until-sleep', 'sortie'].includes(e.duration)),
   };
 }

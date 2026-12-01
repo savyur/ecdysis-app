@@ -1,8 +1,8 @@
 // Инвентарь и поглощение. Источник: Экраны → «Инвентарь и поглощение»; Компоненты → ItemSheet, AddItemSheet, BookSheet.
-import type { AspectId, Character, ItemInstance, RulesVersion, Tier } from '../data/types';
+import type { AspectId, Character, ItemInstance, OccultSkill, RulesVersion, Tier } from '../data/types';
 import { BOOK_BY_ID, OCCULT_BY_ID } from '../data/occult';
 import { CONTRARY, raise, type Aspects } from './aspects';
-import { bookTier } from './occult';
+import { bookTier, earnedTiers } from './occult';
 import { RULES, payWithSources, type CastResult } from './occult';
 import { isReusable, itemAspectValues, itemAspects, itemKind, itemUses } from './items';
 import { markOnFail } from './character';
@@ -82,6 +82,9 @@ export function payStudy(c: Character, itemId: string, sourceIds: string[], rule
  * Итог изучения. Успех — книга прочитана; Навык книги встаёт в «ОККУЛЬТНЫЕ НАВЫКИ», если развито одно из его Искусств
  * (книга открывает свой Аспект, если он Аспект Навыка). Провал — повтор после отдыха, отметка языку.
  */
+/** Ступени по книгам после прочтения ещё одной. */
+const earnedAfter = (s: OccultSkill, th: number) => earnedTiers([...s.booksRead.map(id => BOOK_BY_ID[id]?.threshold).filter((n): n is number => n !== undefined), th]);
+
 export function finishStudy(c: Character, itemId: string, ok: boolean, langId?: string): Character {
   const item = c.items.find(i => i.id === itemId);
   const b = item?.refId ? BOOK_BY_ID[item.refId] : undefined;
@@ -93,7 +96,7 @@ export function finishStudy(c: Character, itemId: string, ok: boolean, langId?: 
   const opens = ref.aspects.includes(b.aspect) ? [b.aspect] : [];
   const have = next.occult.find(s => s.skillId === ref.id);
   if (have) {
-    next = { ...next, occult: next.occult.map(s => (s.skillId === ref.id ? { ...s, booksRead: s.booksRead.includes(b.id) ? s.booksRead : [...s.booksRead, b.id], aspectsOpen: [...new Set([...s.aspectsOpen, ...opens])] } : s)) };
+    next = { ...next, occult: next.occult.map(s => (s.skillId === ref.id ? { ...s, booksRead: s.booksRead.includes(b.id) ? s.booksRead : [...s.booksRead, b.id], ...(s.tiersEarned !== undefined ? { tiersEarned: Math.max(s.tiersEarned, earnedAfter(s, b.threshold)) } : {}), aspectsOpen: [...new Set([...s.aspectsOpen, ...opens])] } : s)) };
   } else {
     const arts = ref.arts.map(a => a.art).filter(a => (c.arts[a] ?? 0) > 0).sort((x, y) => (c.arts[y] ?? 0) - (c.arts[x] ?? 0));
     if (arts.length) next = { ...next, occult: [...next.occult, { skillId: ref.id, art: arts[0], tiersOpen: [], aspectsOpen: opens, booksRead: [b.id] }] };

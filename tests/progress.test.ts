@@ -1,0 +1,56 @@
+// Прокачка: черновик, «Сохранить N», по отметкам, характеристики, ступени, добавление.
+import { describe, it, expect } from 'vitest';
+import { demoCharacter } from '../src/store/demo';
+import { addSkill, addableSkills, changeCount, growByMarks, setStat, toggleTier } from '../src/engine/progress';
+import { addPicked } from '../src/components/ProgressScreen';
+import { skillTiers } from '../src/engine/occult';
+import { OCCULT } from '../src/data/occult';
+
+const c0 = () => structuredClone(demoCharacter());
+
+describe('Прокачка', () => {
+  it('Без правок — 0; каждая изменённая строка — +1', () => {
+    const c = c0();
+    expect(changeCount(c, c)).toBe(0);
+    const d = { ...c, skills: { ...c.skills, medicine: c.skills.medicine + 5 }, stats: { ...c.stats, 'СИЛ': c.stats['СИЛ'] + 1 } };
+    expect(changeCount(c, d)).toBe(2);
+  });
+  it('По отметкам: +5 и отметки сняты, как в конце вылазки', () => {
+    const c = c0();
+    const n = growByMarks(c);
+    expect(n.marks).toEqual({});
+    expect(n.languages.find(l => l.id === 'lang-latin')!.pct).toBe(45);
+    expect(changeCount(c, n)).toBeGreaterThan(0);
+  });
+  it('Характеристика пересчитывает максимумы ОЗ и ОВ, Связи не выше ХАР', () => {
+    const c = c0(); c.bonds = [{ id: 'b1', name: 'Брат', value: c.stats['ХАР'] }];
+    const n = setStat(setStat(c, 'ВОЛ', c.stats['ВОЛ'] - 2), 'ХАР', c.stats['ХАР'] - 1);
+    expect(n.wp.max).toBe(c.stats['ВОЛ'] - 2);
+    expect(n.wp.cur).toBeLessThanOrEqual(n.wp.max);
+    expect(n.bonds[0].value).toBe(c.stats['ХАР'] - 1);
+    expect(setStat(c, 'СИЛ', 30).stats['СИЛ']).toBe(18);
+  });
+  it('Ступень: следующая открывается, последняя закрывается, другие не нажимаются', () => {
+    const c = c0(); const sk = c.occult[0];
+    const e = skillTiers(c, sk).earned;
+    const up = toggleTier(c, sk.skillId, e + 1);
+    expect(skillTiers(up, up.occult[0]).earned).toBe(e + 1);
+    const down = toggleTier(up, sk.skillId, e + 1);
+    expect(skillTiers(down, down.occult[0]).earned).toBe(e);
+    if (e + 3 <= 4) expect(toggleTier(c, sk.skillId, e + 3)).toBe(c);
+  });
+  it('Навык добавляется только из открытого Искусства', () => {
+    const c = c0();
+    for (const o of addableSkills(c)) expect(o.arts.some(a => (c.arts[a.art] ?? 0) > 0)).toBe(true);
+    const closed = OCCULT.find(o => o.arts.every(a => !(c.arts[a.art] > 0)));
+    if (closed) expect(addSkill(c, closed.id)).toBe(c);
+    const open = addableSkills(c)[0];
+    if (open) expect(addSkill(c, open.id).occult.some(s => s.skillId === open.id)).toBe(true);
+  });
+  it('Новые Искусство и язык — 5%', () => {
+    const c = c0();
+    const n = addPicked(addPicked(c, 'art', ['hushery']), 'language', ['lang-test']);
+    expect(n.arts.hushery).toBe(5);
+    expect(n.languages.at(-1)).toEqual({ id: 'lang-test', pct: 5 });
+  });
+});

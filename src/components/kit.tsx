@@ -72,22 +72,27 @@ export const Badge = ({ value }: { value: number }) =>
   <span className={`badge sans-badge tnum${value < 0 ? ' minus' : ''}`}>{signed(value)}</span>;
 
 /** ListRow: lines one / two; state; tone normal / muted; Meta — Badge, Tag, Stepper, Value. */
-export function ListRow({ name, spec, details, mark, lead, meta, muted, selected, disabled, divider = true, onClick, role, ariaChecked }: {
+export function ListRow({ name, spec, details, mark, lead, meta, muted, selected, disabled, divider = true, onClick, role, ariaChecked, control, changed }: {
   name: string; spec?: string; details?: string; mark?: string; lead?: ReactNode; meta?: ReactNode;
   muted?: boolean; selected?: boolean; disabled?: boolean; divider?: boolean; onClick?: () => void; role?: string; ariaChecked?: boolean;
+  /** lines=control: строка прокачки со Stepper (52, поля space/4); не кнопка — нажимается Stepper. */
+  control?: boolean;
+  /** ChangedBar: значение отличается от сохранённого. */
+  changed?: boolean;
 }) {
-  const cls = `list-row${details ? ' two' : ''}${muted ? ' muted' : ''}${selected ? ' selected' : ''}${divider ? '' : ' no-divider'}`;
-  return (
-    <button className={cls} onClick={onClick} disabled={disabled} role={role} aria-checked={ariaChecked}>
-      {lead}
-      <span className="info">
-        <span className="line"><span className="name sans-label">{name}</span>{spec && <span className="spec sans-label">{spec}</span>}</span>
-        {details && <span className="details sans-caption">{details}</span>}
-      </span>
-      {mark && <span className="mark sans-value" aria-label="отметка">{mark}</span>}
-      {meta && <span className="meta">{meta}</span>}
-    </button>
-  );
+  const cls = `list-row${details ? ' two' : ''}${control ? ' control' : ''}${muted ? ' muted' : ''}${selected ? ' selected' : ''}${divider ? '' : ' no-divider'}${changed ? ' changed' : ''}`;
+  const info = <>
+    <span className="line"><span className="name sans-label">{name}</span>{spec && <span className="spec sans-label">{spec}</span>}</span>
+    {details && <span className="details sans-caption">{details}</span>}
+  </>;
+  const body = <>
+    {lead}
+    {control && onClick ? <button className="info" onClick={onClick}>{info}</button> : <span className="info">{info}</span>}
+    {mark && <span className="mark sans-value" aria-label="отметка">{mark}</span>}
+    {meta && <span className="meta">{meta}</span>}
+  </>;
+  if (control) return <div className={cls}>{body}</div>;
+  return <button className={cls} onClick={onClick} disabled={disabled} role={role} aria-checked={ariaChecked}>{body}</button>;
 }
 
 /** KeyValueRow: Key 104 (sans/caption, text/secondary) и Value (Fill, перенос). Не нажимается. */
@@ -104,14 +109,14 @@ export function Message({ title, text, action }: { title: string; text?: string;
   );
 }
 
-export function Stepper({ value, min, max, onChange, sign, label }: {
-  value: number; min: number; max: number; onChange: (v: number) => void; sign?: boolean; label: string;
+export function Stepper({ value, min, max, onChange, sign, label, step = 1 }: {
+  value: number; min: number; max: number; onChange: (v: number) => void; sign?: boolean; label: string; step?: number;
 }) {
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button className="icon-button" aria-label="Меньше" disabled={value <= min} onClick={() => onChange(value - 1)}><Icon name="ui/minus" /></button>
+      <button className="icon-button" aria-label="Меньше" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Icon name="ui/minus" /></button>
       <span className="value sans-title tnum">{sign ? signed(value) : value}</span>
-      <button className="icon-button" aria-label="Больше" disabled={value >= max} onClick={() => onChange(value + 1)}><Icon name="ui/plus" /></button>
+      <button className="icon-button" aria-label="Больше" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Icon name="ui/plus" /></button>
     </div>
   );
 }
@@ -176,14 +181,28 @@ export function MenuItem({ name, onClick, disabled }: { name: string; onClick: (
 }
 
 /** PageHeader: шапка экрана-режима. Bar 56: Back, Title; сверху safe/top. */
-export function PageHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+export function PageHeader({ title, onBack, role }: { title: string; onBack?: () => void; role?: string }) {
   return (
     <header className="page-header">
       <div className="bar">
         {onBack && <button className="icon-button" aria-label="Назад" onClick={onBack}><Icon name="ui/arrow-back" /></button>}
         <span className="title sans-title">{title}</span>
+        {role && <span className="plate quiet sans-section">{role}</span>}
       </div>
     </header>
+  );
+}
+
+/** ActionBar: нижняя панель экрана-режима. Warning, «Сбросить» (quiet) и «Сохранить N» (primary); при 0 правок — «Сохранить», disabled. */
+export function ActionBar({ count, warning, onReset, onSave }: { count: number; warning?: string; onReset: () => void; onSave: () => void }) {
+  return (
+    <footer className="action-bar">
+      {warning && <span className="warning sans-caption">{warning}</span>}
+      <div className="buttons">
+        <button className="button sans-button" disabled={!count} onClick={onReset}>Сбросить</button>
+        <button className="button primary sans-button" disabled={!count} onClick={onSave}>{count ? `Сохранить ${count}` : 'Сохранить'}</button>
+      </div>
+    </footer>
   );
 }
 

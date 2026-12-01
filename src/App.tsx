@@ -32,6 +32,7 @@ import { AddItemSheet } from './components/AddItemSheet';
 import { absorbItem, discardItem, finishStudy, itemKind, itemTitle, reload, setReserve, toggleEquip } from './engine/inventory';
 import { ASPECT_IDS } from './engine/aspects';
 import { RestSheet } from './components/RestSheet';
+import { ProgressScreen } from './components/ProgressScreen';
 import { EffectPicker } from './components/EffectPicker';
 import { addEffect, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
@@ -52,6 +53,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const [spendOpen, setSpendOpen] = useState<{ step: SpendStep; aspect?: AspectId } | null>(null);
   const [menu, setMenu] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
+  const [progress, setProgress] = useState(false);
   const [soulPart, setSoulPart] = useState<SoulPart | null>(null);
   const [occult, setOccult] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -73,7 +75,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
     if (!content.current) return;
     content.current.scrollTop = restore.current ? saved.current : 0;
     restore.current = false;
-  }, [tab, page]);
+  }, [tab, page, progress]);
   const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else openPage(t); };
   useEffect(() => {
     const m = matchMedia('(prefers-color-scheme: dark)');
@@ -96,13 +98,14 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
   const item = itemId ? c.items.find(i => i.id === itemId) : undefined;
 
   if (page) return <PageScreen page={page} c={c} onBack={back} />;
+  if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }} onSave={next => update(() => next)} />;
 
   return (
     <div className="screen">
       <StatusBar c={c} onFreeRoll={() => setFree(true)} onStatus={setStatus} onSoul={() => toTab('soul')} />
       <main className="screen-content" ref={content}>
         {tab === 'sheet' ? <>
-          <SheetHeader c={c} onMenu={() => setMenu(true)} />
+          <SheetHeader c={c} onMenu={() => setMenu(true)} onEdit={() => { saved.current = content.current?.scrollTop ?? 0; setProgress(true); }} />
           <StatGrid c={c} onStat={s => setRoll({ kind: 'stat', id: s, name: s, value: c.stats[s] * 5 })} />
           <Aspects c={c} onAspect={setAspect} onSpend={() => setSpendOpen({ step: 'pick' })} onSkill={s => setRoll({ kind: 'skill', id: s.id, name: s.name, value: c.skills[s.id] ?? 0 })} />
         </> : tab === 'soul' ? <SoulScreen c={c} onEffect={e => setEffectOpen({ effect: e })} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />

@@ -35,7 +35,8 @@ export interface Character {
   notes: string;
 }
 
-export interface OccultSkill { skillId: string; art: string; tiersOpen: Tier[]; aspectsOpen: AspectId[]; booksRead: string[]; }
+export interface OccultSkill { skillId: string; art: string; tiersOpen: Tier[]; aspectsOpen: AspectId[]; booksRead: string[];
+  tiersEarned?: number; }                                // правка ступеней в прокачке: заменяет счёт по книгам
 
 export interface Effect {
   id: string; kind: 'modifier'|'aspect'|'damage'|'wp'|'crack'|'bond'|'unlock'|'state'|'condition';

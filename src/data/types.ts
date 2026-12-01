@@ -44,7 +44,9 @@ export interface Effect {
   duration: Duration; source: string; condition?: string;
 }
 
-export interface ItemInstance { id: string; refId?: string; custom?: { name: string; type: string; aspects: Partial<Record<AspectId, number>> }; usesLeft?: number;
+export interface ItemInstance { id: string; refId?: string; usesLeft?: number;
+  custom?: { name: string; type: string; aspects: Partial<Record<AspectId, number>>; uses?: number; stat?: string; description?: string }; // type: consumable | tool | gear | memory
+  read?: boolean; studyFailed?: boolean;                 // книга: прочитана; провал изучения — повтор после отдыха
   ammo?: { cur: number; max: number; reserve: number };  // оружие с патронами: в оружии, магазин, запас (28 ноября); калибров нет
   equipped?: boolean; }                                  // броня надета: штраф снаряжения действует; прочность — usesLeft, 0 — разрушена
 

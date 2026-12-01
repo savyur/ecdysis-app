@@ -14,6 +14,16 @@ export const DEMO_ITEMS = [
   { id: 'i-vest', refId: 'armor-police-vest', equipped: true },
 ];
 
+/** Инвентарь демо (шаг 12): книги (одна прочитана), инструмент с применениями, вещество с контрарной парой, воспоминание. */
+export const DEMO_INVENTORY = [
+  { id: 'i-book-horis', refId: 'book-de-horis-kniga-i' },
+  { id: 'i-book-quercuum', refId: 'book-de-ratio-quercuum' },
+  { id: 'i-book-kardei', refId: 'book-radosti-kardei' },
+  { id: 'i-chalk', custom: { name: 'Мел для знаков', type: 'tool', aspects: { knock: 1, moon: 1 }, uses: 3 } },
+  { id: 'i-tincture', custom: { name: 'Настойка полыни', type: 'consumable', aspects: { winter: 4, grail: 1, moth: 1 } } },
+  { id: 'i-memory', custom: { name: 'Голос матери', type: 'memory', aspects: { heart: 2 } } },
+];
+
 /** Оккультное демо: Искусства, Навыки с прочитанными книгами, языки (шаг 11). */
 export const DEMO_ARTS: Record<string, number> = { illumination: 60, preservation: 20, bosk: 20 };
 export const DEMO_OCCULT: Character['occult'] = [
@@ -43,6 +53,6 @@ export function demoCharacter(): Character {
     hp: { cur: 11, max: 11 }, wp: { cur: 14, max: 14 },
     aspects: aspects({ edge: 4, heart: 0, forge: 3, scale: 2, lantern: 5, nectar: 4, moth: 2, rose: 1, grail: 0, winter: 3, sky: 3, moon: 0, knock: 3 }),
     skills, marks: { 'lang-latin': true }, arts: { ...DEMO_ARTS }, occult: structuredClone(DEMO_OCCULT), languages: DEMO_LANGUAGES.map(l => ({ ...l })), bonds: DEMO_BONDS.map(b => ({ ...b })),
-    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], effects: [], items: [...DEMO_ITEMS.map(i => ({ ...i })), ...structuredClone(DEMO_SOURCES)], memories: [], notes: '',
+    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], effects: [], items: [...DEMO_ITEMS.map(i => ({ ...i })), ...structuredClone(DEMO_SOURCES), ...structuredClone(DEMO_INVENTORY)], memories: [], notes: '',
   };
 }

@@ -12,7 +12,7 @@ import { knockSoulMod } from '../engine/aspects';
 import { aspectName } from './sheet';
 import { SKILL_BY_ID } from '../data/skills';
 
-export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number }
+export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; value: number; extra?: Mod[] } // extra — ярус книги при чтении и т. п.
   | { kind: 'soul'; id: 'soul'; name: string; value: number }   // Проверка Души: Душа × 10, Стук, выгорание; без отметки
   | { kind: 'will'; id: 'will'; name: string; value: number }
   | { kind: 'art'; id: string; name: string; value: number; consonant?: boolean }; // Искусство: без Аспектов и отметки; встречная — с созвучием +20  // Сжечь Волю: value не нужен, цель = N ОВ × 5
@@ -103,7 +103,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const kindMod: Mod | undefined = attack && k.source ? { source: k.source, value: k.value } : undefined;
   const situational: Mod[] = [...(kindMod ? [kindMod] : []), ...(situation ? [{ source: 'Ситуация', value: situation }] : [])];
   const knock = subject.kind === 'soul' ? knockSoulMod(c.aspects) : 0;
-  const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id)
+  const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id, subject.extra)
     : will ? (c.wp.cur - burn <= BURNOUT_AT ? [BURNOUT] : [])
     : subject.kind === 'art' ? [...(subject.consonant ? [{ source: 'Созвучие', value: 20 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m)
     : [...(knock ? [{ source: 'Стук', value: knock }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);

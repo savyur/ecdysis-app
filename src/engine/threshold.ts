@@ -58,10 +58,14 @@ export function payThreshold(a: Aspects, req: Requirement, sources: Source[]): P
 export const castThreshold = (tier: Tier) => tier * 4;
 export const castCost = (tier: Tier, rules: RulesVersion) => (rules === 'advanced' ? tier : 1);
 
-/** Каст: порог ступени набирает один открытый Аспект Навыка; списывается 1 (усложнённые — номер ступени). */
-export function cast(a: Aspects, aspect: AspectId, tier: Tier, sources: Source[], rules: RulesVersion): PayResult | null {
-  const chk = checkThreshold([[{ aspect, value: castThreshold(tier) }]], sums(a, sources));
+/** Порог как проверка: набрать threshold одним Аспектом, списать cost (каст, чтение книги). */
+export function castAt(a: Aspects, aspect: AspectId, threshold: number, cost: number, sources: Source[]): PayResult | null {
+  const chk = checkThreshold([[{ aspect, value: threshold }]], sums(a, sources));
   if (!chk.met) return null;
   const { aspects, left } = absorb(a, sources);
-  return { aspects: spend(aspects, { [aspect]: castCost(tier, rules) }), sources: left, crack: chk.crack };
+  return { aspects: spend(aspects, { [aspect]: cost }), sources: left, crack: chk.crack };
 }
+
+/** Каст: порог ступени набирает один открытый Аспект Навыка; списывается 1 (усложнённые — номер ступени). */
+export const cast = (a: Aspects, aspect: AspectId, tier: Tier, sources: Source[], rules: RulesVersion): PayResult | null =>
+  castAt(a, aspect, castThreshold(tier), castCost(tier, rules), sources);

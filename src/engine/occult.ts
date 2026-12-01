@@ -53,6 +53,7 @@ export type TierState = 'open' | 'pending' | 'closed';
 export function skillTiers(c: Character, sk: OccultSkill) {
   const th = sk.booksRead.map(id => BOOK_BY_ID[id]?.threshold).filter((n): n is number => n !== undefined);
   const art = c.arts[sk.art] ?? 0;
+  if (sk.tiersEarned !== undefined) { const earned = sk.tiersEarned; const open = Math.min(earned, artCeiling(art)); return { earned, open, pending: earned - open }; }
   if (th.length) return tiers(th, art);
   const earned = Math.max(0, ...sk.tiersOpen);
   const open = Math.min(earned, artCeiling(art));

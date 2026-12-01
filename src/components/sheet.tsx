@@ -46,7 +46,7 @@ export function SectionHead({ title, action }: { title: string; action?: ReactNo
   return <div className="section-head"><Plate shape="arrow">{title}</Plate>{action}</div>;
 }
 
-export function SheetHeader({ c, onMenu }: { c: Character; onMenu?: () => void }) {
+export function SheetHeader({ c, onMenu, onEdit }: { c: Character; onMenu?: () => void; onEdit?: () => void }) {
   const level = LEVEL[c.level];
   return (
     <div className="sheet-header">
@@ -54,7 +54,7 @@ export function SheetHeader({ c, onMenu }: { c: Character; onMenu?: () => void }
         <Plate>Искатель</Plate>
         <span className="level sans-section tnum">{level ? `${level.name} · ${level.aspectSum}` : ''}</span>
         <div className="tools">
-          <button className="icon-button" aria-label="Правка" disabled><Icon name="ui/edit" /></button>
+          <button className="icon-button" aria-label="Прокачка" disabled={!onEdit} onClick={onEdit}><Icon name="ui/edit" /></button>
           <button className="icon-button" aria-label="Меню" disabled={!onMenu} onClick={onMenu}><Icon name="ui/menu" /></button>
         </div>
       </div>

@@ -9,24 +9,28 @@ import { AspectBadge, SectionHead } from './sheet';
 const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `макс. ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
 
 /** OccultStep: ступень Навыка «I 4»; open — заливка, pending — книга прочитана, Искусство ниже потолка; closed — рамка. */
-export function OccultStep({ n, state }: { n: number; state: 'open' | 'pending' | 'closed' }) {
-  return <span className={`occult-step ${state}`}><span className="sans-label">{TIER_ROMAN[n - 1]}</span><span className="sans-label tnum">{castThreshold(n as 1)}</span></span>;
+export function OccultStep({ n, state, onClick }: { n: number; state: 'open' | 'pending' | 'closed'; onClick?: () => void }) {
+  const body = <><span className="sans-label">{TIER_ROMAN[n - 1]}</span><span className="sans-label tnum">{castThreshold(n as 1)}</span></>;
+  // size=edit (прокачка): кнопка 44 — открыть следующую ступень или закрыть последнюю.
+  if (onClick) return <button className={`occult-step edit ${state}`} aria-label={`Ступень ${TIER_ROMAN[n - 1]}`} aria-pressed={state !== 'closed'} onClick={onClick}>{body}</button>;
+  return <span className={`occult-step ${state}`}>{body}</span>;
 }
 
-export function OccultRow({ c, sk, onOpen }: { c: Character; sk: OccultSkill; onOpen: () => void }) {
+/** OccultRow: mode view — кнопка, открывает OccultSheet; mode edit — прокачка, ступени нажимаются (onStep). */
+export function OccultRow({ c, sk, onOpen, onStep, changed }: { c: Character; sk: OccultSkill; onOpen?: () => void; onStep?: (n: number) => void; changed?: boolean }) {
   const ref = OCCULT_BY_ID[sk.skillId];
   if (!ref) return null;
   const t = skillTiers(c, sk);
-  return (
-    <button className="occult-row" onClick={onOpen}>
-      <span className="top">
-        <span className="name sans-label">{ref.name}</span>
-        <span className="aspects">{openAspects(sk, ref).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
-      </span>
-      <span className="art sans-label">{artName(sk.art)} {c.arts[sk.art] ?? 0}%</span>
-      <span className="steps">{TIERS.map(n => <OccultStep key={n} n={n} state={tierState(t, n)} />)}</span>
-    </button>
-  );
+  const body = <>
+    <span className="top">
+      <span className="name sans-label">{ref.name}</span>
+      <span className="aspects">{openAspects(sk, ref).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
+    </span>
+    <span className="art sans-label">{artName(sk.art)} {c.arts[sk.art] ?? 0}%</span>
+    <span className="steps">{TIERS.map(n => <OccultStep key={n} n={n} state={tierState(t, n)} onClick={onStep ? () => onStep(n) : undefined} />)}</span>
+  </>;
+  if (onStep) return <div className={`occult-row edit${changed ? ' changed' : ''}`}>{body}</div>;
+  return <button className="occult-row" onClick={onOpen}>{body}</button>;
 }
 
 export function OccultScreen({ c, onArt, onSkill, onLanguage }: {

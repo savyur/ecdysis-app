@@ -56,8 +56,9 @@ export interface ItemInstance { id: string; refId?: string; usesLeft?: number;
 
 export interface RollLogEntry {
   id: string; characterId: string; at: string; hidden: boolean; // скрытые видит только мастер
-  what: string; target: number; modifiers: { source: string; value: number }[];
-  result: number; step: 'crit-success'|'success'|'fail'|'crit-fail';
+  what: string; target?: number; modifiers?: { source: string; value: number }[];
+  result?: number; step?: 'crit-success'|'success'|'fail'|'crit-fail';
+  kind?: 'roll'|'edit'; details?: string;                // edit — правка (каст, сон, поглощение, прокачка): без броска, details — что изменилось
 }
 
 /** @deprecated с 28 ноября — см. BookRef */

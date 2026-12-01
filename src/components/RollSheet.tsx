@@ -1,5 +1,6 @@
 // Шторка броска: подготовка → (ввод вручную) → результат → (урон у атаки). Имена — как в Figma (RollSheet).
 import { useEffect, useState } from 'react';
+import { useLogWrite } from '../store/log';
 import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
 import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
 import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../data/weapons';
@@ -71,6 +72,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   c: Character; subject: RollSubject; onClose: () => void; onResult: (success: boolean) => void;
   onAmmo?: (itemId: string, n: number) => void; onWill?: (n: number) => void; onBack?: () => void;
 }) {
+  const log = useLogWrite();
   const will = subject.kind === 'will';
   // Сжечь Волю: N от 1 до ОВ − 1; ОВ после траты ≤ 2 — выгорание −10.
   const [burn, setBurn] = useState(() => Math.max(1, Math.min(3, c.wp.cur - 1)));
@@ -138,6 +140,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
     if (mode === 'result' || mode === 'damage') {
       if (mode === 'result' && weapon) spendAmmo();
       if (s && subject.kind !== 'stat') onResult(isSuccess(s));
+      if (s && roll !== null && rolledTgt !== null) log({ kind: 'roll', what: weapon ? `${subject.name} · ${weapon.name}` : subject.name, target: rolledTgt, modifiers: shown, result: roll, step: s });
     }
     onClose();
   };

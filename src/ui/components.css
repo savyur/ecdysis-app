@@ -460,3 +460,13 @@ button.status-chip:active { background: var(--fill-pressed); }
 .action-bar .buttons { display: flex; gap: var(--space-16); }
 .action-bar .buttons > * { flex: 1; }
 .form-sheet .body { width: 100%; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-8) 0; }
+
+/* Журнал (Player / Log): дни на рельсе. RailTrack 12: Node — ромб 12 (bg/card, border/strong, сверху 6), Line — 1 border/strong; end — без линии. */
+.log-days { display: flex; flex-direction: column; }
+.log-day { display: flex; gap: var(--space-8); }
+.log-day > .group { flex: 1; min-width: 0; padding-bottom: var(--space-24); }
+.log-day:last-child > .group { padding-bottom: 0; }
+.rail-track { width: 12px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
+.rail-track .node { width: 12px; height: 12px; flex-shrink: 0; transform: rotate(45deg) scale(0.7071); background: var(--bg-card); border: 1px solid var(--border-strong); }
+.rail-track .line { width: 1px; flex: 1; background: var(--border-strong); }
+.rail-track.end .line { display: none; }

@@ -71,13 +71,14 @@ export interface BookRef extends CatalogBase { aspect: AspectId; threshold: numb
 export type ArtId = 'horomachistry'|'hushery'|'ithastry'|'nyctodromy'|'illumination'|'birdsong'|'bosk'|'skolekosophy'|'preservation'; // Горомахия, Исихастика, Итастрия, Никтодромия, Просветление, Птичья песнь, Пуща, Сколекософия, Сохранение
 export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; description: string; } // применение Навыка в Искусстве; quote — перед description курсивом
 export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
-export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; craft?: string; silent?: boolean; } // silent — Нигилит
-export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; }
+export type SubstanceGroup = 'medicine'|'metal'|'drink'|'pigment'|'spirits'|'essence'|'ink'|'poison'; // лекарство, металл, напиток, пигмент, спиртное, субстанция, чернила, яд
+export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; group?: SubstanceGroup; craft?: AspectValues; latin?: string; silent?: boolean; } // craft — пороги создания; latin — у растений; silent — Нигилит
+export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; artifact?: boolean; }
 export interface SkillRef extends CatalogBase { aspect: AspectId; base: number; typed?: boolean; examples: string; notConfuse: string; against: string; } // глава «Прикладные умения»; base — %; typed — умение с типом (Механика, Утончённость, Наука)
 export interface WeaponAttack { skill: string; damage: string; } // damage «1d10», «1d4-1»: урон зависит от умения атаки
 export interface WeaponRef extends CatalogBase { attacks: WeaponAttack[]; range: string; shots: [number, number]; fire: 'none'|'burst'|'burst-only'; magazine?: number; } // shots [1,3]; range, shots, fire, magazine — для огнестрельной атаки
 export interface ArmorRef extends CatalogBase { value: number; covers: 'body'|'head'|'melee'; penalty?: { skills: string[]; value: -10|-20 }; uses: number; } // прочность: попаданий до разрушения; остаток — ItemInstance.usesLeft
-export interface MemoryRef extends CatalogBase { aspects: AspectValues; }
+export interface MemoryRef extends CatalogBase { aspects: AspectValues; tier: 'simple'|'melody'|'special'|'strong'; }
 export interface CureRef { aspect: AspectId; value?: number; min?: number; max?: number; } // Порча: value (7); Недуг: min–max (5–9), порог растёт на 1 за вылазку
 export interface TaintRef extends CatalogBase { aspects: AspectId[]; parts: [SoulPart, SoulPart]; ailments: string[]; cure: CureRef; cureSkills: string[]; } // ailments — id в ailments.json; cureSkills — Навыки (occult.json) из карточки; description — цитаты карточки
 export interface AilmentRef extends CatalogBase { aspect: AspectId; part: SoulPart; causes: string[]; cure: CureRef; mask: string; effect: string; } // causes — id в taints.json; mask и effect — глава 28; description — цитаты карточки

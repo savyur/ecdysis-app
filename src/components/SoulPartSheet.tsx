@@ -13,8 +13,8 @@ import { RollSheet } from './RollSheet';
 const RESOLVE: SoulPart = 'Решимость';
 
 /** Текст с кнопкой «Ещё» / «Свернуть»: короткий текст всегда, полный — по нажатию. */
-export function Note({ short, full, quote }: { short: string; full?: string; quote?: boolean }) {
-  const [open, setOpen] = useState(false);
+export function Note({ short, full, quote, expanded }: { short: string; full?: string; quote?: boolean; expanded?: boolean }) {
+  const [open, setOpen] = useState(!!expanded);
   return (
     <div className="soul-note">
       <p className={quote ? 'serif-body-italic' : 'serif-body'}>{short}</p>

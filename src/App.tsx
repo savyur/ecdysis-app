@@ -143,7 +143,7 @@ export function App({ initial, store }: { initial: Character; store: Store }) {
       {item && itemKind(item) === 'book' && <BookSheet c={c} item={item} onClose={closeItem}
         onPay={r => update(() => r.c)}
         onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
-      {addTo && <AddItemSheet group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
+      {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
       {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → {p.to}</span></span>)}</>}
         source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); setToast(null); }} />}
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}

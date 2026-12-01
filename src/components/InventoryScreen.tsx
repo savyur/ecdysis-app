@@ -6,7 +6,8 @@ import { ARMOR_BY_ID } from '../data/armor';
 import { diceText } from '../engine/damage';
 import { parseDice } from '../data/weapons';
 import { Icon } from '../ui/icons';
-import { Message, Tag } from './kit';
+import { Message, Tag, signed } from './kit';
+import { SKILL_BY_ID } from '../data/skills';
 import { AspectBadge, SectionHead } from './sheet';
 
 export type Group = (typeof GROUPS)[number]['kind'];
@@ -20,15 +21,24 @@ function itemStat(c: Character, i: ItemInstance): string | undefined {
   return i.custom?.stat || undefined;
 }
 
-/** ItemRow: имя, Аспекты (по убыванию, до 6); справа «Сильное», Stat, Uses. */
+/** Note строки: штраф брони («Уклонение −10»). */
+function itemNote(i: ItemInstance): string | undefined {
+  const a = itemKind(i) === 'armor' ? ARMOR_BY_ID[i.refId!] : undefined;
+  return a?.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : undefined;
+}
+
+/** ItemRow: имя, Note, Аспекты (по убыванию, до 6); справа «Сильное», Stat, Uses. */
 export function ItemRow({ c, item, divider = true, selected, onClick }: { c: Character; item: ItemInstance; divider?: boolean; selected?: boolean; onClick: () => void }) {
   const aspects = itemAspects(item);
   const uses = itemUses(item);
   const stat = itemStat(c, item);
+  const note = itemNote(item);
+  const broken = itemKind(item) === 'armor' && uses?.left === 0; // разрушенная броня — «0 / 4», state=disabled
   return (
-    <button className={`item-row${divider ? '' : ' no-divider'}${selected ? ' selected' : ''}`} onClick={onClick} aria-pressed={selected}>
+    <button className={`item-row${divider ? '' : ' no-divider'}${selected ? ' selected' : ''}${broken ? ' disabled' : ''}`} onClick={onClick} aria-pressed={selected}>
       <span className="info">
         <span className="name sans-label">{itemTitle(item)}</span>
+        {note && <span className="note sans-caption">{note}</span>}
         {aspects.length > 0 && <span className="aspects">{aspects.map(([a, v]) => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{v}</span></span>)}</span>}
       </span>
       <span className="meta">

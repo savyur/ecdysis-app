@@ -63,7 +63,7 @@ export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onR
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet item-sheet" role="dialog" aria-modal="true" aria-label={itemTitle(item)} onClick={e => e.stopPropagation()}>
-        <SheetTop title={itemTitle(item)} subtitle={itemSubtitle(item)} onClose={onClose} />
+        <SheetTop title={itemTitle(item)} subtitle={itemSubtitle(item)} onClose={onClose} handle={step === 'main' ? 'crest' : 'crestSignal'} />
         {step === 'main' ? <div className="body">
           {desc && <Note short={desc.split('\n\n')[0]} full={desc.includes('\n\n') ? desc.split('\n\n').slice(1).join('\n') : undefined} />}
           {k === 'weapon' && item.ammo && <FieldRow label="Запас патронов" stepper={<Stepper label="Запас патронов" value={item.ammo.reserve} min={0} max={999} onChange={onReserve} />} />}

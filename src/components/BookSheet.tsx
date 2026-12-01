@@ -5,7 +5,8 @@ import type { Character, ItemInstance } from '../data/types';
 import { BOOK_BY_ID, LANG_BY_ID, OCCULT_BY_ID, TIER_ROMAN } from '../data/occult';
 import { bookTier, type CastResult } from '../engine/occult';
 import { isRead, payStudy, studyCost, tierLangMod } from '../engine/inventory';
-import { ChangeRow, Segment, SheetActions, SheetTop, signed } from './kit';
+import { ChangeRow, KeyValueRow, Segment, SheetActions, SheetTop, signed, type Action } from './kit';
+import { Note } from './SoulPartSheet';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 import { SourceStep, ThresholdBlock, shortfallOf, thresholdOk } from './Threshold';
 import { RollSheet } from './RollSheet';
@@ -65,8 +66,9 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
     setSources([]); setCrack(false); setStep('read');
   };
 
-  const subtitle = [aspectName(b.aspect), `порог ${b.threshold}`, `ярус ${TIER_ROMAN[tier - 1]}`, langName, read && 'прочитана'].filter(Boolean).join(' · ');
-  const actions = step === 'read' ? [{ label: 'Закрыть', onClick: onClose }]
+  // Subtitle: автор и Навык книги; автора нет — только Навык.
+  const subtitle = [b.author, skill?.name].filter(Boolean).join(' · ') || undefined;
+  const actions: Action[] = step === 'read' ? []
     : step === 'closed' ? [{ label: 'Изучить', kind: 'primary' as const, disabled: !!item.studyFailed, onClick: () => setStep('study') }]
     : [{ label: 'Назад', onClick: () => { setStep('closed'); setSources([]); setCrack(false); } },
       { label: `Читать −${cost}`, kind: 'primary' as const, disabled: !preview, onClick: study }];
@@ -76,17 +78,15 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
       <div className={`sheet book-sheet${step === 'read' ? ' full' : ''}`} role="dialog" aria-modal="true" aria-label={b.name} onClick={e => e.stopPropagation()}>
         <SheetTop title={b.name} subtitle={subtitle} onClose={onClose} />
         <div className="body">
-          {step === 'read' ? <div className="book-text">
-            {text.map((p, i) => <p key={i} className={i === 0 ? 'serif-body muted' : 'serif-body'}>{p}</p>)}
-            {skill && <span className="sans-caption muted">Навык: {skill.name}</span>}
-          </div> : step === 'closed' ? <>
-            {text[0] && <p className="serif-body">{text[0]}</p>}
+          {step === 'read' ? <>
+            {text[0] && <Note short={text[0]} />}
+            {text.length > 1 && <Note expanded short={text[1]} full={text.length > 2 ? text.slice(2).join('\n') : undefined} />}
+          </> : step === 'closed' ? <>
+            {text[0] && <Note short={text[0]} />}
             <section className="block">
               <SectionHead title="Требуется" />
-              <div className="require">
-                <span className="sans-label">{aspectName(b.aspect)} — {have} из {b.threshold}{have < b.threshold ? ` · не хватает ${b.threshold - have}` : ''}</span>
-                <span className="sans-label">{lang ? `${langName} — ${pct}% · цель ${pct + mod}` : 'Язык — не нужен'}</span>
-              </div>
+              <KeyValueRow k={aspectName(b.aspect)} value={`${have} из ${b.threshold}${have < b.threshold ? ` · не хватает ${b.threshold - have}` : ''}`} />
+              <KeyValueRow k={lang ? langName : 'Язык'} value={lang ? `${pct}% · цель ${pct + mod}` : 'Не нужен'} />
             </section>
           </> : <>
             <ThresholdBlock c={c} aspect={b.aspect} need={b.threshold} sources={sources} crack={crack} onSources={setSources} onCrack={setCrack} onAdd={() => setStep('source')} />
@@ -101,7 +101,7 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
             </section>}
           </>}
         </div>
-        <SheetActions tight warning={step === 'closed' && item.studyFailed ? STUDY_FAILED : undefined} actions={actions} />
+        {actions.length > 0 && <SheetActions tight warning={step === 'closed' && item.studyFailed ? STUDY_FAILED : undefined} actions={actions} />}
       </div>
     </div>
   );

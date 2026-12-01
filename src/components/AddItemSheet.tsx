@@ -5,7 +5,7 @@ import type { AspectId, Character, ItemInstance } from '../data/types';
 import { WEAPON_REFS, parseDice } from '../data/weapons';
 import { ARMOR } from '../data/armor';
 import { BOOKS, TIER_ROMAN } from '../data/occult';
-import { MEMORIES, SUBSTANCES, SUBSTANCE_TYPE, TOOLS } from '../data/items';
+import { MEMORIES, SUBSTANCES, SUBSTANCE_TYPE, TOOLS, toolUsesFor } from '../data/items';
 import { bookTier } from '../engine/occult';
 import { diceText } from '../engine/damage';
 import { ASPECT_IDS } from '../engine/aspects';
@@ -44,7 +44,9 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
   const [name, setName] = useState('');
   const [aspects, setAspects] = useState<Partial<Record<AspectId, number>>>({});
   const toggle = (a: AspectId) => setAspects(x => { const n = { ...x }; if (n[a]) delete n[a]; else n[a] = 1; return n; });
-  const [uses, setUses] = useState(1);
+  const [usesSet, setUses] = useState<number | null>(null);
+  // Применения по умолчанию — по шкале силы, пока игрок не поменял сам.
+  const uses = usesSet ?? toolUsesFor(Object.values(aspects).reduce((a, b) => a + (b ?? 0), 0));
   const [stat, setStat] = useState('');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

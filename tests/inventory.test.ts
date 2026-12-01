@@ -5,7 +5,7 @@ import { absorbItem, canAbsorb, discardItem, finishStudy, isRead, itemAspects, i
 import { gearPenalty } from '../src/engine/armor';
 import { catalogFor } from '../src/components/AddItemSheet';
 import { itemSource } from '../src/engine/items';
-import { SUBSTANCES, TOOLS, MEMORIES } from '../src/data/items';
+import { SUBSTANCES, TOOLS, MEMORIES, toolUsesFor } from '../src/data/items';
 
 const c0 = () => structuredClone(demoCharacter());
 const item = (c: ReturnType<typeof c0>, id: string) => c.items.find(i => i.id === id)!;
@@ -126,12 +126,13 @@ describe('Предметы из каталога', () => {
     expect(canAbsorb(i)).toBe(true);
     expect(absorbItem(c, 'x').items.some(x => x.id === 'x')).toBe(false);
   });
-  it('Многоразовый инструмент — источник порога, не поглощается и не тратится', () => {
-    const t = TOOLS.find(x => x.uses === 'reusable' && Object.keys(x.aspects).length)!;
-    const i = item(withRef(t.id), 'x');
-    expect(itemGroup(i)).toBe('tool');
-    expect(canAbsorb(i)).toBe(false);
-    expect(itemSource(i)!.kind).toBe('place');
+  it('Инструмент из каталога: применения по шкале силы, тратит одно за поглощение', () => {
+    for (const t of TOOLS) expect(t.uses).toBe(toolUsesFor(Object.values(t.aspects).reduce((x, y) => x + (y ?? 0), 0)));
+    const t = TOOLS.find(x => x.uses === 3)!;
+    const c = withRef(t.id); const i = item(c, 'x');
+    expect(canAbsorb(i)).toBe(true);
+    expect(itemSource(i)!.kind).toBe('tool');
+    expect(itemUses(item(absorbItem(c, 'x'), 'x'))).toEqual({ left: 2, max: 3 });
   });
   it('Воспоминание из каталога — источник «место»', () => {
     const m = MEMORIES[0]; const i = item(withRef(m.id), 'x');

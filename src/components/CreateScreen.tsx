@@ -12,8 +12,9 @@ import {
   ARCHETYPES, ART_SPREADS, EXTRA_LANG, LANG_VALUES, LEVELS, MANUAL_START, OTHER_LANG, SKILL_BASE, SKILL_POOL, STAT_SUM, STEPS, STEP_TITLES,
   aliensOf, artPool, aspectLayout, bumpTier, buildCharacter, firstLeft, langsOf, occultChoices, occultCount, plural, poolLeft, randomStats,
   resetFromLevel, restOf, secondAllowed, skillArt, statTotal, statsFrom, stepWarning, swap, type CreateState, type LangSlot, type StatMethod,
+  switchStatMethod,
 } from '../engine/create';
-import { ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
+import { useScrollTopOn, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName, sheetSkills } from './sheet';
 import { OccultRow } from './OccultScreen';
 import { artInfo, langInfo, occultInfo, skillInfo, useInfo } from './InfoSheet';
@@ -113,7 +114,7 @@ export function TemptationSheet({ value, onClose, onPick }: { value: string; onC
 function Stats({ s, set }: StepProps) {
   const [sel, setSel] = useState<Stat | null>(null);
   const stats = s.stats ?? (s.statMethod === 'manual' ? MANUAL_START : undefined);
-  const method = (m: StatMethod) => set(x => (x.statMethod === m ? x : { ...x, statMethod: m, archetype: undefined, stats: m === 'manual' ? x.stats : undefined }));
+  const method = (m: StatMethod) => { setSel(null); set(x => switchStatMethod(x, m)); };
   const tap = (k: Stat) => {
     if (!sel) return setSel(k);
     if (sel !== k) set(x => ({ ...x, stats: swap(x.stats!, sel, k) }));
@@ -326,13 +327,14 @@ function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<str
   useEscape(onClose);
   const open = Object.values(arts).some(v => v > 0);
   const list = occultChoices(arts, have).filter(o => o.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const listRef = useScrollTopOn<HTMLDivElement>(q);
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet add-sheet" role="dialog" aria-modal="true" aria-label="Навыки" onClick={e => e.stopPropagation()}>
         <SheetTop title="Навыки" onClose={onClose} />
         <div className="body search-step">
           <label className="input-field search"><input type="search" placeholder="Поиск" aria-label="Поиск" value={q} onChange={e => setQ(e.target.value)} /></label>
-          <div className="results-list">
+          <div className="results-list" ref={listRef}>
             {!open ? <Message title="Искусства не выбраны" text="Сначала распределите значения Искусств" />
               : list.length ? list.map((o, n) => { const on = picked.includes(o.id);
                 return <ListRow key={o.id} name={o.name} details={OCCULT_BY_ID[o.id].arts.map(a => artName(a.art)).join(' · ')} divider={n > 0} selected={on}
@@ -363,7 +365,7 @@ function LangsStep({ s, set }: StepProps) {
     return { ...x, langs: { ...x.langs, [kind]: id } };
   });
   return <Content>
-    <Caption text="Нажмите язык, чтобы выбрать. Родной язык не записывается." />
+    <Caption text="Нажмите язык, чтобы выбрать, ещё раз — чтобы снять. Обязателен только Незримый язык. Родной язык не записывается." />
     {LANG_GROUPS.map(g => {
       const rows = langsOf(g.kind);
       return <Group key={g.kind} title={g.title}>

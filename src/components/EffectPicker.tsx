@@ -55,7 +55,7 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
   const toggle = (a: AspectId) => setAspects(x => { const n = { ...x }; if (n[a] !== undefined) delete n[a]; else n[a] = ref?.aspectShift ? ref.aspectShift.max : 1; return n; });
   const ok = !!name.trim() && (value === 0 || !!target.trim());
   const save = () => {
-    const shift = Object.fromEntries(Object.entries(aspects).filter(([, v]) => v)) as Partial<Record<AspectId, number>>;
+    const shift = nature === 'explicit' ? {} : Object.fromEntries(Object.entries(aspects).filter(([, v]) => v)) as Partial<Record<AspectId, number>>;
     const keep = !!base?.modifiers && target === modsTarget(base) && value === (base.value ?? 0);
     const targets = parseTargets(target);
     const many = targets === 'all' || targets.length > 1;
@@ -102,10 +102,11 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
             <span className="helper sans-caption">На что: умение, характеристика, Аспект</span>
           </label>
           <Segment label="Модификатор" value={value} onChange={setValue} options={VALUES.map(v => ({ value: v, label: signed(v) }))} />
-          <div className="picker" role="group" aria-label="Сдвиг Аспектов">
+          {/* Явное (кровотечение, яд, травма) Аспекты не сдвигает: выбор только у Незримого. */}
+          {nature === 'unseen' ? <div className="picker" role="group" aria-label="Сдвиг Аспектов">
             {ASPECT_IDS.map(a => <button key={a} className={`aspect-pick${aspects[a] !== undefined ? ' selected' : ''}`} aria-pressed={aspects[a] !== undefined} aria-label={aspectName(a)} onClick={() => toggle(a)}><AspectBadge id={a} /></button>)}
-          </div>
-          {Object.keys(aspects).length > 0 && <div className="amounts">
+          </div> : <span className="hint sans-caption">Явное воздействие не сдвигает Аспекты. Сдвиг Аспектов — у Незримого.</span>}
+          {nature === 'unseen' && Object.keys(aspects).length > 0 && <div className="amounts">
             {ASPECT_IDS.filter(a => aspects[a] !== undefined).map(a => <FieldRow key={a} lead={<AspectBadge id={a} small />} label={aspectName(a)}
               stepper={<Stepper label={aspectName(a)} sign value={aspects[a]!} min={-10} max={10} onChange={v => setAspects(x => ({ ...x, [a]: v }))} />} />)}
           </div>}

@@ -296,3 +296,11 @@ export function useLongPress(onLong?: () => void) {
     onClickCapture: (e: MouseEvent) => { if (fired.current) { fired.current = false; e.stopPropagation(); e.preventDefault(); } },
   };
 }
+
+/** Список поиска: новый запрос или фильтр — прокрутка с начала (тест 2 декабря). */
+export function useScrollTopOn<T extends HTMLElement>(...deps: unknown[]) {
+  const ref = useRef<T>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { ref.current?.scrollTo?.({ top: 0 }); }, deps);
+  return ref;
+}

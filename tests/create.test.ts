@@ -4,6 +4,7 @@ import { ASPECT_IDS, CONTRARY } from '../src/engine/aspects';
 import {
   ARCHETYPES, LEVELS, SKILL_POOL, STAT_SUM, aliensOf, aspectLayout, buildCharacter, emptyState, langValues, plural, poolLeft, firstLeft,
   randomStats, resetFromLevel, restOf, secondAllowed, statTotal, statsFrom, stepWarning, swap, OTHER_LANG, type CreateState,
+  switchStatMethod,
 } from '../src/engine/create';
 import { sortCharacters } from '../src/components/CharactersScreen';
 import { demoCharacter } from '../src/store/demo';
@@ -73,9 +74,11 @@ describe('Создание: проверки и итог', () => {
     const s = resetFromLevel(full(), 'veteran');
     expect(s.level).toBe('veteran'); expect(s.lead).toBeUndefined(); expect(s.skills).toEqual({}); expect(s.bonds.length).toBe(2);
   });
-  it('Языки: Опытный — ещё один древний или Незримый', () => {
+  it('Языки: обязателен только Незримый; второй язык Опытного — по желанию', () => {
     const s = { ...full(), level: 'veteran' as const, langs: { open: 'lang-french', ancient: 'lang-latin', unseen: 'lang-vak' } };
-    expect(stepWarning(s, 6)).toBe('Выберите ещё один древний или Незримый язык');
+    expect(stepWarning(s, 6)).toBeUndefined();
+    expect(stepWarning({ ...s, langs: { unseen: 'lang-vak' } }, 6)).toBeUndefined();
+    expect(stepWarning({ ...s, langs: { open: 'lang-french' } }, 6)).toBe('Выберите Незримый язык');
     expect(langValues({ ...s, extraLang: 'lang-greek' }).at(-1)).toEqual({ id: 'lang-greek', pct: 20 });
   });
   it('Связи: хотя бы 2', () => { expect(stepWarning({ ...full(), bonds: [] }, 7)).toBe('Добавьте хотя бы 2 Связи'); });
@@ -94,5 +97,13 @@ describe('Создание: проверки и итог', () => {
     const a = { ...demoCharacter(), id: 'a', draft: true, updatedAt: '2026-12-02' };
     const b = { ...demoCharacter(), id: 'b', updatedAt: '2026-12-01' };
     expect(sortCharacters([a, b]).map(c => c.id)).toEqual(['b', 'a']);
+  });
+  it('Шаг 2: у каждой вкладки свои значения', () => {
+    const a = { ...full(), statMethod: 'manual' as const, stats: { СИЛ: 18, ТЕЛ: 10, ЛОВ: 10, ИНТ: 12, ВОЛ: 12, ХАР: 10 } };
+    const b = switchStatMethod(a, 'archetype');
+    expect(b.stats).toBeUndefined();
+    const c = switchStatMethod({ ...b, archetype: 1, stats: { ...a.stats, СИЛ: 3 } }, 'manual');
+    expect(c.stats).toEqual(a.stats);
+    expect(switchStatMethod(c, 'archetype').archetype).toBe(1);
   });
 });

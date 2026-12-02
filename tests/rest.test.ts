@@ -1,7 +1,8 @@
 // Отдых: сон и конец вылазки, строки изменений, Медитация.
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { meditationCracks, rest, restChanges, wipeCracks } from '../src/engine/rest';
+import { growthChanges, growthNames, meditationCracks, rest, restChanges, wipeCracks } from '../src/engine/rest';
+import { growByMarks } from '../src/engine/character';
 import { AILMENTS } from '../src/data/soulCatalog';
 
 const c0 = () => structuredClone(demoCharacter());
@@ -27,6 +28,13 @@ describe('Отдых', () => {
     expect(restChanges(c, n, { 'lang-latin': 80 }).find(r => r.key === 'lang-latin')?.label).toContain('бросок 80');
     const miss = rest(c, 'end', { 'lang-latin': 12 });
     expect(restChanges(c, miss, { 'lang-latin': 12 }).map(r => r.key)).toEqual(expect.arrayContaining(['g-lang-latin', 'marks']));
+  });
+  it('Прокачка: строки броска роста — имя, бросок, 40 → 45 или без роста', () => {
+    const c = { ...c0(), marks: { 'lang-latin': 3 } };
+    expect(growthNames({ 'lang-latin': 0 })).toEqual(['Латынь']);
+    const up = growthChanges(c, growByMarks(c, { 'lang-latin': 80 }), { 'lang-latin': 80 });
+    expect(up).toEqual([{ key: 'lang-latin', label: 'Латынь · бросок 80', from: 40, to: 45 }]);
+    expect(growthChanges(c, growByMarks(c, { 'lang-latin': 12 }), { 'lang-latin': 12 })[0].label).toBe('Латынь · бросок 12, без роста');
   });
   it('Отдых снимает запрет изучения книги', () => {
     const c = c0(); c.items = c.items.map(i => (i.id === 'i-book-kardei' ? { ...i, studyFailed: true } : i));

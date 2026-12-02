@@ -531,7 +531,7 @@ div.stat-cell { cursor: default; }
 .auth-screen .legal .licence-logo { flex-shrink: 0; }
 /* EffectPicker «Из списка»: список состояний карточкой, Hint — text состояния. */
 .effect-picker .effect-list { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; flex-shrink: 0; }
-.effect-picker .hint { color: var(--text-secondary); }
+.effect-picker .hint, .form-sheet .hint { color: var(--text-secondary); }
 
 /* Анимации (1 декабря). Значение меняется сразу, анимация только показывает смену. */
 /* Барабан */

@@ -10,7 +10,7 @@ import { bookTier } from '../engine/occult';
 import { diceText } from '../engine/damage';
 import { ASPECT_IDS } from '../engine/aspects';
 import { GROUPS, itemAspects } from '../engine/inventory';
-import { FieldRow, Message, SheetActions, SheetTop, Stepper, type Action } from './kit';
+import { FieldRow, Message, SheetActions, SheetTop, Stepper, useScrollTopOn, type Action } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 import { ItemRow, type Group } from './InventoryScreen';
 
@@ -58,6 +58,7 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
   const [only, setOnly] = useState<AspectId[]>([]);
   const withAspects = useMemo(() => list.map(e => ({ e, a: new Set(itemAspects({ id: e.id, ...e.make() }).map(([k]) => k)) })), [list]);
   const filterable = withAspects.some(x => x.a.size > 0);
+  const listRef = useScrollTopOn<HTMLDivElement>(q, only);
   const shown = withAspects.filter(({ e, a }) => e.name.toLowerCase().includes(q.trim().toLowerCase()) && only.every(x => a.has(x))).map(x => x.e);
   const addPicked = () => { onAdd(picked.map(id => ({ id: newItemId(), ...list.find(e => e.id === id)!.make() }))); onClose(); };
   const addCustom = () => {
@@ -78,7 +79,7 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
             {ASPECT_IDS.map(a => { const on = only.includes(a); return <button key={a} className={`aspect-pick${on ? ' selected' : ''}`} aria-pressed={on} aria-label={aspectName(a)}
               onClick={() => setOnly(x => (on ? x.filter(y => y !== a) : [...x, a]))}><AspectBadge id={a} /></button>; })}
           </div>}
-          <div className="results-list">
+          <div className="results-list" ref={listRef}>
             {shown.length ? shown.map((e, n) => {
               const on = picked.includes(e.id);
               return <ItemRow key={e.id} c={c} item={{ id: e.id, ...e.make() }} divider={n > 0} selected={on}

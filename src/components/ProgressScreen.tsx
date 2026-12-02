@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import type { Character, Stat } from '../data/types';
 import { SKILLS } from '../data/skills';
 import { ART_NAME, LANGUAGES, LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIER_ROMAN, artName } from '../data/occult';
-import { STATS } from '../engine/character';
+import { STATS, growthRolls } from '../engine/character';
+import { growthChanges, growthNames, type RestChange } from '../engine/rest';
 import { artCeiling } from '../engine/occult';
 import { NEW_PCT, SKILL_MAX, STAT_MAX, STAT_MIN, STEP, addSkill, addableSkills, changeCount, changed, growByMarks, markCount, readyCount, setStat, toggleTier } from '../engine/progress';
 import { markText, Group } from './sheet';
-import { ActionBar, FieldRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action } from './kit';
+import { ActionBar, ChangeRow, FieldRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action, useScrollTopOn } from './kit';
 import { OccultRow } from './OccultScreen';
 import { Icon } from '../ui/icons';
 import { SectionHead } from './sheet';
@@ -32,6 +33,8 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
   const [armed, setArmed] = useState(false);
   const [pick, setPick] = useState<Pick | null>(null);
   const [bond, setBond] = useState<{ b?: Bond } | null>(null);
+  // Итог броска роста: какие умения бросали, что выпало, как выросли. Держится до «Сбросить» или ухода с экрана.
+  const [grown, setGrown] = useState<RestChange[] | null>(null);
   const count = changeCount(c, d);
   useEffect(() => { if (!count) setArmed(false); }, [count]);
   const back = () => { if (count && !armed) setArmed(true); else onBack(); };
@@ -39,6 +42,8 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
 
   const marks = markCount(d);
   const ready = readyCount(d);
+  const readyNames = growthNames(growthRolls(d, () => 0));
+  const grow = () => { const rolls = growthRolls(d); const next = growByMarks(d, rolls); setGrown(growthChanges(d, next, rolls)); edit(() => next); };
   const skills = [...SKILLS].sort((a, b) => Number(d.marks[b.id] ?? 0) - Number(d.marks[a.id] ?? 0));
   const arts = Object.keys(d.arts);
   const setPct = (id: string, v: number) => edit(x => ({ ...x, languages: x.languages.map(l => (l.id === id ? { ...l, pct: v } : l)) }));
@@ -47,10 +52,14 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
     <div className="screen progress-screen">
       <PageHeader title="Прокачка" role="Игрок" onBack={back} />
       <main className="screen-content">
-        {marks > 0 && <Group id="progress:По отметкам" title="По отметкам">
+        {(marks > 0 || grown) && <Group id="progress:По отметкам" title="По отметкам">
           <div className="card-content">
-            <Message title={`С тремя отметками: ${ready}`} text="Бросок роста d100: выше умения — +5%. Потом все отметки стираются, и неполные."
-              action={{ label: 'Применить', onClick: () => edit(x => growByMarks(x)) }} />
+            {marks > 0 && <Message title={`С тремя отметками: ${ready}`}
+              text={`${readyNames.length ? `Бросок роста: ${readyNames.join(', ')}. ` : ''}Бросок роста d100: выше умения — +5%. Потом все отметки стираются, и неполные.`}
+              action={{ label: 'Применить', onClick: grow }} />}
+            {grown && <div className="changes">
+              {grown.length ? grown.map(r => <ChangeRow key={r.key} label={r.label} from={r.from} to={r.to} />) : <Message title="Отметки стёрты" text="Умений с тремя отметками не было." />}
+            </div>}
           </div>
         </Group>}
 
@@ -104,7 +113,7 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
           </div>
         </Group>
       </main>
-      <ActionBar count={count} warning={armed ? UNSAVED : undefined} onReset={() => { setArmed(false); setD(c); }} onSave={() => { setArmed(false); onSave(d); }} />
+      <ActionBar count={count} warning={armed ? UNSAVED : undefined} onReset={() => { setArmed(false); setGrown(null); setD(c); }} onSave={() => { setArmed(false); onSave(d); }} />
 
       {pick && <PickSheet c={d} kind={pick} onClose={() => setPick(null)} onAdd={ids => edit(x => addPicked(x, pick, ids))} />}
       {bond && <FormSheet bond={bond.b} max={d.stats['ХАР']} onClose={() => setBond(null)}
@@ -139,6 +148,7 @@ export function PickSheet({ c, kind, onClose, onAdd }: { c: Character; kind: Pic
   }, [onClose]);
   const list = entries(c, kind);
   const shown = list.filter(e => e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const listRef = useScrollTopOn<HTMLDivElement>(q);
   const empty = kind === 'occult' && !list.length ? 'Навык берётся из открытого Искусства. Сначала откройте Искусство.' : 'В справочнике такого нет.';
   return (
     <div className="overlay" onClick={onClose}>
@@ -148,7 +158,7 @@ export function PickSheet({ c, kind, onClose, onAdd }: { c: Character; kind: Pic
           <label className="input-field search">
             <input type="search" placeholder="Поиск" aria-label="Поиск" value={q} onChange={e => setQ(e.target.value)} />
           </label>
-          <div className="results-list">
+          <div className="results-list" ref={listRef}>
             {shown.length ? shown.map((e, n) => {
               const on = picked.includes(e.id);
               return <ListRow key={e.id} name={e.name} spec={e.spec} details={e.details} divider={n > 0} selected={on}
@@ -190,6 +200,8 @@ export function FormSheet({ bond, min = 0, max, onClose, onSave, onRemove }: { b
             <span className="helper sans-caption">Имя</span>
           </label>
           <FieldRow label="Значение" stepper={<Stepper label="Значение" value={value} min={min} max={max} onChange={setValue} />} />
+          {/* Почему кнопки Stepper не нажимаются: Связь не выше Харизмы, при создании — равна ей. */}
+          <span className="hint sans-caption">{min === max ? `Новая Связь равна Харизме: ${max}.` : `Связь не выше Харизмы: ${max}.`}</span>
         </div>
         <SheetActions tight warning={armed ? 'Связь удалится. Нажмите «Удалить» ещё раз' : undefined} actions={actions} />
       </div>

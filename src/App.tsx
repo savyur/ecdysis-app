@@ -37,7 +37,7 @@ import { ASPECT_IDS } from './engine/aspects';
 import { RestSheet } from './components/RestSheet';
 import { ProgressScreen } from './components/ProgressScreen';
 import { EffectPicker } from './components/EffectPicker';
-import { addEffect, removeEffect, updateEffect } from './engine/effects';
+import { addState, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
 import { restChanges, wipeCracks, type RestMode } from './engine/rest';
 import { aspectName } from './components/sheet';
@@ -197,7 +197,12 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
       {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
       {effectOpen && <EffectPicker key={effectOpen.effect?.id ?? 'new'} effect={effectOpen.effect} onClose={() => setEffectOpen(null)}
         onBack={effectOpen.from ? () => { setStatus(effectOpen.from!); setEffectOpen(null); } : undefined}
-        onSave={e => update(x => (x.effects.some(y => y.id === e.id) ? updateEffect(x, e) : addEffect(x, e)))}
+        onSave={e => {
+          if (c.effects.some(y => y.id === e.id)) return update(x => updateEffect(x, e));
+          const prev = c; const r = addState(c, e);
+          update(() => r.c);
+          if (r.stepped) setNotice({ title: `Ступень выше: ${r.stepped}`, prev });
+        }}
         onRemove={id => update(x => removeEffect(x, id))} />}
       {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest}
         onApply={(next, mode) => { logEdit(mode === 'sleep' ? 'Сон' : 'Конец вылазки', restChanges(c, next).map(r => r.aspect ? `${aspectName(r.aspect)} ${r.from} → ${r.to}` : r.from !== undefined ? `${r.label} ${r.from} → ${r.to}` : r.label)); update(() => next); }}

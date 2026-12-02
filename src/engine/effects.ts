@@ -1,6 +1,7 @@
 // Воздействия (EffectPicker): добавить, изменить, снять. Сдвиг Аспектов ложится на текущие значения и уходит при снятии.
 // Компоненты → EffectPicker; Ядро → «Воздействия», «Длительность».
-import type { AspectId, Character, Effect } from '../data/types';
+import type { AspectId, Character, Effect, EffectRef } from '../data/types';
+import { EFFECT_BY_ID } from '../data/effects';
 import { SKILLS } from '../data/skills';
 import { STATS } from './character';
 import { ASPECT_IDS } from './aspects';
@@ -44,4 +45,55 @@ export function updateEffect(c: Character, e: Effect): Character {
 export function removeEffect(c: Character, id: string): Character {
   const old = c.effects.find(x => x.id === id);
   return old ? shift({ ...c, effects: c.effects.filter(x => x.id !== id) }, old.aspects, -1) : c;
+}
+
+// ——— Состояния из списка (2 декабря).
+const DUR: Record<EffectRef['duration'], Effect['duration']> = { turns: 'turn', sleep: 'until-sleep', removal: 'until-removed' };
+/** Ходов: число или «1d4» — бросок. */
+export const rollTurns = (t: number | string | undefined, rnd: () => number = Math.random) => {
+  if (typeof t === 'number') return t;
+  const m = /^(\d*)d(\d+)$/.exec(t ?? '');
+  if (!m) return 1;
+  let n = 0; for (let i = 0; i < Number(m[1] || 1); i++) n += 1 + Math.floor(rnd() * Number(m[2]));
+  return n;
+};
+
+/** Воздействие из записи справочника: природа, модификаторы, урон за ход, длительность (ходы «1d4» — бросок). */
+export function effectFromRef(ref: EffectRef, id: string, rnd: () => number = Math.random): Effect {
+  const mods = ref.modifiers.filter(m => m.value);
+  return {
+    id, refId: ref.id, source: ref.name, nature: ref.nature === 'unseen' ? 'unseen' : 'explicit',
+    kind: mods.length ? 'modifier' : ref.dot ? 'dot' : 'state',
+    ...(mods.length ? { modifiers: mods.map(m => ({ skills: m.skills === 'all' ? 'all' : [...m.skills], value: m.value })), value: mods[0].value } : {}),
+    ...(ref.dot ? { dot: ref.dot } : {}),
+    duration: DUR[ref.duration], ...(ref.duration === 'turns' ? { turns: rollTurns(ref.turns, rnd) } : {}),
+  };
+}
+
+/** Модификатор воздействия к умению: список модификаторов состояния или одна цель (умение или его Аспект). */
+export function effectModFor(e: Effect, skillId: string, aspect?: AspectId): number {
+  if (e.modifiers?.length) return e.modifiers.filter(m => m.skills === 'all' || m.skills.includes(skillId)).reduce((a, m) => a + m.value, 0);
+  return e.kind === 'modifier' && e.value && (e.target === skillId || (aspect && e.target === aspect)) ? e.value : 0;
+}
+
+/** Добавить состояние: повтор слабой ступени переводит её в сильную (Кровотечение → Сильное кровотечение). */
+export function addState(c: Character, e: Effect, rnd: () => number = Math.random): { c: Character; stepped?: string } {
+  const ref = e.refId ? EFFECT_BY_ID[e.refId] : undefined;
+  const same = ref?.next ? c.effects.find(x => x.refId === ref.id) : undefined;
+  if (!same || !ref?.next) return { c: addEffect(c, e) };
+  const next = EFFECT_BY_ID[ref.next];
+  return { c: addEffect(removeEffect(c, same.id), effectFromRef(next, same.id, rnd)), stepped: next.name };
+}
+
+/** Цели из текста через запятую: «все» / «все умения» — все умения; иначе — умения, характеристики, Аспекты. */
+export function parseTargets(text: string): string[] | 'all' {
+  const t = text.trim().toLowerCase();
+  if (t === 'все' || t === 'все умения') return 'all';
+  return text.split(',').map(resolveTarget).filter((x): x is string => !!x);
+}
+
+/** Модификаторы для строки: «Ближний бой, Уклонение −20; Дальний бой −40»; все — «все умения −10». */
+export function modifiersText(mods: NonNullable<Effect['modifiers']>, name: (id: string) => string): string {
+  const sign = (v: number) => (v > 0 ? `+${v}` : `−${-v}`);
+  return mods.map(m => `${m.skills === 'all' ? 'все умения' : m.skills.map(name).join(', ')} ${sign(m.value)}`).join('; ');
 }

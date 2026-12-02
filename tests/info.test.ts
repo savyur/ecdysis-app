@@ -29,3 +29,19 @@ describe('Описания', () => {
     expect(i.details!.find(d => d[0] === 'Контрарный')![1]).toBe('Сердце');
   });
 });
+
+describe('Описания Души', () => {
+  it('Часть Души, Недуг, Порча, Расстройство', async () => {
+    const { soulPartInfo, ailmentInfo, taintInfo, disorderInfo } = await import('../src/components/InfoSheet');
+    const c = demoCharacter();
+    const p = soulPartInfo(c, 'Хор');
+    expect(p.subtitle).toBe('Часть Души · цела');
+    expect(p.details![0][0]).toBe('Аспекты');
+    expect(ailmentInfo('ailment-akuziya').details!.map(d => d[0])).toEqual(['Маска', 'Эффект', 'Лечение']);
+    expect(ailmentInfo('ailment-akuziya').subtitle).toBe('Недуг · Шапт');
+    const t = taintInfo('taint-aktinicheskaya-teoplazma');
+    expect(t.subtitle).toBe('Порча · Фост, Трист');
+    expect(t.details!.find(d => d[0] === 'Лечение')![1]).toBe('Стук 7');
+    expect(disorderInfo('disorder-zavisimost').details![0][0]).toBe('Обострение');
+  });
+});

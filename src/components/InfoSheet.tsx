@@ -7,6 +7,10 @@ import { ART_REF, LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, artName } from '../data/o
 import seed from '../data/seed.json';
 import aspectsFile from '../data/catalog/aspects.json';
 import skillsFile from '../data/catalog/skills.json';
+import { AILMENT_BY_ID, DISORDER_BY_ID, TAINT_BY_ID } from '../data/soulCatalog';
+import { SOUL_PARTS } from '../data/soulParts';
+import { isLost } from '../engine/soul';
+import type { SoulPart } from '../data/types';
 import { KeyValueRow, Segment, SheetTop } from './kit';
 export { useLongPress } from './kit';
 
@@ -46,6 +50,30 @@ export function aspectInfo(c: Character, id: AspectId): Info {
   const skills = SKILLS.filter(s => s.aspect === id).map(s => s.name).join(', ');
   return { title: ASPECT_NAME[id], subtitle: `Аспект · текущее ${c.aspects[id].cur}, база ${c.aspects[id].base}`, quote: a?.quote, text: a?.description,
     details: [['Умения', skills], ['Контрарный', a?.contrary ? ASPECT_NAME[a.contrary] : '']].filter((d): d is [string, string] => !!d[1]) };
+}
+
+const rows = (d: [string, string | undefined][]) => d.filter((x): x is [string, string] => !!x[1]);
+type Cure = { aspect: AspectId; value?: number; min?: number; max?: number };
+const cureText = (k: Cure) => `${ASPECT_NAME[k.aspect]} ${k.value ?? (k.max !== undefined && k.max !== k.min ? `${k.min}–${k.max}` : k.min)}`;
+
+export function soulPartInfo(c: Character, part: SoulPart): Info {
+  const r = SOUL_PARTS.find(p => p.part === part);
+  return { title: part, subtitle: `Часть Души · ${isLost(c, part) ? 'сброшена' : 'цела'}`, quote: r?.quote, text: r?.description,
+    details: rows([['Аспекты', r?.aspects.map(a => ASPECT_NAME[a]).join(', ')]]) };
+}
+export function ailmentInfo(id: string): Info {
+  const a = AILMENT_BY_ID[id];
+  return { title: a?.name ?? id, subtitle: `Недуг · ${a?.part ?? ''}`, text: a?.description,
+    details: rows([['Маска', a?.mask], ['Эффект', a?.effect], ['Лечение', a && cureText(a.cure)]]) };
+}
+export function taintInfo(id: string): Info {
+  const t = TAINT_BY_ID[id];
+  return { title: t?.name ?? id, subtitle: `Порча · ${t?.parts.join(', ') ?? ''}`, text: t?.description,
+    details: rows([['Аспекты', t?.aspects.map(a => ASPECT_NAME[a]).join(', ')], ['Части Души', t?.parts.join(', ')], ['Лечение', t && cureText(t.cure)]]) };
+}
+export function disorderInfo(id: string): Info {
+  const d = DISORDER_BY_ID[id];
+  return { title: d?.name ?? id, subtitle: `Расстройство · ${d?.part ?? ''}`, text: d?.description, details: rows([['Обострение', d?.flare]]) };
 }
 
 export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }) {

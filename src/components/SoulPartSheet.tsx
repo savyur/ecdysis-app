@@ -9,6 +9,7 @@ import { ChangeRow, CheckRow, ListRow, SheetActions, SheetTop, Segment, Stepper,
 import { SectionHead, aspectName } from './sheet';
 import { SoulBadge } from './SoulScreen';
 import { RollSheet } from './RollSheet';
+import { ailmentInfo, disorderInfo, taintInfo, useInfo } from './InfoSheet';
 
 const RESOLVE: SoulPart = 'Решимость';
 
@@ -65,6 +66,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   c: Character; part: SoulPart; onClose: () => void;
   onApply: (fn: (x: Character) => Character) => void; onWill: (n: number) => void;
 }) {
+  const show = useInfo();
   const lost = isLost(c, part);
   const baseTaints = c.taints.filter(t => t.part === part).map(t => t.id);
   const baseCracks = partCracks(c, part);
@@ -142,7 +144,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
             {taintsOf(part).length > 0 && <section className="group">
               <SectionHead title="Порча" />
               <div className="checks">
-                {taintsOf(part).map(t => <CheckRow key={t.id} label={t.name} checked={sel.includes(t.id)} signal onChange={on => toggleTaint(t.id, on)} />)}
+                {taintsOf(part).map(t => <CheckRow key={t.id} label={t.name} checked={sel.includes(t.id)} signal onChange={on => toggleTaint(t.id, on)} onLongPress={() => show(taintInfo(t.id))} />)}
               </div>
               {sel.map(id => <div key={id} className="group">
                 <Note short={taintNote(id, part)} full={TAINT_BY_ID[id].description} />
@@ -175,6 +177,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
               ]} />
               <div className="checks">
                 {causeOptions.map(o => <CheckRow key={o.id} label={o.name} checked={cause.id === o.id} signal
+                  onLongPress={() => show(cause.kind === 'ailment' ? ailmentInfo(o.id) : disorderInfo(o.id))}
                   onChange={on => setCause({ kind: cause.kind, id: on ? o.id : undefined })} />)}
               </div>
               {note && <Note key={cause.id} short={note.short} full={note.full} />}

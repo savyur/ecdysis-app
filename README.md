@@ -28,4 +28,3 @@ npm run typecheck
 
 - `npm run dev` — запуск на компьютере.
 - `npm run tokens` — пересобрать `src/ui/tokens.css` из `src/data/tokens.json`.
-- Экран «Расчёт» (`src/screens/EngineCheck.tsx`) — временный, для проверки движка на телефоне.

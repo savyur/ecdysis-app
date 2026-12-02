@@ -606,4 +606,4 @@ div.stat-cell { cursor: default; }
 /* SkillSheet по удержанию: поверх других шторок. Строки с удержанием не выделяют текст. */
 .info-overlay { z-index: 20; }
 .info-sheet .details { display: flex; flex-direction: column; gap: var(--space-8); }
-.list-row, .occult-row, .aspect-header { -webkit-touch-callout: none; user-select: none; }
+.list-row, .occult-row, .aspect-header, .soul-part, .check-row { -webkit-touch-callout: none; user-select: none; }

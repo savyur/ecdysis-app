@@ -59,7 +59,8 @@ export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }
   return (
     <div className="overlay info-overlay" onClick={e => { e.stopPropagation(); onClose(); }}>
       <div className="sheet item-sheet info-sheet" role="dialog" aria-modal="true" aria-label={info.title} onClick={e => e.stopPropagation()}>
-        <SheetTop title={info.title} subtitle={info.subtitle} onClose={onClose} />
+        {/* «←» всегда: возврат на прежний экран или в прежнюю шторку с прежними значениями (Пётр, 2 декабря). */}
+        <SheetTop title={info.title} subtitle={info.subtitle} onBack={onClose} onClose={onClose} />
         {info.arts && info.arts.length > 1 && <Segment label="Искусство" value={art ?? ''} onChange={setArt} options={info.arts.map(a => ({ value: a.id, label: a.label }))} />}
         <div className="body">
           <div className="soul-note">

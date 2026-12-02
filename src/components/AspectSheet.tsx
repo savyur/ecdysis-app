@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import type { AspectId, Character } from '../data/types';
 import { ASPECT_CAP, aspectPreview } from '../engine/aspectChange';
 import { Icon } from '../ui/icons';
-import { SheetTop, SheetActions, Stepper, ChangeRow, Tag } from './kit';
+import { SheetTop, SheetActions, Stepper, ChangeRow, Tag, useLongPress } from './kit';
 import { AspectBadge, PipRow, aspectName } from './sheet';
+import { aspectInfo, useInfo } from './InfoSheet';
 
 const TAG = { overflow: { tone: 'signal', label: 'Избыток' }, alien: { tone: 'muted', label: 'Чуждый' } } as const;
 
@@ -24,6 +25,8 @@ export function AspectSheet({ c, id, onClose, onApply, onReset, onSpend }: {
   const { base, cur } = c.aspects[id];
   const p = aspectPreview(c.aspects, id, delta);
   const name = aspectName(id);
+  const show = useInfo();
+  const hold = useLongPress(() => show(aspectInfo(c, id)));
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -31,7 +34,7 @@ export function AspectSheet({ c, id, onClose, onApply, onReset, onSpend }: {
         style={{ ['--aspect-current' as string]: `var(--aspect-${id})` }}>
         <SheetTop title={name} lead={<AspectBadge id={id} />} onClose={onClose} />
         <div className="body">
-          <PipRow base={base} current={p.self.to} />
+          <div className="pip-hold" {...hold}><PipRow base={base} current={p.self.to} /></div>
           <div className="control-row">
             <span className="name">
               <span className="sans-label muted">Текущее</span><span className="sans-value tnum">{cur}</span>

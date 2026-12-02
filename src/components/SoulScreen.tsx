@@ -4,7 +4,8 @@ import type { Character, Effect, SoulPart } from '../data/types';
 import { SOUL_PARTS, soulIcon } from '../data/soulParts';
 import { Icon } from '../ui/icons';
 import { CRACK_CELLS, SOUL_MAX, TIER_MODS, isLost, partCracks, soulTier, type SoulTier } from '../engine/soul';
-import { Badge, ListRow, Message, ValueText } from './kit';
+import { Badge, ListRow, Message, ValueText, useLongPress } from './kit';
+import { soulPartInfo, useInfo } from './InfoSheet';
 import { AspectBadge, Plate, SectionHead, Group } from './sheet';
 import { EffectsBlock } from './StatusSheet';
 
@@ -31,8 +32,10 @@ export const partStatus = (c: Character, part: SoulPart) =>
 function SoulPartCell({ c, part, onOpen }: { c: Character; part: SoulPart; onOpen: () => void }) {
   const ref = SOUL_PARTS.find(p => p.part === part)!;
   const cast = isLost(c, part);
+  const show = useInfo();
+  const hold = useLongPress(() => show(soulPartInfo(c, part)));
   return (
-    <button className={`soul-part${cast ? ' cast' : ''}`} onClick={onOpen} aria-label={`${part}${cast ? ', сброшена' : ''}`}>
+    <button className={`soul-part${cast ? ' cast' : ''}`} onClick={onOpen} {...hold} aria-label={`${part}${cast ? ', сброшена' : ''}`}>
       <span className="top"><SoulBadge part={part} cast={cast} /><span className="aspects">{ref.aspects.map(a => <AspectBadge key={a} id={a} small />)}</span></span>
       <span className="name sans-label">{part}</span>
       <span className="bottom">

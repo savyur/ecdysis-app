@@ -1,5 +1,6 @@
 // Создание персонажа (Create / *, 8 шагов): PageHeader с ролью «N / 8» и StepBar, Content шага, ActionBar «Назад» / «Далее» с Warning.
 // Экраны → «Экраны Create / * / 375»; логика — engine/create.ts.
+import { Drum } from '../ui/Drum';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AspectId, Character, LevelId, Stat } from '../data/types';
 import { ART_NAME, LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, artName } from '../data/occult';
@@ -125,7 +126,7 @@ function Stats({ s, set }: StepProps) {
   return <Content>
     <Segment label="Способ" value={s.statMethod} options={METHODS} onChange={method} />
     {s.statMethod === 'manual' && <>
-      <div className="left"><span className="label sans-label">Осталось очков</span><span className="sans-value tnum">{STAT_SUM - statTotal(stats!)}</span></div>
+      <div className="left"><span className="label sans-label">Осталось очков</span><span className="sans-value tnum"><Drum value={STAT_SUM - statTotal(stats!)} /></span></div>
       {rows(false)}
     </>}
     {s.statMethod === 'archetype' && <>
@@ -139,7 +140,7 @@ function Stats({ s, set }: StepProps) {
         <div className="cells">
           {STATS.map(k => <button key={k} className={`stat-cell${sel === k ? ' selected' : ''}`} aria-pressed={sel === k} onClick={() => tap(k)}>
             <span className="label sans-section">{k}</span>
-            <span className="values sans-stat tnum"><span>{stats[k]}</span><span className="pct">{stats[k] * 5}%</span></span>
+            <span className="values sans-stat tnum"><Drum value={stats[k]} /><Drum className="pct" value={`${stats[k] * 5}%`} /></span>
           </button>)}
         </div>
         <Caption text="Нажмите две характеристики, чтобы поменять значения местами." />
@@ -192,7 +193,7 @@ function AspectsStep({ s, set }: StepProps) {
       <Block title="Остальные">
         <div className="cells">
           {restOf(s.lead, s.second).map(a => <button key={a} className={`stat-cell${sel === a ? ' selected' : ''}`} aria-pressed={sel === a} onClick={() => tap(a)}>
-            <span className="label sans-section">{aspectName(a)}</span><span className="values sans-stat tnum"><span>{s.aspects![a]}</span></span>
+            <span className="label sans-section">{aspectName(a)}</span><span className="values sans-stat tnum"><Drum value={s.aspects![a]} /></span>
           </button>)}
         </div>
         <Caption text="Нажмите два Аспекта, чтобы поменять значения." />

@@ -23,6 +23,7 @@ import { SoulPartSheet } from './components/SoulPartSheet';
 import { OccultScreen } from './components/OccultScreen';
 import { OccultSheet } from './components/OccultSheet';
 import { Toast } from './components/kit';
+import { Drum } from './ui/Drum';
 import { AspectBadge } from './components/sheet';
 import { LANG_BY_ID, artName } from './data/occult';
 import { itemName } from './engine/occult';
@@ -208,7 +209,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onApply={(next, mode) => { logEdit(mode === 'sleep' ? 'Сон' : 'Конец вылазки', restChanges(c, next).map(r => r.aspect ? `${aspectName(r.aspect)} ${r.from} → ${r.to}` : r.from !== undefined ? `${r.label} ${r.from} → ${r.to}` : r.label)); update(() => next); }}
         onMeditate={() => { setRestOpen(null); setRoll({ kind: 'soul', id: 'soul', name: 'Медитация', value: c.soul.whole * 10, meditation: true }); }} />}
       {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}
-      {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → {p.to}</span></span>)}</>}
+      {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → <Drum from={p.from} value={p.to} /></span></span>)}</>}
         source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); logEdit(`Отменено: ${toast.title}`, []); setToast(null); }} />}
       {soulPart && <SoulPartSheet c={c} part={soulPart} onClose={closeSoulPart} onApply={update} onWill={n => update(x => spendWill(x, n).c)} />}
     </div>

@@ -1,4 +1,5 @@
 // Шторка броска: подготовка → (ввод вручную) → результат → (урон у атаки). Имена — как в Figma (RollSheet).
+import { Drum } from '../ui/Drum';
 import { useEffect, useState } from 'react';
 import { useLogWrite } from '../store/log';
 import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
@@ -234,7 +235,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
             <div className={`card-row${pickShown ? '' : ' fill'}`}>
               <Illustration />
               <div className="result">
-                <div className="result-line"><span className="sans-display tnum">{pad(roll)}</span><StepTag s={s} /></div>
+                <div className="result-line"><span className="sans-display tnum"><Drum mode="roll" spin value={pad(roll)} /></span><StepTag s={s} /></div>
                 <span className="against sans-label tnum">Против цели {rolledTgt} · {will ? `${burn} ОВ × 5` : `${label} ${value}`}{shown.length ? ` · ${shown.map(m => `${m.source} ${signed(m.value)}`).join(' · ')}` : ''}{modSum([...baseMods, ...situational]) !== shown.reduce((a, m) => a + m.value, 0) ? ' (предел ±40)' : ''}</span>
                 {markNote && <span className="mark-note sans-caption">{markNote}</span>}
               </div>
@@ -267,9 +268,9 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
         {mode === 'damage' && dmg && weapon && dmgDice && <>
           <div className="calc damage">
             <div className="damage-result">
-              <span className="sans-display tnum total">{dmg.total}</span>
+              <span className="sans-display tnum total"><Drum value={dmg.total} /></span>
               <span className="sans-label against tnum">{dmg.hits.length > 1 ? `${dmg.hits.length} × ` : ''}{diceText(dmgDice)} = {dmg.hits.map(h => h.raw).join(' + ')}{dmg.hits[0]?.max ? ' (максимум)' : ''}{armor && !ignoreArmor ? ` · броня −${armor}${dmg.hits.length > 1 ? ' за попадание' : ''}` : ''}{ignoreArmor ? ' · броня не действует' : ''}{dmg.hits.some(h => h.raw - h.armor < 1) ? ' · не меньше 1' : ''}</span>
-              <div className="dice">{dmg.hits.flatMap(h => h.dice).map((d, i) => <Chip key={i} value={d} />)}</div>
+              <div className="dice">{dmg.hits.flatMap(h => h.dice).map((d, i) => <Chip key={i} value={d} rollAt={i} />)}</div>
             </div>
             {!ignoreArmor && <div className="armor-row">
               <span className="sans-label">Броня цели</span>

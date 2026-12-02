@@ -103,7 +103,7 @@
 .overlay { position: fixed; inset: 0; background: var(--fill-overlay); z-index: 10; display: flex; align-items: flex-end; justify-content: center; animation: fade var(--motion-base) ease-out; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(100%); } }
-.sheet { width: 100%; max-width: 600px; background: var(--bg-card); border-top: 2px solid var(--border-inverse); display: flex; flex-direction: column; gap: var(--space-8); align-items: center; padding: var(--space-8) var(--page-margin) var(--safe-bottom); animation: rise var(--motion-base) ease-out; touch-action: none; }
+.sheet { width: 100%; max-width: 600px; background: var(--bg-card); border-top: 2px solid var(--border-inverse); display: flex; flex-direction: column; gap: var(--space-8); align-items: center; padding: var(--space-8) var(--page-margin) var(--safe-bottom); animation: rise var(--motion-slow) ease-out; touch-action: none; }
 /* SheetTop: GripRow, Header (Back, Lead, Title, Close), Subtitle */
 .sheet-top { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
 .sheet-top .grip-row { width: 60px; padding-top: var(--space-4); }
@@ -532,3 +532,60 @@ div.stat-cell { cursor: default; }
 /* EffectPicker «Из списка»: список состояний карточкой, Hint — text состояния. */
 .effect-picker .effect-list { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; flex-shrink: 0; }
 .effect-picker .hint { color: var(--text-secondary); }
+
+/* Анимации (1 декабря). Значение меняется сразу, анимация только показывает смену. */
+/* Барабан */
+.drum { display: inline-flex; position: relative; }
+.drum-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.drum-face { display: inline-flex; white-space: pre; }
+.drum-reel { display: inline-block; height: 1lh; overflow: hidden; }
+.drum-col { display: flex; flex-direction: column; transform: translateY(var(--drum-to)); animation: drum var(--drum-dur) var(--drum-delay) both; }
+.drum-col.roll { animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
+.drum-col.step, .drum-col.fast { animation-timing-function: ease-out; }
+.drum-col > span { height: 1lh; text-align: center; }
+@keyframes drum { from { transform: translateY(var(--drum-from)); } }
+
+/* Pip: точки по одной от края ряда */
+.pip .dot { transition: background-color var(--pip-step, 0ms) linear var(--pip-delay, 0ms), border-color var(--pip-step, 0ms) linear var(--pip-delay, 0ms); }
+/* Трещина */
+.soul-crack { transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out; }
+/* Toast: появление снизу, линия времени 5 с */
+.toast { animation: toast-in var(--motion-base) ease-out; overflow: hidden; }
+@keyframes toast-in { from { transform: translateY(calc(100% + var(--space-16))); opacity: 0; } }
+.toast .timeline { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--border-strong); transform-origin: left; animation: timeline 5s linear both; }
+.toast .timeline.stopped { animation-play-state: paused; }
+@keyframes timeline { to { transform: scaleX(0); } }
+/* Сон: строки Changes по очереди, шаг 40, всего не дольше 200 */
+.rest-sheet .changes > * { animation: appear 40ms linear both; }
+.rest-sheet .changes > :nth-child(2) { animation-delay: 40ms; }
+.rest-sheet .changes > :nth-child(3) { animation-delay: 80ms; }
+.rest-sheet .changes > :nth-child(4) { animation-delay: 120ms; }
+.rest-sheet .changes > :nth-child(n+5) { animation-delay: 160ms; }
+@keyframes appear { from { opacity: 0; } }
+/* Вкладки: плашка переезжает */
+.tab-bar { position: relative; }
+.tab-bar .slider { position: absolute; top: var(--space-8); left: var(--space-8); width: calc((100% - 2 * var(--space-8)) / 4); height: 32px; display: flex; justify-content: center; pointer-events: none; transform: translateX(calc(100% * var(--tab))); transition: transform var(--motion-base) ease-out; }
+.tab-bar .slider::before { content: ''; width: 56px; height: 32px; background: var(--fill-band); }
+.tab-bar .tab.active .indicator { background: none; }
+.tab .indicator { position: relative; }
+/* Segment: рамка с усиками переезжает */
+.segment { position: relative; }
+.segment .frame { position: absolute; top: var(--space-4); bottom: var(--space-4); left: 0; background: var(--bg-card); border: 1px solid var(--border-strong); pointer-events: none; transition: transform var(--motion-base) ease-out, width var(--motion-base) ease-out; }
+.segment .frame::before, .segment .frame::after { content: ''; position: absolute; top: 50%; width: 4px; height: 1px; background: var(--border-strong); }
+.segment .frame::before { left: -5px; }
+.segment .frame::after { right: -5px; }
+.segment.framed .option.selected { background: none; border-color: transparent; }
+.segment.framed .option.selected::before, .segment.framed .option.selected::after { content: none; }
+/* StepBar: линия дорастает, ромб заливается */
+.step-bar .step-line.grow { transform-origin: left; animation: grow var(--motion-base) ease-out; }
+@keyframes grow { from { transform: scaleX(0); } }
+.step-node::before { transition: background-color var(--motion-base) ease-out var(--motion-base), border-color var(--motion-base) ease-out var(--motion-base); }
+/* Удаление в два нажатия: Warning и красный гребень */
+.sheet-top .crest::before { transition: background-color var(--motion-fast) ease-out; }
+.sheet-top .crest { transition: color var(--motion-fast) ease-out; }
+.sheet-actions .warning { animation: appear var(--motion-fast) ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+  .toast .timeline { animation: none; }
+}

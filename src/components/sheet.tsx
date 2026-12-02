@@ -1,5 +1,6 @@
 // Компоненты экрана Player / Sheet. Имена — как в Figma.
-import type { ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Drum } from '../ui/Drum';
 import type { AspectId, Character, Stat } from '../data/types';
 import seed from '../data/seed.json';
 import { SKILLS, type SkillRef } from '../data/skills';
@@ -21,7 +22,7 @@ export { signed };
 
 export function StatusChip({ label, value, danger, onClick }: { label: string; value: string; danger?: boolean; onClick?: () => void }) {
   const cls = `status-chip${danger ? ' danger' : ''}`;
-  const inner = <><span className="label sans-section">{label}</span><span className="sans-stat tnum">{value}</span></>;
+  const inner = <><span className="label sans-section">{label}</span><span className="sans-stat tnum"><Drum value={value} /></span></>;
   return onClick ? <button className={cls} onClick={onClick} aria-label={`${label} ${value}`}>{inner}</button> : <div className={cls}>{inner}</div>;
 }
 
@@ -75,7 +76,7 @@ export function StatGrid({ c, onStat }: { c: Character; onStat: (s: Stat) => voi
         {STATS.map(s => (
           <button key={s} className="stat-cell" onClick={() => onStat(s)}>
             <span className="label sans-section">{s}</span>
-            <span className="values sans-stat tnum"><span>{c.stats[s]}</span><span className="pct">{c.stats[s] * 5}%</span></span>
+            <span className="values sans-stat tnum"><Drum value={c.stats[s]} /><Drum className="pct" value={`${c.stats[s] * 5}%`} /></span>
           </button>
         ))}
       </div>
@@ -84,13 +85,20 @@ export function StatGrid({ c, onStat }: { c: Character; onStat: (s: Stat) => voi
 }
 
 export function PipRow({ base, current }: { base: number; current: number }) {
+  // Точки гаснут или загораются по одной от края ряда: шаг = 200 / число точек, не меньше 40.
+  const [s, setS] = useState({ prev: current, cur: current });
+  if (s.cur !== current) setS({ prev: s.cur, cur: current });
+  const lo = Math.min(s.prev, s.cur), hi = Math.max(s.prev, s.cur), n = hi - lo;
+  const stepMs = n ? Math.max(40, Math.round(200 / n)) : 0;
   return (
     <div className="pip-row" aria-label={`${current} из ${base}`}>
       <div className="band" style={{ width: `calc(${Math.min(base, 15)} * 16px)` }} />
       {Array.from({ length: 15 }, (_, i) => {
-        const n = i + 1;
-        const cls = n <= current ? (n >= 12 ? 'over' : 'filled') : '';
-        return <div className="pip" key={i}><div className={`dot ${cls}`} style={cls === 'filled' ? { background: 'var(--aspect-current)' } : undefined} /></div>;
+        const p = i + 1;
+        const cls = p <= current ? (p >= 12 ? 'over' : 'filled') : '';
+        const order = p > lo && p <= hi ? (s.cur > s.prev ? p - lo - 1 : hi - p) : -1;
+        const style = { ...(cls === 'filled' ? { background: 'var(--aspect-current)' } : {}), ...(order >= 0 ? { '--pip-step': `${stepMs}ms`, '--pip-delay': `${order * stepMs}ms` } : {}) } as CSSProperties;
+        return <div className="pip" key={i}><div className={`dot ${cls}`} style={style} /></div>;
       })}
     </div>
   );
@@ -114,7 +122,7 @@ export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; on
           <span className="sans-section">{ASPECT_NAME[id]}</span>
           <span className="leader" />
           {mod !== 0 && <Badge value={mod} />}
-          <span className={`value sans-value tnum trim${cur >= 12 ? ' over' : ''}`}>{cur} / {base}</span>
+          <span className={`value sans-value tnum trim${cur >= 12 ? ' over' : ''}`}><Drum value={`${cur} / ${base}`} /></span>
         </div>
         <PipRow base={base} current={cur} />
       </div>
@@ -155,7 +163,8 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void }) {
   return (
-    <nav className="tab-bar">
+    <nav className="tab-bar" style={{ '--tab': TABS.findIndex(t => t.id === active) } as CSSProperties}>
+      <span className="slider" aria-hidden="true" />
       {TABS.map(t => (
         <button key={t.id} className={`tab${active === t.id ? ' active' : ''}`} onClick={() => onTab(t.id)}>
           <span className="indicator"><Icon name={`ui/${t.id}`} /></span>

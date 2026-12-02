@@ -1,4 +1,5 @@
 // Экран Души (Player / Soul): SoulTrack (усложнённые правила), «Связи», «Воздействия». Имена — как в Figma.
+import { Drum } from '../ui/Drum';
 import type { Character, Effect, SoulPart } from '../data/types';
 import { SOUL_PARTS, soulIcon } from '../data/soulParts';
 import { Icon } from '../ui/icons';
@@ -48,7 +49,7 @@ export function SoulTrack({ c, onPart, onCheck }: { c: Character; onPart: (p: So
   return (
     <div className="soul-track">
       <div className="head">
-        <span className="score sans-display tnum">{c.soul.whole}<span>/</span>{SOUL_MAX}</span>
+        <span className="score sans-display tnum"><Drum value={c.soul.whole} /><span>/</span>{SOUL_MAX}</span>
         <Plate shape="hex">{TIER_LABEL[tier]}</Plate>
       </div>
       <div className="check"><button className="button sans-button" onClick={onCheck}>Проверка Души</button></div>

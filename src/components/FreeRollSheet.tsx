@@ -1,4 +1,5 @@
 // Шторка «Свободный бросок»: setup → result. В лист ничего не пишется.
+import { Drum } from '../ui/Drum';
 import { useEffect, useState } from 'react';
 import { DICE, COUNT_MIN, COUNT_MAX, MOD_MIN, MOD_MAX, notation, rollDice, type Sides } from '../engine/dice';
 import { SheetTop, SheetActions, Segment, Stepper, Chip, signed } from './kit';
@@ -32,10 +33,10 @@ export function FreeRollSheet({ onClose }: { onClose: () => void }) {
           <SheetActions actions={[{ label: 'Бросить', icon: 'ui/die', kind: 'primary', onClick: () => setRes(rollDice(count, sides, mod)) }]} />
         </> : <>
           <div className="calc free-result">
-            <span className="sans-display tnum">{res.total}</span>
+            <span className="sans-display tnum"><Drum mode="roll" spin value={res.total} /></span>
             <span className="sans-label against tnum">{note}</span>
             <div className="dice">
-              {res.dice.map((d, i) => <Chip key={i} value={d} />)}
+              {res.dice.map((d, i) => <Chip key={i} value={d} rollAt={i} />)}
               {mod !== 0 && <span className="mod sans-value tnum">{signed(mod)}</span>}
             </div>
           </div>

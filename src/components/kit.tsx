@@ -1,8 +1,22 @@
 // Универсальные компоненты. Имена и свойства — как в Figma «03 Компоненты» (раздел «Универсальные компоненты», 29 ноября).
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Drum } from '../ui/Drum';
 import { Icon } from '../ui/icons';
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+
+const ROWS = '.list-row, .change-row, .check-row, .field-row, .item-row, .key-value-row, .control-row, .message';
+/** Строки в шторке по одной (1 декабря): при открытии первые 6 видимых строк и блоков проявляются сверху вниз,
+ *  шаг 20, каждая — прозрачность 0 → 1 за motion/fast 120; остальные сразу. Только прозрачность, только при открытии. */
+function revealRows(sheet: Element) {
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const top = sheet.getBoundingClientRect().top;
+  const items = Array.from(sheet.children).filter(el => !el.classList.contains('sheet-top'))
+    .flatMap(el => { const rows = Array.from(el.querySelectorAll<HTMLElement>(ROWS)); return rows.length ? rows : [el as HTMLElement]; })
+    .filter(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top - top < window.innerHeight; })
+    .slice(0, 6);
+  items.forEach((el, i) => el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: i * 20, fill: 'backwards', easing: 'ease-out' }));
+}
 
 /** SheetTop: GripRow, Header (Back, Lead, Title, Close), Subtitle. */
 export type Handle = 'grip' | 'crest' | 'crestSignal';
@@ -10,8 +24,10 @@ export type Handle = 'grip' | 'crest' | 'crestSignal';
 export function SheetTop({ title, subtitle, onBack, lead, onClose, handle = 'grip' }: {
   title: string; subtitle?: string; onBack?: () => void; lead?: ReactNode; onClose: () => void; handle?: Handle;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const sheet = ref.current?.closest('.sheet'); if (sheet) revealRows(sheet); }, []);
   return (
-    <div className="sheet-top">
+    <div ref={ref} className="sheet-top">
       <div className="grip-row">{handle === 'grip' ? <div className="grip" /> : <span className={`crest sans-badge${handle === 'crestSignal' ? ' signal' : ''}`} aria-hidden="true">!</span>}</div>
       <div className="header">
         {onBack && <button className="icon-button" aria-label="Назад" onClick={onBack}><Icon name="ui/arrow-back" /></button>}
@@ -53,8 +69,19 @@ export type Option<T> = { value: T; label: string; disabled?: boolean };
 export function Segment<T extends string | number>({ label, options, value, onChange }: {
   label: string; options: Option<T>[]; value: T; onChange: (v: T) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>('.option.selected');
+    const place = () => setFrame(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    place();
+    const ro = new ResizeObserver(place);
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [value, options.length]);
   return (
-    <div className="segment" role="radiogroup" aria-label={label}>
+    <div ref={ref} className={`segment${frame ? ' framed' : ''}`} role="radiogroup" aria-label={label}>
+      {frame && <span className="frame" aria-hidden="true" style={{ width: frame.w, transform: `translateX(${frame.x}px)` }} />}
       {options.map(o => (
         <button key={String(o.value)} role="radio" aria-checked={o.value === value} disabled={o.value !== value && o.disabled}
           className={`option sans-value tnum${o.value === value ? ' selected' : ''}`} onClick={() => onChange(o.value)}>{o.label}</button>
@@ -65,7 +92,7 @@ export function Segment<T extends string | number>({ label, options, value, onCh
 
 /** ValueText: 48 × 24, sans/value, вправо. */
 export const ValueText = ({ value, muted }: { value: string; muted?: boolean }) =>
-  <span className={`value-text sans-value tnum${muted ? ' muted' : ''}`}>{value}</span>;
+  <span className={`value-text sans-value tnum${muted ? ' muted' : ''}`}><Drum value={value} /></span>;
 
 /** Badge: метка модификатора 36 × 20, вид — по знаку. */
 export const Badge = ({ value }: { value: number }) =>
@@ -115,13 +142,15 @@ export function Stepper({ value, min, max, onChange, sign, label, step = 1 }: {
   return (
     <div className="stepper" role="group" aria-label={label}>
       <button className="icon-button" aria-label="Меньше" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Icon name="ui/minus" /></button>
-      <span className="value sans-title tnum">{sign ? signed(value) : value}</span>
+      <span className="value sans-title tnum"><Drum mode="step" value={sign ? signed(value) : value} /></span>
       <button className="icon-button" aria-label="Больше" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Icon name="ui/plus" /></button>
     </div>
   );
 }
 
-export const Chip = ({ value }: { value: number | string }) => <span className="chip sans-value tnum">{value}</span>;
+/** Chip: куб броска. rollAt — номер куба: барабан roll, кубы по очереди слева направо. */
+export const Chip = ({ value, rollAt }: { value: number | string; rollAt?: number }) =>
+  <span className="chip sans-value tnum">{rollAt === undefined ? value : <Drum mode="roll" spin delay={rollAt * 150} value={value} />}</span>;
 
 /** ChangeRow: Lead (знак), Label, Tag, Values (From → To), Effect (Badge). Без чисел — только Label и Effect. */
 export function ChangeRow({ label, from, to, lead, tag, effect }: {
@@ -182,10 +211,13 @@ export function MenuItem({ name, onClick, disabled }: { name: string; onClick: (
 
 /** StepBar: 8 ромбов StepNode (done / current / todo) и линии между ними. */
 export function StepBar({ step, total }: { step: number; total: number }) {
+  const prev = useRef(step);
+  const [grow, setGrow] = useState(0);
+  useEffect(() => { if (step > prev.current) setGrow(step); else setGrow(0); prev.current = step; }, [step]);
   return (
     <div className="step-bar" aria-label={`Шаг ${step} из ${total}`}>
       {Array.from({ length: total }, (_, i) => <span key={i} className="step-wrap">
-        {i > 0 && <span className="step-line" />}
+        {i > 0 && <span key={grow === i + 1 ? `g${grow}` : 'l'} className={`step-line${grow === i + 1 ? ' grow' : ''}`} />}
         <span className={`step-node ${i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'todo'}`} />
       </span>)}
     </div>
@@ -225,14 +257,16 @@ export function ActionBar({ count, warning, onReset, onSave, labels }: {
 
 /** Toast: после каста и поглощения. Price «5 → 4», Source, Crack; «Отменить». 5 секунд, над TabBar. */
 export function Toast({ title, price, source, crack, onUndo }: { title: string; price: ReactNode; source?: string; crack?: string; onUndo: () => void }) {
+  const [stopped, setStopped] = useState(false);
   return (
     <div className="toast" role="status">
+      <span className={`timeline${stopped ? ' stopped' : ''}`} aria-hidden="true" />
       <div className="info">
         <span className="title sans-label">{title}</span>
         <span className="cost">{price}{source && <><span className="sep sans-label">·</span><span className="source sans-label">{source}</span></>}</span>
         {crack && <span className="crack"><span className="soul-crack cracked" /><span className="sans-label">{crack}</span></span>}
       </div>
-      <button className="button primary sans-button" onClick={onUndo}>Отменить</button>
+      <button className="button primary sans-button" onClick={() => { setStopped(true); onUndo(); }}>Отменить</button>
     </div>
   );
 }

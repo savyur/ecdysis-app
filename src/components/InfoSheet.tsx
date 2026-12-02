@@ -10,7 +10,7 @@ import skillsFile from '../data/catalog/skills.json';
 import { KeyValueRow, Segment, SheetTop } from './kit';
 export { useLongPress } from './kit';
 
-export interface Info { title: string; subtitle?: string; quote?: string; text?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string }
+export interface Info { title: string; subtitle?: string; quote?: string; text?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string; /** Открыта из другой шторки: есть «←». */ fromSheet?: boolean }
 
 const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as Record<AspectId, string>;
 const ASPECT_REF = Object.fromEntries((aspectsFile.entries as { aspectId: AspectId; quote: string; description: string; contrary?: AspectId }[]).map(a => [a.aspectId, a]));
@@ -59,8 +59,8 @@ export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }
   return (
     <div className="overlay info-overlay" onClick={e => { e.stopPropagation(); onClose(); }}>
       <div className="sheet item-sheet info-sheet" role="dialog" aria-modal="true" aria-label={info.title} onClick={e => e.stopPropagation()}>
-        {/* «←» всегда: возврат на прежний экран или в прежнюю шторку с прежними значениями (Пётр, 2 декабря). */}
-        <SheetTop title={info.title} subtitle={info.subtitle} onBack={onClose} onClose={onClose} />
+        {/* hasBack: открыта из шторки — «←» возвращает прежнюю шторку с прежними значениями; с экрана — только «×». */}
+        <SheetTop title={info.title} subtitle={info.subtitle} onBack={info.fromSheet ? onClose : undefined} onClose={onClose} />
         {info.arts && info.arts.length > 1 && <Segment label="Искусство" value={art ?? ''} onChange={setArt} options={info.arts.map(a => ({ value: a.id, label: a.label }))} />}
         <div className="body">
           <div className="soul-note">
@@ -80,6 +80,7 @@ const InfoContext = createContext<(i: Info) => void>(() => {});
 export function InfoHost({ children }: { children: ReactNode }) {
   const [info, setInfo] = useState<Info | null>(null);
   const close = useCallback(() => setInfo(null), []);
-  return <InfoContext.Provider value={setInfo}>{children}{info && <InfoSheet info={info} onClose={close} />}</InfoContext.Provider>;
+  const show = useCallback((i: Info) => setInfo({ ...i, fromSheet: !!document.querySelector('.overlay:not(.info-overlay)') }), []);
+  return <InfoContext.Provider value={show}>{children}{info && <InfoSheet info={info} onClose={close} />}</InfoContext.Provider>;
 }
 export const useInfo = () => useContext(InfoContext);

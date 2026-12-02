@@ -57,6 +57,11 @@ export async function loadCurrent(store: Store, legacy?: Pick<Storage, 'getItem'
   return c;
 }
 
+/** Аккаунт: почта входа на телефоне (сервера пока нет). Пусто — экран входа. */
+const ACCOUNT = 'account';
+export const loadAccount = async (store: Store) => (await store.getMeta(ACCOUNT)) || undefined;
+export const saveAccount = (store: Store, email: string) => store.setMeta(ACCOUNT, email);
+
 /** Сделать персонажа текущим. */
 export const setCurrent = (store: Store, id: string) => store.setMeta(CURRENT, id);
 

@@ -49,7 +49,9 @@ type ToastState = { title: string; price: { aspect: AspectId; from: number; to: 
 import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 
 /** onCharacters — «Персонажи» в меню (с последним состоянием листа); onDelete — второе нажатие «Удалить персонажа». */
-export function App({ initial, store, onCharacters, onDelete }: { initial: Character; store: Store; onCharacters?: (c: Character) => void; onDelete?: (id: string) => void }) {
+export function App({ initial, store, onCharacters, onDelete, email, onSignOut }: {
+  initial: Character; store: Store; onCharacters?: (c: Character) => void; onDelete?: (id: string) => void; email?: string; onSignOut?: () => void;
+}) {
   const [c, update] = useCharacter(initial, store);
   const [log, addLog] = useLog(store, c.id);
   const { settings, setRules, setTheme } = useSettings(store);
@@ -119,7 +121,7 @@ export function App({ initial, store, onCharacters, onDelete }: { initial: Chara
 
   if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
     settings={{ settings, onRules: setRules, onTheme: setTheme,
-      onDelete: () => onDelete?.(c.id) }} />;
+      onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
 

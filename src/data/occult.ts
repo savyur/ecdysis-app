@@ -1,16 +1,19 @@
 // Оккультное: Искусства, Навыки (occult.json), книги (books.json), языки (languages.json), масштабы ступеней.
-import type { ArtId, BookRef, CatalogFile, LanguageRef, OccultRef, Tier } from './types';
+import type { ArtId, ArtRef, BookRef, CatalogFile, LanguageRef, OccultRef, Tier } from './types';
 import occultFile from './catalog/occult.json';
 import booksFile from './catalog/books.json';
 import languagesFile from './catalog/languages.json';
+import artsFile from './catalog/arts.json';
 
 export const OCCULT = (occultFile as CatalogFile<OccultRef>).entries;
 export const BOOKS = (booksFile as CatalogFile<BookRef>).entries;
 export const LANGUAGES = (languagesFile as CatalogFile<LanguageRef>).entries;
+export const ARTS = (artsFile as CatalogFile<ArtRef>).entries;
 const byId = <T extends { id: string }>(list: T[]) => Object.fromEntries(list.map(e => [e.id, e])) as Record<string, T>;
 export const OCCULT_BY_ID = byId(OCCULT);
 export const BOOK_BY_ID = byId(BOOKS);
 export const LANG_BY_ID = byId(LANGUAGES);
+export const ART_REF = Object.fromEntries(ARTS.map(a => [a.artId, a])) as Record<ArtId, ArtRef>;
 
 export const ART_NAME: Record<ArtId, string> = {
   horomachistry: 'Горомахия', hushery: 'Исихастика', ithastry: 'Итастрия', nyctodromy: 'Никтодромия', illumination: 'Просветление',

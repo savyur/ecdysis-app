@@ -72,11 +72,13 @@ export interface OccultSkillRef { id: string; name: string; arts: [string, strin
 export interface Language { id: string; name: string; kind: 'open'|'ancient'|'unseen'; aspects?: [AspectId, AspectId]; }
 export interface LanguageRef extends CatalogBase { kind: 'open'|'ancient'|'unseen'; quote?: string; aspects?: AspectId[]; arts?: ArtId[]; } // Незримые: quote, aspects, arts из карточки; Явные: description — группа языков
 // Каталоги справочников (28 ноября). Один файл на категорию: data/catalog/<kind>.json
-export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations'|'effects';
+export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations'|'effects'|'arts';
 export interface CatalogFile<T> { schemaVersion: number; kind: CatalogKind; entries: T[]; }
 export interface CatalogBase { id: string; name: string; description: string; hidden?: boolean; source?: string; } // source — файл хранилища
 export type AspectValues = Partial<Record<AspectId, number>>;
 
+/** Искусство (arts.json, 2 декабря): описание из 30. lore/32-1, Аспекты-Принципы. */
+export interface ArtRef extends CatalogBase { artId: ArtId; aspects: AspectId[] }
 export interface AspectRef extends CatalogBase { aspectId: AspectId; symbol: string; contrary?: AspectId; quote: string; } // quote — цитата, показывается перед description курсивом
 export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: AspectId[]; weights: number[]; quote: string; } // aspects — от главного; weights — вес каждого (Хор: Сердце 2, Чаша 1); quote — цитата перед description
 export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; author?: string; } // threshold чётный, ≥ 4; language — id в languages.json; skillId — id в occult.json; description — текст карточки целиком

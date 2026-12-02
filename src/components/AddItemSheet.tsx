@@ -1,6 +1,6 @@
 // Шторка «+» группы инвентаря (AddItemSheet): search — поиск по каталогу группы, выбор нескольких, «Добавить N»;
 // custom — свой предмет: имя, Аспекты, применения (инструмент), Stat (снаряжение). Тип задаёт группа.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AspectId, Character, ItemInstance } from '../data/types';
 import { WEAPON_REFS, parseDice } from '../data/weapons';
 import { ARMOR } from '../data/armor';
@@ -9,7 +9,7 @@ import { MEMORIES, SUBSTANCES, SUBSTANCE_TYPE, TOOLS, toolUsesFor } from '../dat
 import { bookTier } from '../engine/occult';
 import { diceText } from '../engine/damage';
 import { ASPECT_IDS } from '../engine/aspects';
-import { GROUPS } from '../engine/inventory';
+import { GROUPS, itemAspects } from '../engine/inventory';
 import { FieldRow, Message, SheetActions, SheetTop, Stepper, type Action } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 import { ItemRow, type Group } from './InventoryScreen';
@@ -36,7 +36,7 @@ export const newItemId = () => `i-${Date.now().toString(36)}-${(seq++).toString(
 
 export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group: Group; onClose: () => void; onAdd: (items: ItemInstance[]) => void }) {
   const title = GROUPS.find(g => g.kind === group)!.title;
-  const list = catalogFor(group);
+  const list = useMemo(() => catalogFor(group), [group]);
   const type = CUSTOM_TYPE[group];
   const [step, setStep] = useState<'search' | 'custom'>(list.length || !type ? 'search' : 'custom');
   const [q, setQ] = useState('');
@@ -54,7 +54,11 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const shown = list.filter(e => e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  // Фильтр по Аспектам: предмет несёт все выбранные Аспекты.
+  const [only, setOnly] = useState<AspectId[]>([]);
+  const withAspects = useMemo(() => list.map(e => ({ e, a: new Set(itemAspects({ id: e.id, ...e.make() }).map(([k]) => k)) })), [list]);
+  const filterable = withAspects.some(x => x.a.size > 0);
+  const shown = withAspects.filter(({ e, a }) => e.name.toLowerCase().includes(q.trim().toLowerCase()) && only.every(x => a.has(x))).map(x => x.e);
   const addPicked = () => { onAdd(picked.map(id => ({ id: newItemId(), ...list.find(e => e.id === id)!.make() }))); onClose(); };
   const addCustom = () => {
     const a = Object.fromEntries(Object.entries(aspects).filter(([, v]) => v! > 0));
@@ -70,6 +74,10 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
           <label className="input-field search">
             <input type="search" placeholder="Поиск" aria-label="Поиск" value={q} onChange={e => setQ(e.target.value)} />
           </label>
+          {filterable && <div className="picker" role="group" aria-label="Фильтр по Аспектам">
+            {ASPECT_IDS.map(a => { const on = only.includes(a); return <button key={a} className={`aspect-pick${on ? ' selected' : ''}`} aria-pressed={on} aria-label={aspectName(a)}
+              onClick={() => setOnly(x => (on ? x.filter(y => y !== a) : [...x, a]))}><AspectBadge id={a} /></button>; })}
+          </div>}
           <div className="results-list">
             {shown.length ? shown.map((e, n) => {
               const on = picked.includes(e.id);

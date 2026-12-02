@@ -8,7 +8,8 @@ import { Icon, aspectIcon } from '../ui/icons';
 import { hpMax, wpMax, STATS } from '../engine/character';
 import { aspectMod } from '../engine/aspects';
 import { ASPECT_IDS } from '../engine/aspects';
-import { ListRow, ValueText, Badge, signed } from './kit';
+import { ListRow, ValueText, Badge, signed, useLongPress } from './kit';
+import { aspectInfo, skillInfo, useInfo } from './InfoSheet';
 
 const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as Record<AspectId, string>;
 const LEVEL = Object.fromEntries(seed.levels.map(l => [l.id, l])) as Record<string, { name: string; aspectSum: number }>;
@@ -41,12 +42,41 @@ export function StatusBar({ c, onFreeRoll, onStatus, onSoul }: { c: Character; o
 }
 
 /** Plate: tone × shape. rect — прямоугольник, arrow — острие справа, hex — острия с двух сторон (острие 12 × 24). */
-export function Plate({ children, signal, shape = 'rect' }: { children: ReactNode; signal?: boolean; shape?: 'rect' | 'arrow' | 'hex' }) {
-  return <span className={`plate sans-section ${shape}${signal ? ' signal' : ''}`}>{children}</span>;
+/** icon — Icon 20 справа от текста (hasIcon). fold — острие SectionHead в Group: arrow ↔ rect с высотой группы. */
+export function Plate({ children, signal, shape = 'rect', icon, fold }: { children: ReactNode; signal?: boolean; shape?: 'rect' | 'arrow' | 'hex'; icon?: string; fold?: boolean }) {
+  return <span className={`plate sans-section ${fold ? `fold${shape === 'rect' ? ' flat' : ''}` : shape}${signal ? ' signal' : ''}`}>{children}{icon && <Icon name={icon} size={20} />}</span>;
 }
 
-export function SectionHead({ title, action }: { title: string; action?: ReactNode }) {
-  return <div className="section-head"><Plate shape="arrow">{title}</Plate>{action}</div>;
+export type Toggle = 'none' | 'expanded' | 'collapsed';
+/** SectionHead: Plate на линейке 2 px и Action. toggle следует за Group: expanded — arrow и «свернуть», collapsed — rect и «развернуть». */
+export function SectionHead({ title, action, toggle = 'none', onToggle }: { title: string; action?: ReactNode; toggle?: Toggle; onToggle?: () => void }) {
+  if (toggle === 'none') return <div className="section-head"><Plate shape="arrow">{title}</Plate>{action}</div>;
+  const open = toggle === 'expanded';
+  return (
+    <div className="section-head">
+      <button className="head-toggle" aria-expanded={open} onClick={onToggle}>
+        <Plate fold shape={open ? 'arrow' : 'rect'} icon={open ? 'ui/collapse' : 'ui/expand'}>{title}</Plate>
+      </button>
+      {action}
+    </div>
+  );
+}
+
+const foldKey = (id: string) => `group:${id}`;
+const readFold = (id: string) => { try { return localStorage.getItem(foldKey(id)) === 'collapsed'; } catch { return false; } };
+const writeFold = (id: string, collapsed: boolean) => { try { if (collapsed) localStorage.setItem(foldKey(id), 'collapsed'); else localStorage.removeItem(foldKey(id)); } catch { /* нет хранилища — не запоминаем */ } };
+
+/** Group: SectionHead и карточка-слот. Нажатие на шапку (кроме «+») сворачивает; состояние запоминается на устройстве.
+ *  Высота содержимого — motion/base. Свёрнутое содержимое скрыто (inert), не удалено. */
+export function Group({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
+  const [collapsed, setCollapsed] = useState(() => readFold(id));
+  const toggle = () => setCollapsed(v => { writeFold(id, !v); return !v; });
+  return (
+    <section className={`group${collapsed ? ' collapsed' : ''}`}>
+      <SectionHead title={title} action={action} toggle={collapsed ? 'collapsed' : 'expanded'} onToggle={toggle} />
+      <div className="group-body" {...(collapsed ? { inert: '' } : {})}><div className="group-inner">{children}</div></div>
+    </section>
+  );
 }
 
 export function SheetHeader({ c, onMenu, onEdit }: { c: Character; onMenu?: () => void; onEdit?: () => void }) {
@@ -110,12 +140,13 @@ export function AspectBadge({ id, small }: { id: AspectId; small?: boolean }) {
   return <div className={`aspect-badge${LIGHT_SYMBOL.includes(id) ? ' light' : ''}${small ? ' s' : ''}`} style={{ background: `var(--aspect-${id})` }}><Icon name={aspectIcon(id)} size={small ? 12 : 20} /></div>;
 }
 
-export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; onOpen?: () => void }) {
+export function AspectHeader({ c, id, onOpen, onHold }: { c: Character; id: AspectId; onOpen?: () => void; onHold?: () => void }) {
   const { base, cur } = c.aspects[id];
+  const hold = useLongPress(onHold);
   const mod = aspectMod(c.aspects, id);
   return (
     <div className={`aspect-header${onOpen ? ' clickable' : ''}`} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
-      onClick={onOpen} onKeyDown={onOpen && (e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } })}>
+      onClick={onOpen} {...hold} onKeyDown={onOpen && (e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } })}>
       <AspectBadge id={id} />
       <div className="info">
         <div className="title-row">
@@ -131,16 +162,18 @@ export function AspectHeader({ c, id, onOpen }: { c: Character; id: AspectId; on
 }
 
 /** SkillRow → ListRow lines=one; ноль — tone=muted. */
-export function SkillRow({ skill, value, mark, type, onClick }: { skill: SkillRef; value: number; mark?: string; type?: string; onClick: () => void }) {
-  return <ListRow name={skill.name} spec={type ? `(${type})` : undefined} mark={mark} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
+export function SkillRow({ skill, value, mark, type, onClick, onLongPress }: { skill: SkillRef; value: number; mark?: string; type?: string; onClick: () => void; onLongPress?: () => void }) {
+  return <ListRow onLongPress={onLongPress} name={skill.name} spec={type ? `(${type})` : undefined} mark={mark} muted={value === 0} meta={<ValueText value={`${value}%`} muted={value === 0} />} onClick={onClick} />;
 }
 
 export function AspectBlock({ c, id, onSkill, onAspect }: { c: Character; id: AspectId; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void }) {
   const skills = SKILLS.filter(s => s.aspect === id).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const info = useInfo();
   return (
     <div className="aspect-block" style={{ ['--aspect-current' as string]: `var(--aspect-${id})` }}>
-      <AspectHeader c={c} id={id} onOpen={onAspect && (() => onAspect(id))} />
-      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} mark={markText(c, s.id)} type={c.skillTypes?.[s.id]} onClick={() => onSkill(s)} />)}</div>
+      <AspectHeader c={c} id={id} onOpen={onAspect && (() => onAspect(id))} onHold={() => info(aspectInfo(c, id))} />
+      <div>{skills.map(s => <SkillRow key={s.id} skill={s} value={c.skills[s.id] ?? 0} mark={markText(c, s.id)} type={c.skillTypes?.[s.id]} onClick={() => onSkill(s)}
+        onLongPress={() => info(skillInfo(s, c.skills[s.id] ?? 0))} />)}</div>
     </div>
   );
 }

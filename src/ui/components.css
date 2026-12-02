@@ -585,7 +585,25 @@ div.stat-cell { cursor: default; }
 .sheet-top .crest { transition: color var(--motion-fast) ease-out; }
 .sheet-actions .warning { animation: appear var(--motion-fast) ease-out; }
 
+/* prefers-reduced-motion и «Быстрые броски» (data-motion="off"): все анимации мгновенные. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
   .toast .timeline { animation: none; }
 }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+:root[data-motion="off"] .toast .timeline { animation: none; }
+
+/* Group: сворачивание. Высота — motion/base; острие Plate появляется и исчезает вместе с высотой. */
+@property --tip { syntax: '<length>'; inherits: false; initial-value: 12px; }
+.plate { gap: var(--space-4); }
+.plate.fold { --tip: 12px; padding-right: calc(var(--space-8) + var(--tip)); border: 0; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); transition: --tip var(--motion-base) ease-out; }
+.plate.fold.flat { --tip: 0px; }
+.head-toggle { flex: 1; min-width: 0; height: 44px; margin-top: -12px; padding: 0; display: flex; align-items: flex-end; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }
+.group-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--motion-base) ease-out, margin-top var(--motion-base) ease-out; }
+.group-inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.group.collapsed > .group-body { grid-template-rows: 0fr; margin-top: calc(-1 * var(--space-8)); }
+
+/* SkillSheet по удержанию: поверх других шторок. Строки с удержанием не выделяют текст. */
+.info-overlay { z-index: 20; }
+.info-sheet .details { display: flex; flex-direction: column; gap: var(--space-8); }
+.list-row, .occult-row, .aspect-header { -webkit-touch-callout: none; user-select: none; }

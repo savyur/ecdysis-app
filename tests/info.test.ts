@@ -1,0 +1,31 @@
+// Описания по удержанию: тексты из справочников.
+import { describe, it, expect } from 'vitest';
+import { SKILL_BY_ID } from '../src/data/skills';
+import { ARTS, ART_NAME } from '../src/data/occult';
+import { artInfo, aspectInfo, occultInfo, skillInfo } from '../src/components/InfoSheet';
+import { demoCharacter } from '../src/store/demo';
+
+describe('Описания', () => {
+  it('Умение: абзац, база, «Примеры», «Не путать», «Против»', () => {
+    const i = skillInfo(SKILL_BY_ID.melee, 35);
+    expect(i.subtitle).toBe('Грань · база 20% · сейчас 35%');
+    expect(i.text).toBeTruthy();
+    expect(i.details!.map(d => d[0])).toEqual(['Примеры', 'Не путать', 'Против']);
+  });
+  it('Каждое Искусство имеет описание и Принципы', () => {
+    expect(ARTS.map(a => a.artId).sort()).toEqual(Object.keys(ART_NAME).sort());
+    for (const a of ARTS) { expect(artInfo(a.artId).text).toBeTruthy(); expect(a.aspects.length).toBeGreaterThan(0); }
+  });
+  it('Навык: два Искусства, по умолчанию — Искусство персонажа', () => {
+    const i = occultInfo('occult-barabany-i-plyaski');
+    expect(i.arts!.length).toBe(2);
+    expect(i.art).toBe(i.arts![0].id);
+  });
+  it('Аспект: текущее и база, цитата, контрарный', () => {
+    const c = demoCharacter();
+    const i = aspectInfo(c, 'edge');
+    expect(i.subtitle).toBe(`Аспект · текущее ${c.aspects.edge.cur}, база ${c.aspects.edge.base}`);
+    expect(i.quote).toBeTruthy();
+    expect(i.details!.find(d => d[0] === 'Контрарный')![1]).toBe('Сердце');
+  });
+});

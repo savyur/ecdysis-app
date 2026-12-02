@@ -5,7 +5,7 @@ import { STATUS_MAX, statusWarning, armorHit, hpResult, type StatusKind } from '
 import { wornArmor } from '../engine/armor';
 import { modifiersText } from '../engine/effects';
 import { SKILL_BY_ID } from '../data/skills';
-import { aspectName, SectionHead } from './sheet';
+import { aspectName, Group, SectionHead } from './sheet';
 import { Icon } from '../ui/icons';
 import { SheetTop, SheetActions, Stepper, ListRow, Badge, Message, ChangeRow, CheckRow } from './kit';
 import type { AspectId, Duration, Effect } from '../data/types';
@@ -49,18 +49,19 @@ function ArmorBlock({ c }: { c: Character }) {
 }
 
 /** EffectsBlock: «ВОЗДЕЙСТВИЯ». «+» и строки открывают EffectPicker. */
-export function EffectsBlock({ c, onEffect }: { c: Character; onEffect?: (e?: Effect) => void }) {
-  return (
-    <section className="group">
-      <SectionHead title="Воздействия" action={<button className="icon-button head-action" aria-label="Добавить воздействие" disabled={!onEffect} onClick={() => onEffect?.()}><Icon name="ui/plus" /></button>} />
+/** fold — сворачиваемая Group (экран «Душа»); в шторке ОЗ — без сворачивания. */
+export function EffectsBlock({ c, onEffect, fold }: { c: Character; onEffect?: (e?: Effect) => void; fold?: boolean }) {
+  const action = <button className="icon-button head-action" aria-label="Добавить воздействие" disabled={!onEffect} onClick={() => onEffect?.()}><Icon name="ui/plus" /></button>;
+  const content = (
       <div className="card-content">
         {c.effects.length ? c.effects.map((e, i) => (
           <ListRow key={e.id ?? i} name={e.source} details={effectDetails(e)} divider={i > 0} onClick={onEffect ? () => onEffect(e) : undefined}
             meta={e.value && e.kind === 'modifier' && !e.modifiers?.length ? <Badge value={e.value} /> : undefined} />
         )) : <Message title="Воздействий нет" />}
       </div>
-    </section>
   );
+  if (fold) return <Group id="soul:Воздействия" title="Воздействия" action={action}>{content}</Group>;
+  return <section className="group"><SectionHead title="Воздействия" action={action} />{content}</section>;
 }
 
 export function StatusSheet({ c, kind, onClose, onApply, onEffect }: {

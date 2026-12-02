@@ -5,7 +5,7 @@ import { SOUL_PARTS, soulIcon } from '../data/soulParts';
 import { Icon } from '../ui/icons';
 import { CRACK_CELLS, SOUL_MAX, TIER_MODS, isLost, partCracks, soulTier, type SoulTier } from '../engine/soul';
 import { Badge, ListRow, Message, ValueText } from './kit';
-import { AspectBadge, Plate, SectionHead } from './sheet';
+import { AspectBadge, Plate, SectionHead, Group } from './sheet';
 import { EffectsBlock } from './StatusSheet';
 
 const TIER_LABEL: Record<SoulTier, string> = { human: 'Человек', detached: 'Отстранённый', alien: 'Чужой' };
@@ -66,13 +66,12 @@ export function SoulTrack({ c, onPart, onCheck }: { c: Character; onPart: (p: So
 
 function BondsBlock({ c }: { c: Character }) {
   return (
-    <section className="group">
-      <SectionHead title="Связи" />
+    <Group id="soul:Связи" title="Связи">
       <div className="card-content">
         {c.bonds.length ? c.bonds.map(b => <ListRow key={b.id} name={b.name} meta={<ValueText value={String(b.value)} />} divider={false} />)
           : <Message title="Связей нет" text="Связи появятся при создании персонажа или от мастера." />}
       </div>
-    </section>
+    </Group>
   );
 }
 
@@ -80,6 +79,6 @@ export function SoulScreen({ c, onPart, onCheck, onEffect }: { c: Character; onP
   return <>
     <section className="soul"><SectionHead title="Душа" /><SoulTrack c={c} onPart={onPart} onCheck={onCheck} /></section>
     <BondsBlock c={c} />
-    <EffectsBlock c={c} onEffect={onEffect} />
+    <EffectsBlock c={c} onEffect={onEffect} fold />
   </>;
 }

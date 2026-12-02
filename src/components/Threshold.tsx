@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { AspectId, Character } from '../data/types';
 import { itemSource } from '../engine/occult';
-import { itemTitle } from '../engine/inventory';
+import { itemKind, itemTitle } from '../engine/inventory';
 import { CRACK_COVER, checkThreshold, sums, type Source } from '../engine/threshold';
 import { CheckRow, ListRow, Message, SheetActions, SheetTop, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
@@ -45,6 +45,9 @@ export function SourceStep({ c, aspect, need, sources, className, onBack, onAdd,
   onBack: () => void; onAdd: (ids: string[]) => void; onClose: () => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
+  // В один порог — одно воспоминание (2 декабря): после выбора остальные воспоминания disabled.
+  const isMemory = (id: string) => { const i = c.items.find(x => x.id === id); return !!i && itemKind(i) === 'memory'; };
+  const memoryTaken = [...sources, ...picked].some(isMemory);
   const left = Math.max(0, need - sums(c.aspects, srcOf(c, [...sources, ...picked]))[aspect]);
   const list = c.items.filter(i => !sources.includes(i.id) && (itemSource(i)?.aspects[aspect] ?? 0) > 0)
     .sort((a, b) => (itemSource(b)!.aspects[aspect] ?? 0) - (itemSource(a)!.aspects[aspect] ?? 0));
@@ -55,7 +58,7 @@ export function SourceStep({ c, aspect, need, sources, className, onBack, onAdd,
         <div className="body results">
           {list.length ? list.map(i => {
             const on = picked.includes(i.id);
-            return <ListRow key={i.id} name={itemTitle(i)} role="checkbox" ariaChecked={on} selected={on}
+            return <ListRow key={i.id} name={itemTitle(i)} role="checkbox" ariaChecked={on} selected={on} disabled={!on && memoryTaken && isMemory(i.id)}
               meta={<span className="aspect-num"><AspectBadge id={aspect} small /><span className="sans-value tnum">{itemSource(i)!.aspects[aspect]}</span></span>}
               onClick={() => setPicked(p => (on ? p.filter(x => x !== i.id) : [...p, i.id]))} />;
           }) : <Message title={`Нет предметов с Аспектом ${aspectName(aspect)}`} />}

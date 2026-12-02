@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Character } from '../data/types';
 import { STATUS_MAX, statusWarning, armorHit, hpResult, type StatusKind } from '../engine/status';
 import { wornArmor } from '../engine/armor';
+import { modifiersText } from '../engine/effects';
 import { SKILL_BY_ID } from '../data/skills';
 import { aspectName, SectionHead } from './sheet';
 import { Icon } from '../ui/icons';
@@ -21,7 +22,7 @@ const ASPECT_IDS_SET = new Set(['edge', 'heart', 'forge', 'scale', 'lantern', 'n
 const targetName = (t?: string) => (!t ? '' : SKILL_BY_ID[t]?.name ?? (ASPECT_IDS_SET.has(t) ? aspectName(t as AspectId) : t));
 const turnsText = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'хода' : 'ходов'}`;
 const shiftText = (e: Effect) => Object.entries(e.aspects ?? {}).map(([a, v]) => `${aspectName(a as AspectId)} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`).join(', ');
-const effectDetails = (e: Effect) => [e.nature === 'unseen' && 'Незримое', targetName(e.target), shiftText(e), e.duration === 'turn' && e.turns ? turnsText(e.turns) : DURATION[e.duration]].filter(Boolean).join(' · ');
+const effectDetails = (e: Effect) => [e.nature === 'unseen' && 'Незримое', e.modifiers?.length ? modifiersText(e.modifiers, targetName) : targetName(e.target), shiftText(e), e.dot && `урон ${e.dot} за ход в бою`, e.duration === 'turn' && e.turns ? turnsText(e.turns) : DURATION[e.duration]].filter(Boolean).join(' · ');
 
 /** ArmorBlock: надетая броня, только чтение. Строка: название, штраф, значение, прочность. */
 function ArmorBlock({ c }: { c: Character }) {
@@ -55,7 +56,7 @@ export function EffectsBlock({ c, onEffect }: { c: Character; onEffect?: (e?: Ef
       <div className="card-content">
         {c.effects.length ? c.effects.map((e, i) => (
           <ListRow key={e.id ?? i} name={e.source} details={effectDetails(e)} divider={i > 0} onClick={onEffect ? () => onEffect(e) : undefined}
-            meta={e.value && e.kind === 'modifier' ? <Badge value={e.value} /> : undefined} />
+            meta={e.value && e.kind === 'modifier' && !e.modifiers?.length ? <Badge value={e.value} /> : undefined} />
         )) : <Message title="Воздействий нет" />}
       </div>
     </section>

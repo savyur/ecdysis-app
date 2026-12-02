@@ -529,3 +529,6 @@ div.stat-cell { cursor: default; }
 .auth-form .button { width: 100%; }
 .auth-screen .legal { display: flex; align-items: center; gap: var(--space-16); color: var(--text-secondary); text-decoration: none; }
 .auth-screen .legal .licence-logo { flex-shrink: 0; }
+/* EffectPicker «Из списка»: список состояний карточкой, Hint — text состояния. */
+.effect-picker .effect-list { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; flex-shrink: 0; }
+.effect-picker .hint { color: var(--text-secondary); }

@@ -1,7 +1,7 @@
 // Экран игрока: StatusBar сверху, лист в середине, TabBar снизу.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCharacter } from './store/character';
-import { RulesContext, useSettings, useThemeEffect } from './store/settings';
+import { RulesContext, useMotionEffect, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
 import type { Character } from './data/types';
@@ -55,8 +55,9 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
 }) {
   const [c, update] = useCharacter(initial, store);
   const [log, addLog] = useLog(store, c.id);
-  const { settings, setRules, setTheme } = useSettings(store);
+  const { settings, setRules, setTheme, setFastRolls } = useSettings(store);
   useThemeEffect(settings.theme);
+  useMotionEffect(settings.fastRolls);
   /** Правка в журнал: Аспекты «Грань 4 → 6» и прочее через «·». */
   const priceText = (p: { aspect: AspectId; from: number; to: number }[]) => p.map(x => `${aspectName(x.aspect)} ${x.from} → ${x.to}`);
   const logEdit = (what: string, parts: (string | undefined)[]) => addLog({ kind: 'edit', what, details: parts.filter(Boolean).join(' · ') || undefined });
@@ -121,7 +122,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   const item = itemId ? c.items.find(i => i.id === itemId) : undefined;
 
   if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
-    settings={{ settings, onRules: setRules, onTheme: setTheme,
+    settings={{ settings, onRules: setRules, onTheme: setTheme, onFastRolls: setFastRolls,
       onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;

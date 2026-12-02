@@ -16,6 +16,7 @@ import {
 import { ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName, sheetSkills } from './sheet';
 import { OccultRow } from './OccultScreen';
+import { artInfo, langInfo, occultInfo, skillInfo, useInfo } from './InfoSheet';
 import { FormSheet } from './ProgressScreen';
 import { Icon } from '../ui/icons';
 
@@ -215,6 +216,7 @@ const leftText = (left: Map<number, number>, value: number | undefined, words: [
 };
 
 function SkillsStep({ s, set }: StepProps) {
+  const show = useInfo();
   const pool = SKILL_POOL[s.level ?? 'novice'];
   const left = poolLeft(pool, s.skills);
   const [value, setPick] = usePoolPick(left);
@@ -231,6 +233,7 @@ function SkillsStep({ s, set }: StepProps) {
     <div className="pool">
       <Segment label="Запас" value={value ?? 0} onChange={setPick} options={pool.map(([v]) => ({ value: v, label: `${v}%`, disabled: (left.get(v) ?? 0) <= 0 }))} />
       <Caption text={leftText(left, value, ['умение', 'умения', 'умений'], 'Все значения распределены')} />
+      <Caption text="Удерживайте умение, чтобы прочитать описание." />
     </div>
     <Content>
       <Group title="Умения">
@@ -238,7 +241,7 @@ function SkillsStep({ s, set }: StepProps) {
           const v = s.skills[k.id] ?? SKILL_BASE[k.id] ?? 0;
           const type = s.skillTypes[k.id];
           return <ListRow key={k.id} name={k.name} spec={k.typed ? `(${type ?? 'тип'})` : undefined} divider={i > 0} muted={v === 0}
-            changed={s.skills[k.id] !== undefined} meta={pct(v)} onClick={() => tap(k.id)} />;
+            changed={s.skills[k.id] !== undefined} meta={pct(v)} onClick={() => tap(k.id)} onLongPress={() => show(skillInfo(k, v))} />;
         })}
       </Group>
     </Content>
@@ -265,6 +268,7 @@ export function TextSheet({ title, helper, value = '', onClose, onDone }: { titl
 
 // ——— Шаг 5. Искусства и Навыки.
 function ArtsStep({ s, set, draft }: StepProps & { draft: Character }) {
+  const show = useInfo();
   const level = s.level ?? 'novice';
   const spreads = ART_SPREADS[level];
   const left = poolLeft(artPool(s), s.arts);
@@ -294,10 +298,11 @@ function ArtsStep({ s, set, draft }: StepProps & { draft: Character }) {
         onChange={i => set(x => (x.spread === i ? x : { ...x, spread: i, arts: {}, occult: [] }))} />}
       <Segment label="Значения" value={value ?? 0} onChange={setPick} options={ART_VALUES.map(v => ({ value: v, label: `${v}%`, disabled: (left.get(v) ?? 0) <= 0 }))} />
       <Caption text={leftText(left, value, ['Искусство', 'Искусства', 'Искусств'], 'Все Искусства распределены')} />
+      <Caption text="Удерживайте Искусство или Навык, чтобы прочитать описание." />
     </section>
     <Group title="Искусства">
       {Object.entries(ART_NAME).map(([id, name], i) => { const v = s.arts[id] ?? 0;
-        return <ListRow key={id} name={name} divider={i > 0} muted={v === 0} changed={v > 0} meta={pct(v)} onClick={() => tapArt(id)} />; })}
+        return <ListRow key={id} name={name} divider={i > 0} muted={v === 0} changed={v > 0} meta={pct(v)} onClick={() => tapArt(id)} onLongPress={() => show(artInfo(id, v))} />; })}
     </Group>
     <section className="group">
       <SectionHead title="Навыки" action={plusButton('Навык', () => setAdding(true), s.occult.length >= need)} />
@@ -315,6 +320,7 @@ function ArtsStep({ s, set, draft }: StepProps & { draft: Character }) {
 
 /** AddItemSheet step=search для Навыков: по названию, сверх нормы — disabled, «Добавить N». */
 function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<string, number>; have: string[]; max: number; onClose: () => void; onAdd: (ids: string[]) => void }) {
+  const show = useInfo();
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   useEscape(onClose);
@@ -330,7 +336,7 @@ function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<str
             {!open ? <Message title="Искусства не выбраны" text="Сначала распределите значения Искусств" />
               : list.length ? list.map((o, n) => { const on = picked.includes(o.id);
                 return <ListRow key={o.id} name={o.name} details={OCCULT_BY_ID[o.id].arts.map(a => artName(a.art)).join(' · ')} divider={n > 0} selected={on}
-                  disabled={!on && picked.length >= max} role="checkbox" ariaChecked={on} onClick={() => setPicked(p => (on ? p.filter(x => x !== o.id) : [...p, o.id]))} />; })
+                  disabled={!on && picked.length >= max} role="checkbox" ariaChecked={on} onClick={() => setPicked(p => (on ? p.filter(x => x !== o.id) : [...p, o.id]))} onLongPress={() => show(occultInfo(o.id))} />; })
               : <Message title="Ничего не нашлось" text="В справочнике такого нет." />}
           </div>
         </div>
@@ -344,6 +350,7 @@ function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<str
 const LANG_GROUPS: { kind: LangSlot; title: string }[] = [{ kind: 'open', title: 'Явные' }, { kind: 'ancient', title: 'Древние' }, { kind: 'unseen', title: 'Незримые' }];
 
 function LangsStep({ s, set }: StepProps) {
+  const show = useInfo();
   const level = s.level ?? 'novice';
   const values = LANG_VALUES[level];
   const veteran = level === 'veteran';
@@ -363,7 +370,7 @@ function LangsStep({ s, set }: StepProps) {
         {rows.map((l, i) => {
           const v = s.langs[g.kind] === l.id ? values[g.kind] : s.extraLang === l.id ? EXTRA_LANG : 0;
           const off = veteran && g.kind !== 'open' && !!s.extraLang && !!s.langs[g.kind] && v === 0;
-          return <ListRow key={l.id} name={l.name} divider={i > 0} muted={v === 0} changed={v > 0} disabled={off} meta={pct(v)} onClick={() => tap(g.kind, l.id)} />;
+          return <ListRow key={l.id} name={l.name} divider={i > 0} muted={v === 0} changed={v > 0} disabled={off} meta={pct(v)} onClick={() => tap(g.kind, l.id)} onLongPress={() => show(langInfo(l.id, v))} />;
         })}
         {g.kind === 'open' && (() => { const v = s.langs.open === OTHER_LANG ? values.open : 0;
           return <ListRow name={s.otherLang || 'Другой'} muted={v === 0} changed={v > 0} meta={pct(v)}

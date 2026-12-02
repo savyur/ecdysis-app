@@ -1,6 +1,7 @@
 // Универсальные компоненты. Имена и свойства — как в Figma «03 Компоненты» (раздел «Универсальные компоненты», 29 ноября).
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Drum } from '../ui/Drum';
+import { motionOff } from '../store/settings';
 import { Icon } from '../ui/icons';
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -9,7 +10,7 @@ const ROWS = '.list-row, .change-row, .check-row, .field-row, .item-row, .key-va
 /** Строки в шторке по одной (1 декабря): при открытии первые 6 видимых строк и блоков проявляются сверху вниз,
  *  шаг 20, каждая — прозрачность 0 → 1 за motion/fast 120; остальные сразу. Только прозрачность, только при открытии. */
 function revealRows(sheet: Element) {
-  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (motionOff()) return;
   const top = sheet.getBoundingClientRect().top;
   const items = Array.from(sheet.children).filter(el => !el.classList.contains('sheet-top'))
     .flatMap(el => { const rows = Array.from(el.querySelectorAll<HTMLElement>(ROWS)); return rows.length ? rows : [el as HTMLElement]; })
@@ -99,14 +100,17 @@ export const Badge = ({ value }: { value: number }) =>
   <span className={`badge sans-badge tnum${value < 0 ? ' minus' : ''}`}>{signed(value)}</span>;
 
 /** ListRow: lines one / two; state; tone normal / muted; Meta — Badge, Tag, Stepper, Value. */
-export function ListRow({ name, spec, details, mark, lead, meta, muted, selected, disabled, divider = true, onClick, role, ariaChecked, control, changed }: {
+export function ListRow({ name, spec, details, mark, lead, meta, muted, selected, disabled, divider = true, onClick, onLongPress, role, ariaChecked, control, changed }: {
   name: string; spec?: string; details?: string; mark?: string; lead?: ReactNode; meta?: ReactNode;
   muted?: boolean; selected?: boolean; disabled?: boolean; divider?: boolean; onClick?: () => void; role?: string; ariaChecked?: boolean;
   /** lines=control: строка прокачки со Stepper (52, поля space/4); не кнопка — нажимается Stepper. */
   control?: boolean;
   /** ChangedBar: значение отличается от сохранённого. */
   changed?: boolean;
+  /** Удержание: описание (SkillSheet). */
+  onLongPress?: () => void;
 }) {
+  const hold = useLongPress(onLongPress);
   const cls = `list-row${details ? ' two' : ''}${control ? ' control' : ''}${muted ? ' muted' : ''}${selected ? ' selected' : ''}${divider ? '' : ' no-divider'}${changed ? ' changed' : ''}`;
   const info = <>
     <span className="line"><span className="name sans-label">{name}</span>{spec && <span className="spec sans-label">{spec}</span>}</span>
@@ -114,12 +118,12 @@ export function ListRow({ name, spec, details, mark, lead, meta, muted, selected
   </>;
   const body = <>
     {lead}
-    {control && onClick ? <button className="info" onClick={onClick}>{info}</button> : <span className="info">{info}</span>}
+    {control && onClick ? <button className="info" onClick={onClick} {...hold}>{info}</button> : <span className="info">{info}</span>}
     {mark && <span className="mark sans-value" aria-label="отметка">{mark}</span>}
     {meta && <span className="meta">{meta}</span>}
   </>;
   if (control) return <div className={cls}>{body}</div>;
-  return <button className={cls} onClick={onClick} disabled={disabled} role={role} aria-checked={ariaChecked}>{body}</button>;
+  return <button className={cls} onClick={onClick} disabled={disabled} role={role} aria-checked={ariaChecked} {...(control ? {} : hold)}>{body}</button>;
 }
 
 /** KeyValueRow: Key 104 (sans/caption, text/secondary) и Value (Fill, перенос). Не нажимается. */
@@ -269,4 +273,25 @@ export function Toast({ title, price, source, crack, onUndo }: { title: string; 
       <button className="button primary sans-button" onClick={() => { setStopped(true); onUndo(); }}>Отменить</button>
     </div>
   );
+}
+
+const HOLD_MS = 500;
+/** Долгое нажатие: 500 мс без сдвига. После срабатывания следующий click гасится. */
+export function useLongPress(onLong?: () => void) {
+  const timer = useRef<number | null>(null);
+  const fired = useRef(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const clear = () => { if (timer.current !== null) window.clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => clear, []);
+  if (!onLong) return {};
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      fired.current = false; start.current = { x: e.clientX, y: e.clientY }; clear();
+      timer.current = window.setTimeout(() => { fired.current = true; timer.current = null; onLong(); }, HOLD_MS);
+    },
+    onPointerMove: (e: PointerEvent) => { const s = start.current; if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clear(); },
+    onPointerUp: clear, onPointerCancel: clear, onPointerLeave: clear,
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClickCapture: (e: MouseEvent) => { if (fired.current) { fired.current = false; e.stopPropagation(); e.preventDefault(); } },
+  };
 }

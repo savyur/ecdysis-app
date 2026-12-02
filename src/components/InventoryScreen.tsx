@@ -8,7 +8,7 @@ import { parseDice } from '../data/weapons';
 import { Icon } from '../ui/icons';
 import { Message, Tag, signed } from './kit';
 import { SKILL_BY_ID } from '../data/skills';
-import { AspectBadge, SectionHead } from './sheet';
+import { AspectBadge, SectionHead, Group as GroupBlock } from './sheet';
 
 export type Group = (typeof GROUPS)[number]['kind'];
 
@@ -59,13 +59,12 @@ export function InventoryScreen({ c, onItem, onAdd }: { c: Character; onItem: (i
   return <>{GROUPS.map(g => {
     const items = c.items.filter(i => itemGroup(i) === g.kind);
     return (
-      <section key={g.kind} className="group">
-        <SectionHead title={g.title} action={<button className="icon-button head-action" aria-label={`Добавить: ${g.title}`} onClick={() => onAdd(g.kind)}><Icon name="ui/plus" /></button>} />
+      <GroupBlock key={g.kind} id={`inventory:${g.title}`} title={g.title} action={<button className="icon-button head-action" aria-label={`Добавить: ${g.title}`} onClick={() => onAdd(g.kind)}><Icon name="ui/plus" /></button>}>
         <div className="card-content">
           {items.length ? items.map((i, n) => <ItemRow key={i.id} c={c} item={i} divider={n > 0} onClick={() => onItem(i)} />)
             : <Message title={EMPTY[g.kind]} />}
         </div>
-      </section>
+      </GroupBlock>
     );
   })}</>;
 }

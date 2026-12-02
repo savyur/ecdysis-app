@@ -49,7 +49,8 @@ export function itemAspects(i: ItemInstance): [AspectId, number][] {
   return (Object.entries(a) as [AspectId, number][]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 6);
 }
 /** «Сильное»: любой Аспект ≥ 4. */
-export const isStrong = (i: ItemInstance) => itemAspects(i).some(([, v]) => v >= 4);
+/** Сильный предмет: Аспект от 4. У книг метки нет: их Аспект — порог изучения, а не сила. */
+export const isStrong = (i: ItemInstance) => itemKind(i) !== 'book' && itemAspects(i).some(([, v]) => v >= 4);
 
 /** Многоразовый инструмент (uses «reusable» в каталоге): не тратится и не поглощается. */
 export const isReusable = (i: ItemInstance) => itemKind(i) === 'tool' && (i.refId ? TOOL_BY_ID[i.refId]?.uses === 'reusable' : !i.custom?.uses);

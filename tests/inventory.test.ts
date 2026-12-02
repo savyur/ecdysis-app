@@ -1,4 +1,5 @@
 // Инвентарь: поглощение (контрарные пары, качели), Лишиться, перезарядка, броня, изучение книг.
+import { BOOKS } from '../src/data/occult';
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
 import { absorbItem, canAbsorb, discardItem, finishStudy, isRead, itemAspects, itemGroup, itemKind, itemUses, isStrong, netAspects, payStudy, reload, setReserve, studyCost, tierLangMod, toggleEquip } from '../src/engine/inventory';
@@ -23,6 +24,7 @@ describe('Группы и строки', () => {
     expect(itemAspects(item(c, 'i-book-kardei'))).toEqual([['knock', 8]]);
     expect(isStrong({ id: 'x', refId: 'substance-labricheskiy-kagor' })).toBe(true);
     expect(isStrong(item(c, 'i-candle'))).toBe(false);
+    expect(isStrong({ id: 'b', refId: BOOKS.find(b => b.threshold >= 4)!.id })).toBe(false);
   });
   it('Применения: инструмент и броня', () => {
     const c = c0();
@@ -96,6 +98,11 @@ describe('Книги', () => {
     const c = finishStudy(c0(), 'i-book-quercuum', true, 'lang-latin');
     expect(c.occult.find(s => s.skillId === 'occult-obryady-korney')!.booksRead).toContain('book-de-ratio-quercuum');
     expect(isRead(c, item(c, 'i-book-quercuum'))).toBe(true);
+  });
+  it('Успех без Искусств: Навык всё равно встаёт в Оккультное', () => {
+    const b = c0();
+    const c = finishStudy({ ...b, arts: {}, occult: b.occult.filter(s => s.skillId !== 'occult-obryady-korney') }, 'i-book-quercuum', true, 'lang-latin');
+    expect(c.occult.find(s => s.skillId === 'occult-obryady-korney')?.booksRead).toEqual(['book-de-ratio-quercuum']);
   });
   it('Провал: повтор после отдыха, отметка языку', () => {
     const c0_ = c0(); const c = finishStudy({ ...c0_, marks: {} }, 'i-book-kardei', false, 'lang-latin');

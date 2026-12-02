@@ -7,7 +7,7 @@ import { ART_NAME, LANGUAGES, LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIER_ROMAN, a
 import { STATS } from '../engine/character';
 import { artCeiling } from '../engine/occult';
 import { NEW_PCT, SKILL_MAX, STAT_MAX, STAT_MIN, STEP, addSkill, addableSkills, changeCount, changed, growByMarks, markCount, readyCount, setStat, toggleTier } from '../engine/progress';
-import { markText } from './sheet';
+import { markText, Group } from './sheet';
 import { ActionBar, FieldRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action } from './kit';
 import { OccultRow } from './OccultScreen';
 import { Icon } from '../ui/icons';
@@ -47,50 +47,44 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
     <div className="screen progress-screen">
       <PageHeader title="Прокачка" role="Игрок" onBack={back} />
       <main className="screen-content">
-        {marks > 0 && <section className="group">
-          <SectionHead title="По отметкам" />
+        {marks > 0 && <Group id="progress:По отметкам" title="По отметкам">
           <div className="card-content">
             <Message title={`С тремя отметками: ${ready}`} text="Бросок роста d100: выше умения — +5%. Потом все отметки стираются, и неполные."
               action={{ label: 'Применить', onClick: () => edit(x => growByMarks(x)) }} />
           </div>
-        </section>}
+        </Group>}
 
-        <section className="group">
-          <SectionHead title="Характеристики" />
+        <Group id="progress:Характеристики" title="Характеристики">
           <div className="card-content">
             {STATS.map((s, i) => <ListRow key={s} control name={STAT_NAME[s]} divider={i > 0} changed={changed.stat(c, d, s)}
               meta={<Stepper label={STAT_NAME[s]} value={d.stats[s]} min={STAT_MIN} max={STAT_MAX} step={STEP.stat} onChange={v => edit(x => setStat(x, s, v))} />} />)}
           </div>
-        </section>
+        </Group>
 
-        <section className="group">
-          <SectionHead title="Умения" />
+        <Group id="progress:Умения" title="Умения">
           <div className="card-content">
             {skills.map((s, i) => <ListRow key={s.id} control name={s.name} mark={markText(d, s.id)} divider={i > 0} changed={changed.skill(c, d, s.id)}
               meta={<Stepper label={s.name} value={d.skills[s.id] ?? 0} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => edit(x => ({ ...x, skills: { ...x.skills, [s.id]: v } }))} />} />)}
           </div>
-        </section>
+        </Group>
 
-        <section className="group">
-          <SectionHead title="Искусства" action={plus('Искусство', () => setPick('art'))} />
+        <Group id="progress:Искусства" title="Искусства" action={plus('Искусство', () => setPick('art'))}>
           <div className="card-content">
             {arts.length ? arts.map((id, i) => <ListRow key={id} control name={artName(id)} spec={ceilingText(d.arts[id] ?? 0)} divider={i > 0} changed={changed.art(c, d, id)}
               meta={<Stepper label={artName(id)} value={d.arts[id] ?? 0} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => edit(x => ({ ...x, arts: { ...x.arts, [id]: v } }))} />} />)
               : <Message title="Искусств нет" text="Искусство добавляется кнопкой «+»." />}
           </div>
-        </section>
+        </Group>
 
-        <section className="group">
-          <SectionHead title="Оккультные Навыки" action={plus('Навык', () => setPick('occult'))} />
+        <Group id="progress:Оккультные Навыки" title="Оккультные Навыки" action={plus('Навык', () => setPick('occult'))}>
           <div className="card-content occult-list edit">
             {d.occult.length ? d.occult.map(sk => <OccultRow key={sk.skillId} c={d} sk={sk} changed={changed.skillTiers(c, d, sk.skillId)}
               onStep={n => edit(x => toggleTier(x, sk.skillId, n))} />)
               : <Message title="Навыков нет" text="Их дают книги. Навык из открытого Искусства добавляется кнопкой «+»." />}
           </div>
-        </section>
+        </Group>
 
-        <section className="group">
-          <SectionHead title="Языки" action={plus('Язык', () => setPick('language'))} />
+        <Group id="progress:Языки" title="Языки" action={plus('Язык', () => setPick('language'))}>
           <div className="card-content">
             {d.languages.length ? d.languages.map((l, i) => {
               const ref = LANG_BY_ID[l.id];
@@ -99,17 +93,16 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
                 meta={<Stepper label={l.name ?? ref?.name ?? l.id} value={l.pct} min={0} max={SKILL_MAX} step={STEP.skill} onChange={v => setPct(l.id, v)} />} />;
             }) : <Message title="Языков нет" text="Язык добавляется кнопкой «+»." />}
           </div>
-        </section>
+        </Group>
 
-        <section className="group">
-          <SectionHead title="Связи" action={plus('Связь', () => setBond({}))} />
+        <Group id="progress:Связи" title="Связи" action={plus('Связь', () => setBond({}))}>
           <div className="card-content">
             {d.bonds.length ? d.bonds.map((b, i) => <ListRow key={b.id} control name={b.name} divider={i > 0} changed={changed.bond(c, d, b.id)} onClick={() => setBond({ b })}
               meta={<Stepper label={b.name} value={b.value} min={0} max={d.stats['ХАР']} step={STEP.bond}
                 onChange={v => edit(x => ({ ...x, bonds: x.bonds.map(y => (y.id === b.id ? { ...y, value: v } : y)) }))} />} />)
               : <Message title="Связей нет" text="Связь добавляется кнопкой «+»." />}
           </div>
-        </section>
+        </Group>
       </main>
       <ActionBar count={count} warning={armed ? UNSAVED : undefined} onReset={() => { setArmed(false); setD(c); }} onSave={() => { setArmed(false); onSave(d); }} />
 

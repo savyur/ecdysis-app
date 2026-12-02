@@ -2,14 +2,14 @@
 import { useState } from 'react';
 import type { Character, RollLogEntry, RulesVersion } from '../data/types';
 import type { Settings, Theme } from '../store/settings';
-import { KeyValueRow, PageHeader, ListRow, Message, Segment } from './kit';
-import { SectionHead } from './sheet';
+import { CheckRow, KeyValueRow, PageHeader, ListRow, Message, Segment } from './kit';
+import { SectionHead, Group } from './sheet';
 import { StepTag } from './RollSheet';
 
 export type Page = 'log' | 'settings';
 const TITLE: Record<Page, string> = { log: 'Журнал', settings: 'Настройки' };
 
-export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onDelete: () => void; email?: string; onSignOut?: () => void }
+export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onFastRolls: (v: boolean) => void; onDelete: () => void; email?: string; onSignOut?: () => void }
 
 export function PageScreen({ page, c, log = [], onBack, settings }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void; settings?: SettingsProps }) {
   return (
@@ -65,13 +65,12 @@ function LogDays({ log }: { log: RollLogEntry[] }) {
     {days.map((d, i) => (
       <div className="log-day" key={d.title}>
         <span className={`rail-track${i === days.length - 1 ? ' end' : ''}`} aria-hidden="true"><span className="node" /><span className="line" /></span>
-        <section className="group">
-          <SectionHead title={d.title} />
+        <Group id={`log:${d.title}`} title={d.title}>
           <div className="card-content">
             {d.entries.map((e, n) => <ListRow key={e.id} name={e.what} details={logDetails(e)} divider={n > 0}
               meta={e.step ? <StepTag s={e.step} /> : undefined} />)}
           </div>
-        </section>
+        </Group>
       </div>
     ))}
   </div>;
@@ -81,8 +80,9 @@ export const RULES_NOTE = 'Усложнённые: каст забирает с�
 export const DELETE_WARNING = 'Персонаж и его журнал удалятся. Нажмите «Удалить персонажа» ещё раз.';
 const savedAt = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? 'Сохранено на телефоне' : `Сохранено в ${time(iso)}`; };
 
-/** Player / Settings: «ПРАВИЛА», «ТЕМА», «АККАУНТ», «ПЕРСОНАЖ». Правки сразу; удаление в два нажатия, уход с экрана сбрасывает первое. */
-function SettingsBlocks({ c, settings, onRules, onTheme, onDelete, email, onSignOut }: { c: Character } & SettingsProps) {
+export const MOTION_NOTE = 'Все анимации мгновенные: бросок, числа, шторки.';
+/** Player / Settings: «ПРАВИЛА», «ТЕМА», «АНИМАЦИИ», «АККАУНТ», «ПЕРСОНАЖ». Правки сразу; удаление в два нажатия, уход с экрана сбрасывает первое. */
+function SettingsBlocks({ c, settings, onRules, onTheme, onFastRolls, onDelete, email, onSignOut }: { c: Character } & SettingsProps) {
   const [armed, setArmed] = useState(false);
   const systemNight = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   return <>
@@ -94,6 +94,11 @@ function SettingsBlocks({ c, settings, onRules, onTheme, onDelete, email, onSign
     <section className="block">
       <SectionHead title="Тема" />
       <Segment label="Тема" value={settings.theme ?? (systemNight ? 'night' : 'day')} onChange={onTheme} options={[{ value: 'day', label: 'День' }, { value: 'night', label: 'Ночь' }]} />
+    </section>
+    <section className="block">
+      <SectionHead title="Анимации" />
+      <CheckRow label="Быстрые броски" checked={!!settings.fastRolls} onChange={onFastRolls} />
+      <span className="sans-caption muted">{MOTION_NOTE}</span>
     </section>
     <section className="block">
       <SectionHead title="Аккаунт" />

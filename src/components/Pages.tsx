@@ -9,7 +9,7 @@ import { StepTag } from './RollSheet';
 export type Page = 'log' | 'settings';
 const TITLE: Record<Page, string> = { log: 'Журнал', settings: 'Настройки' };
 
-export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onDelete: () => void }
+export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onDelete: () => void; email?: string; onSignOut?: () => void }
 
 export function PageScreen({ page, c, log = [], onBack, settings }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void; settings?: SettingsProps }) {
   return (
@@ -82,7 +82,7 @@ export const DELETE_WARNING = 'Персонаж и его журнал удал�
 const savedAt = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? 'Сохранено на телефоне' : `Сохранено в ${time(iso)}`; };
 
 /** Player / Settings: «ПРАВИЛА», «ТЕМА», «АККАУНТ», «ПЕРСОНАЖ». Правки сразу; удаление в два нажатия, уход с экрана сбрасывает первое. */
-function SettingsBlocks({ c, settings, onRules, onTheme, onDelete }: { c: Character } & SettingsProps) {
+function SettingsBlocks({ c, settings, onRules, onTheme, onDelete, email, onSignOut }: { c: Character } & SettingsProps) {
   const [armed, setArmed] = useState(false);
   const systemNight = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   return <>
@@ -97,9 +97,9 @@ function SettingsBlocks({ c, settings, onRules, onTheme, onDelete }: { c: Charac
     </section>
     <section className="block">
       <SectionHead title="Аккаунт" />
-      <KeyValueRow k="Почта" value="Без входа" />
+      <KeyValueRow k="Почта" value={email ?? "Без входа"} />
       <KeyValueRow k="Синхронизация" value={savedAt(c.updatedAt)} />
-      <button className="button sans-button" disabled>Выйти</button>
+      <button className="button sans-button" disabled={!onSignOut} onClick={onSignOut}>Выйти</button>
     </section>
     <section className="block">
       <SectionHead title="Персонаж" />

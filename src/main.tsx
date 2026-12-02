@@ -4,7 +4,7 @@ import './ui/base.css';
 import './ui/components.css';
 import { Root } from './Root';
 import { EngineCheck } from './screens/EngineCheck';
-import { openStore, loadCurrent } from './store/character';
+import { openStore, loadCurrent, loadAccount } from './store/character';
 
 const root = createRoot(document.getElementById('root')!);
 // Временный экран «Расчёт» — по адресу #calc.
@@ -13,5 +13,6 @@ else openStore().then(async store => {
   let legacy: Storage | undefined;
   try { legacy = localStorage; } catch { /* нет localStorage */ }
   const initial = await loadCurrent(store, legacy);
-  root.render(<StrictMode><Root initial={initial} store={store} /></StrictMode>);
+  const account = await loadAccount(store).catch(() => undefined);
+  root.render(<StrictMode><Root initial={initial} store={store} account={account} /></StrictMode>);
 });

@@ -517,3 +517,15 @@ div.stat-cell { cursor: default; }
 .temptation-sheet .note { color: var(--text-secondary); }
 .occult-row.edit > button.info { display: flex; flex-direction: column; gap: inherit; width: 100%; background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; font: inherit; }
 .list-row.changed { position: relative; }
+
+/* Вход (Auth / *): Content — Main (Brand, Form) и Legal; поля safe/top и safe/bottom у экрана. */
+.auth-screen { padding: var(--safe-top) 0 var(--safe-bottom); }
+.auth-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-48); padding: var(--space-48) var(--page-margin) var(--space-24); }
+.auth-main { display: flex; flex-direction: column; gap: var(--space-48); padding-bottom: var(--space-24); }
+.auth-screen .brand { display: flex; align-items: center; gap: var(--space-16); }
+.auth-screen .wordmark { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); color: var(--text-primary); }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.auth-form .warning { color: var(--text-signal); min-height: var(--font-caption-line); }
+.auth-form .button { width: 100%; }
+.auth-screen .legal { display: flex; align-items: center; gap: var(--space-16); color: var(--text-secondary); text-decoration: none; }
+.auth-screen .legal .licence-logo { flex-shrink: 0; }

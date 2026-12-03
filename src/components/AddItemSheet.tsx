@@ -28,7 +28,13 @@ export const isDice = (t: string) => { try { parseDice(t); return true; } catch 
 type Sub = 'weapon' | 'armor' | 'other';
 const subOf = (x?: CustomItem): Sub => (x?.weapon ? 'weapon' : x?.armor ? 'armor' : 'other');
 const COVERS = [{ value: 'body', label: 'Тело' }, { value: 'head', label: 'Голова' }, { value: 'melee', label: 'Ближний бой' }] as const;
-const FIRE = [{ value: 'none', label: 'Без очереди' }, { value: 'burst', label: 'Очередь' }, { value: 'burst-only', label: 'Только очередь' }] as const;
+const FIRE = [{ value: 'none', label: 'Нет' }, { value: 'burst', label: 'Есть' }, { value: 'burst-only', label: 'Только очередь' }] as const;
+/** Умения штрафа из текста через запятую, по названию. Неизвестное имя — null. */
+export function parseSkills(t: string): string[] | null {
+  const names = t.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  const ids = names.map(n => SKILLS.find(k => k.name.toLowerCase() === n)?.id);
+  return ids.every(Boolean) ? ids as string[] : null;
+}
 
 /** Каталог группы: расходники — вещества, растения, свечи; инструменты; снаряжение — оружие и броня; книги; Воспоминания. */
 export function catalogFor(g: Group): Entry[] {
@@ -71,8 +77,9 @@ export function AddItemSheet({ c, group, edit, onClose, onAdd, onSaveRef, onRemo
   const [armorValue, setArmorValue] = useState(edit?.armor?.value ?? 1);
   const [covers, setCovers] = useState<'body' | 'head' | 'melee'>(edit?.armor?.covers ?? 'body');
   const [durability, setDurability] = useState(edit?.armor?.uses ?? 3);
-  const [penalty, setPenalty] = useState<0 | -10 | -20>(edit?.armor?.penalty?.value ?? 0);
-  const [penaltySkills, setPenaltySkills] = useState<string[]>(edit?.armor?.penalty?.skills ?? []);
+  const [penalty, setPenalty] = useState<-10 | -20>(edit?.armor?.penalty?.value ?? -10);
+  const [penaltyText, setPenaltyText] = useState((edit?.armor?.penalty?.skills ?? []).map(id => SKILL_BY_ID[id]?.name ?? id).join(', '));
+  const penaltySkills = parseSkills(penaltyText);
   const [armed, setArmed] = useState(false);
   const toggle = (a: AspectId) => setAspects(x => { const n = { ...x }; if (n[a]) delete n[a]; else n[a] = 1; return n; });
   const [usesSet, setUses] = useState<number | null>(edit?.uses ?? null);
@@ -93,14 +100,14 @@ export function AddItemSheet({ c, group, edit, onClose, onAdd, onSaveRef, onRemo
   const addPicked = () => { onAdd(picked.map(id => ({ id: newItemId(), ...list.find(e => e.id === id)!.make() }))); onClose(); };
   const ranged = attacks.some(a => a.skill === 'ranged');
   const weaponOk = attacks.every(a => isDice(a.damage));
-  const customOk = !!name.trim() && (sub !== 'weapon' || weaponOk) && (sub !== 'armor' || !penalty || penaltySkills.length > 0);
+  const customOk = !!name.trim() && (sub !== 'weapon' || weaponOk) && (sub !== 'armor' || penaltySkills !== null);
   /** Поля своего предмета по виду. Старая строка stat не переносится. */
   const customData = (): CustomItem => {
     const a = Object.fromEntries(Object.entries(aspects).filter(([, v]) => v! > 0));
     const base: CustomItem = { name: name.trim(), type: type!, aspects: sub === 'other' ? a : {}, ...(desc.trim() ? { description: desc.trim() } : {}) };
     if (sub === 'weapon') return { ...base, weapon: { attacks: attacks.map(x => ({ skill: x.skill, damage: x.damage.replace('−', '-').trim() })),
-      range: range.trim() || (ranged ? '' : 'ближний бой'), shots: [1, ranged ? shots : 1], fire: ranged ? fire : 'none', ...(ranged && magazine ? { magazine } : {}) } };
-    if (sub === 'armor') return { ...base, armor: { value: armorValue, covers, uses: durability, ...(penalty ? { penalty: { skills: penaltySkills, value: penalty } } : {}) } };
+      range: ranged ? range.trim() : 'ближний бой', shots: [1, ranged ? shots : 1], fire: ranged ? fire : 'none', ...(ranged && magazine ? { magazine } : {}) } };
+    if (sub === 'armor') return { ...base, armor: { value: armorValue, covers, uses: durability, ...(penaltySkills?.length ? { penalty: { skills: penaltySkills, value: penalty } } : {}) } };
     return { ...base, ...(type === 'tool' ? { uses } : {}) };
   };
   const addCustom = () => {
@@ -137,32 +144,39 @@ export function AddItemSheet({ c, group, edit, onClose, onAdd, onSaveRef, onRemo
           {type === 'gear' && <Segment label="Вид" value={sub} onChange={setSub} options={[{ value: 'weapon', label: 'Оружие' }, { value: 'armor', label: 'Броня' }, { value: 'other', label: 'Прочее' }]} />}
           {sub === 'weapon' && <>
             {attacks.map((a, n) => <section key={n} className="block">
-              <SectionHead title={attacks.length > 1 ? `Атака ${n + 1}` : 'Атака'} action={n > 0 ? <button className="icon-button head-action" aria-label={`Убрать атаку ${n + 1}`} onClick={() => setAttacks(l => l.filter((_, k) => k !== n))}><Icon name="ui/close" /></button>
-                : attacks.length < 2 ? <button className="icon-button head-action" aria-label="Добавить атаку" onClick={() => setAttacks(l => [...l, { skill: l[0].skill === 'melee' ? 'ranged' : 'melee', damage: '' }])}><Icon name="ui/plus" /></button> : undefined} />
-              <Segment label={`Умение атаки ${n + 1}`} value={a.skill} onChange={v => setAttack(n, { skill: v })} options={ATTACK_SKILLS.map(id => ({ value: id, label: SKILL_BY_ID[id]?.name ?? id }))} />
+              <div className="labeled">
+                <span className="sans-label label head">{attacks.length > 1 ? `Умение атаки ${n + 1}` : 'Умение атаки'}
+                  {n > 0 && <button className="icon-button" aria-label={`Убрать атаку ${n + 1}`} onClick={() => setAttacks(l => l.filter((_, k) => k !== n))}><Icon name="ui/close" /></button>}</span>
+                <Segment label={`Умение атаки ${n + 1}`} value={a.skill} onChange={v => setAttack(n, { skill: v })} options={ATTACK_SKILLS.map(id => ({ value: id, label: SKILL_BY_ID[id]?.name ?? id }))} />
+              </div>
               <label className={`input-field${a.damage && !isDice(a.damage) ? ' error' : ''}`}>
                 <input value={a.damage} onChange={e => setAttack(n, { damage: e.target.value })} aria-label={`Урон ${n + 1}`} placeholder="1d8" />
-                <span className="helper sans-caption">{a.damage && !isDice(a.damage) ? 'Урон по форме: 1d8, 2d6+2, 1d4-1' : 'Урон: 1d8, 2d6+2, 1d4-1'}</span>
+                <span className="helper sans-caption">{a.damage && !isDice(a.damage) ? 'Урон по форме: 1d8, 2d6+2, 1d4-1' : 'Урон: 1d8, 1d4-1'}</span>
               </label>
             </section>)}
-            <label className="input-field">
-              <input value={range} onChange={e => setRange(e.target.value)} aria-label="Дальность" placeholder={ranged ? '50 м' : 'ближний бой'} />
-              <span className="helper sans-caption">Дальность</span>
-            </label>
+            {attacks.length < 2 && <button className="button sans-button" onClick={() => setAttacks(l => [...l, { skill: l[0].skill === 'melee' ? 'ranged' : 'melee', damage: '' }])}>+ атака</button>}
             {ranged && <>
-              <FieldRow label="Выстрелов за ход, до" stepper={<Stepper label="Выстрелов за ход" value={shots} min={1} max={5} onChange={setShots} />} />
-              <Segment label="Очередь" value={fire} onChange={setFire} options={[...FIRE]} />
-              <FieldRow label="Магазин, 0 — нет" stepper={<Stepper label="Магазин" value={magazine} min={0} max={100} onChange={setMagazine} />} />
+              <label className="input-field">
+                <input value={range} onChange={e => setRange(e.target.value)} aria-label="Дальность" placeholder="50 м" />
+                <span className="helper sans-caption">Дальность</span>
+              </label>
+              <FieldRow label="Выстрелов" stepper={<Stepper label="Выстрелов" value={shots} min={1} max={5} onChange={setShots} />} />
+              <div className="labeled"><span className="sans-label label">Очередь</span><Segment label="Очередь" value={fire} onChange={setFire} options={[...FIRE]} /></div>
+              <FieldRow label="Магазин" stepper={<Stepper label="Магазин" value={magazine} min={0} max={100} onChange={setMagazine} />} />
             </>}
           </>}
           {sub === 'armor' && <>
             <FieldRow label="Броня" stepper={<Stepper label="Броня" value={armorValue} min={1} max={10} onChange={setArmorValue} />} />
-            <Segment label="Закрывает" value={covers} onChange={setCovers} options={[...COVERS]} />
+            <div className="labeled"><span className="sans-label label">Закрывает</span><Segment label="Закрывает" value={covers} onChange={setCovers} options={[...COVERS]} /></div>
             <FieldRow label="Прочность" stepper={<Stepper label="Прочность" value={durability} min={1} max={20} onChange={setDurability} />} />
-            <Segment label="Штраф снаряжения" value={penalty} onChange={v => { setPenalty(v); if (!v) setPenaltySkills([]); }} options={[{ value: 0, label: 'Нет' }, { value: -10, label: '−10' }, { value: -20, label: '−20' }]} />
-            {penalty !== 0 && <div className="card-content target-list">
-              {SKILLS.map(k => <CheckRow key={k.id} label={k.name} checked={penaltySkills.includes(k.id)} onChange={() => setPenaltySkills(l => (l.includes(k.id) ? l.filter(x => x !== k.id) : [...l, k.id]))} />)}
-            </div>}
+            <div className="labeled">
+              <span className="sans-label label">Штраф (необязательно)</span>
+              <label className={`input-field${penaltySkills === null ? ' error' : ''}`}>
+                <input value={penaltyText} onChange={e => setPenaltyText(e.target.value)} aria-label="Умения штрафа" placeholder="Уклонение" />
+                <span className="helper sans-caption">{penaltySkills === null ? 'Нет такого умения. Умения через запятую' : 'Умения'}</span>
+              </label>
+              <Segment label="Штраф" value={penalty} onChange={setPenalty} options={[{ value: -10, label: '−10' }, { value: -20, label: '−20' }]} />
+            </div>
           </>}
           {sub === 'other' && <>
             <div className="picker" role="group" aria-label="Аспекты">

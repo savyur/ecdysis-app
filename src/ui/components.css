@@ -420,6 +420,11 @@ button.status-chip:active { background: var(--fill-pressed); }
 .add-sheet .results-list { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; }
 .add-sheet .amounts { display: flex; flex-direction: column; gap: var(--space-8); }
 .add-sheet .picker { padding: 0; }
+/* С3 (Figma 3 декабря): подписи над Segment и полями — sans/label, text/secondary, как «Оружие» в WeaponPick. */
+.add-sheet .body.form > * { flex-shrink: 0; }
+.add-sheet .labeled { display: flex; flex-direction: column; gap: var(--space-8); }
+.add-sheet .labeled > .label { color: var(--text-secondary); }
+.add-sheet .labeled > .label.head { display: flex; align-items: center; justify-content: space-between; min-height: var(--space-24); }
 .item-sheet .block, .add-sheet .block { display: flex; flex-direction: column; gap: var(--space-8); }
 .item-sheet .preview { display: flex; flex-direction: column; }
 .item-sheet .notes, .item-sheet .confirm .copy { display: flex; flex-direction: column; gap: var(--space-4); color: var(--text-primary); }

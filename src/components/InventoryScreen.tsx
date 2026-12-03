@@ -25,7 +25,9 @@ function itemStat(c: Character, i: ItemInstance): string | undefined {
 /** Note строки: штраф брони («Уклонение −10»). */
 function itemNote(i: ItemInstance): string | undefined {
   const a = itemKind(i) === 'armor' ? armorRef(i) : undefined;
-  return a?.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : undefined;
+  const pen = a?.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : undefined;
+  // Своя карточка (С3, Figma 3 декабря): Note «Своё».
+  return [isOwnId(i.refId) && 'Своё', pen].filter(Boolean).join(' · ') || undefined;
 }
 
 /** ItemRow: имя, Note, Аспекты (по убыванию, до 6); справа «Сильное», Stat, Uses. */
@@ -43,7 +45,6 @@ export function ItemRow({ c, item, divider = true, selected, onClick }: { c: Cha
         {aspects.length > 0 && <span className="aspects">{aspects.map(([a, v]) => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{v}</span></span>)}</span>}
       </span>
       <span className="meta">
-        {isOwnId(item.refId) && <Tag tone="default" label="Своё" />}
         {isStrong(item) && <Tag tone="strong" label="Сильное" />}
         {stat && <span className="stat sans-value">{stat}</span>}
         {uses && <span className="uses sans-value tnum">{uses.left} / {uses.max}</span>}

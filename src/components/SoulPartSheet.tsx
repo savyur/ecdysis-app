@@ -161,10 +161,17 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                     meta={<ValueText value={`Связь ${b.value}`} muted />} onClick={() => { if (bond === b.id) { setBond(null); setBondPick(false); } else setBond(b.id); }} />)}
                 </div>
                 {bond && <ChangeRow label="Связь −1d4" />}
-              </div> : <SheetActions actions={[
-                { label: 'Сжечь Волю', disabled: c.wp.cur <= 1 || bond !== null, onClick: () => setWill(true) },
-                { label: 'На Связь', disabled: !c.bonds.length, onClick: () => setBondPick(true) },
-              ]} />}
+                <span className="hint sans-caption">Выбранная Связь примет трещину и потеряет 1d4.</span>
+              </div> : <>
+                <SheetActions actions={[
+                  { label: 'Сжечь Волю', disabled: c.wp.cur <= 1 || bond !== null, onClick: () => setWill(true) },
+                  { label: 'На Связь', disabled: !c.bonds.length, onClick: () => setBondPick(true) },
+                ]} />
+                {/* DeflectHint (3 декабря, Пётр): имена кнопок не меняются, пояснение — постоянно; недоступность — после него. */}
+                <span className="hint sans-caption">Новую трещину можно отвести. Сжечь Волю: потратьте ОВ и бросьте d100, цель — ОВ × 5. Успех снимает трещину, ОВ тратятся всегда. На Связь: трещина не ставится, одна Связь теряет 1d4.</span>
+                {c.wp.cur <= 1 && <span className="hint sans-caption">Сжечь Волю: нужно 2 ОВ.</span>}
+                {!c.bonds.length && <span className="hint sans-caption">На Связь: Связей нет.</span>}
+              </>}
             </div>}
             {armed === 1 && <ChangeRow label="Душа" from={c.soul.whole} to={Math.max(0, c.soul.whole - 1)} />}
           </>}

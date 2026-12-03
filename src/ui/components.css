@@ -356,6 +356,7 @@ button.status-chip:active { background: var(--fill-pressed); }
 .soul-part-sheet .deflect .sheet-actions .actions { padding-bottom: 0; }
 .soul-part-sheet .bond-pick { display: flex; flex-direction: column; gap: var(--space-8); }
 .soul-part-sheet .bond-pick .label { color: var(--text-secondary); }
+.soul-part-sheet .deflect .hint, .roll-sheet .hint { color: var(--text-secondary); }
 .soul-note { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); }
 .soul-note p { margin: 0; }
 .text-link { background: none; border: 0; padding: 0; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }

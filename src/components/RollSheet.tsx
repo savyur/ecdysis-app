@@ -5,7 +5,7 @@ import { useLogWrite } from '../store/log';
 import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
 import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
 import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../data/weapons';
-import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
+import { Hint, Labeled, SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { AspectId, Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
 import { MARKS_MAX, markOf, skillMods, statMods } from '../engine/character';
@@ -125,6 +125,15 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
     return value + modSum(all) <= 0;
   };
   const floorHit = value > 0 && blocks(situation);
+  // Почему варианты неактивны (аудит текстов, Т2).
+  const blockedHint = (() => {
+    const kinds = attack ? (Object.keys(ATTACK_KIND) as AttackKind[]).filter(id => blocks(situation, id)).map(id => ATTACK_KIND[id].label) : [];
+    const sits = SITUATION.filter(v => blocks(v)).map(signed);
+    const all = [...kinds, ...sits];
+    if (!all.length || tgt === null) return undefined;
+    const list = all.length > 1 ? `${all.slice(0, -1).join(', ')} и ${all[all.length - 1]}` : all[0];
+    return `${list} ${all.length > 1 ? 'недоступны' : 'недоступно'}: цель станет 0 или ниже.`;
+  })();
   const label = attack ? subject.name : subject.kind === 'skill' ? 'Умение' : subject.kind === 'soul' ? 'Душа' : subject.kind === 'art' ? 'Искусство' : will ? 'ОВ × 5' : subject.id;
 
   // Сжечь Волю: ОВ тратятся при броске, при любом исходе.
@@ -203,11 +212,12 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
                   : <span className="sans-label against">Нужно преимущество +20 или Аспект выше базы</span>)}
               </div>
             </div>
-            {attack && <Segment label="Вид атаки" value={kind} onChange={setKind}
-              options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} />}
+            {attack && <Labeled label="Атака"><Segment label="Вид атаки" value={kind} onChange={setKind}
+              options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} /></Labeled>}
             {will ? <FieldRow label="ОВ" stepper={<Stepper label="ОВ" value={burn} min={1} max={Math.max(1, c.wp.cur - 1)} onChange={setBurn} />} />
               : meditation ? <Segment label="Связь" value={bond ? 'near' : 'none'} onChange={v => setBond(v === 'near')} options={[{ value: 'none', label: 'Без Связи' }, { value: 'near', label: 'Связь рядом +10' }]} />
-              : <Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} />}
+              : <Labeled label="Ситуация"><Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} /></Labeled>}
+            {!will && !meditation && <Hint text={blockedHint} />}
           </div>
           <SheetActions actions={[
             { label: 'Ввести вручную', icon: 'ui/edit', disabled: tgt === null, onClick: () => { setText(''); setMode('manual'); } },

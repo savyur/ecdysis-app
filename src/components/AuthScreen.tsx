@@ -18,7 +18,7 @@ export const authFilled = (mode: AuthMode, email: string, password: string, repe
 /** Warning формы: только когда поля заполнены (пустые — кнопка disabled без текста). */
 export function authWarning(mode: AuthMode, email: string, password: string, repeat: string): string | undefined {
   if (!authFilled(mode, email, password, repeat)) return;
-  if (!emailOk(email)) return mode === 'signin' ? 'Неверная почта или пароль' : 'Неверная почта';
+  if (!emailOk(email)) return 'Почта записана неверно';
   if (mode === 'signup' && password !== repeat) return 'Пароли не совпадают';
 }
 

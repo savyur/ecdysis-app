@@ -106,7 +106,7 @@ export function AddItemSheet({ c, group, onClose, onAdd }: { c: Character; group
         </div>}
         <SheetActions tight actions={step === 'search' ? [
           ...(type ? [{ label: 'Свой предмет', icon: 'ui/plus', onClick: () => setStep('custom') } as Action] : []),
-          { label: `Добавить ${picked.length}`, kind: 'primary', disabled: !picked.length, onClick: addPicked },
+          { label: picked.length ? `Добавить ${picked.length}` : 'Добавить', kind: 'primary', disabled: !picked.length, onClick: addPicked },
         ] : [
           ...(list.length ? [{ label: 'Назад', onClick: () => setStep('search') } as Action] : []),
           { label: 'Добавить', kind: 'primary', disabled: !name.trim(), onClick: addCustom },

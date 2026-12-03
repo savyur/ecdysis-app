@@ -12,7 +12,7 @@ describe('Описания', () => {
     expect(i.text).toBeTruthy();
     expect(i.details!.map(d => d[0])).toEqual(['Примеры', 'Не путать', 'Против']);
   });
-  it('Каждое Искусство имеет описание и Принципы', () => {
+  it('Каждое Искусство имеет описание и Аспекты', () => {
     expect(ARTS.map(a => a.artId).sort()).toEqual(Object.keys(ART_NAME).sort());
     for (const a of ARTS) { expect(artInfo(a.artId).text).toBeTruthy(); expect(a.aspects.length).toBeGreaterThan(0); }
   });

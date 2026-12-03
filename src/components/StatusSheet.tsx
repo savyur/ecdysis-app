@@ -38,9 +38,9 @@ function ArmorBlock({ c }: { c: Character }) {
             <div key={w.item.id} className={`item-row${w.usesLeft === 0 ? ' disabled' : ''}`}>
               <span className="info">
                 <span className="name sans-label">{w.ref.name}</span>
-                {p && <span className="note sans-caption">{p.skills.map(s => SKILL_BY_ID[s]?.name ?? s).join(', ')} {p.value < 0 ? '−' : '+'}{Math.abs(p.value)}</span>}
+                <span className="note sans-caption">{[`прочность ${w.usesLeft} из ${w.ref.uses}`, p && `${p.skills.map(s => SKILL_BY_ID[s]?.name ?? s).join(', ')} ${p.value < 0 ? '−' : '+'}${Math.abs(p.value)}`].filter(Boolean).join(' · ')}</span>
               </span>
-              <span className="meta sans-value tnum"><span>{w.ref.value}</span><span>{w.usesLeft} / {w.ref.uses}</span></span>
+              <span className="meta sans-value tnum">Броня {w.ref.value}</span>
             </div>
           );
         }) : <Message title="Броня не надета" />}
@@ -97,7 +97,7 @@ export function StatusSheet({ c, kind, onClose, onApply, onEffect }: {
             </span>
             <Stepper label="Изменение" value={delta} min={-cur} max={max - cur} onChange={setDelta} sign />
           </div>
-          <ChangeRow label={t.short} from={cur} to={next} />
+          {delta !== 0 && <ChangeRow label={t.short} from={cur} to={next} />}
           {hit && (
             <div className="armor-toggle">
               <CheckRow label="Урон приходится на броню" checked={onArmor} onChange={setOnArmor} />

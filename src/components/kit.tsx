@@ -4,6 +4,12 @@ import { Drum } from '../ui/Drum';
 import { motionOff } from '../store/settings';
 import { Icon } from '../ui/icons';
 
+/** Hint (аудит текстов, Т2): почему элемент неактивен. sans/caption, text/secondary; пустой текст — ничего. */
+export const Hint = ({ text }: { text?: string }) => text ? <span className="hint sans-caption">{text}</span> : null;
+
+/** Labeled: подпись sans/label text/secondary над Segment, промежуток space/8. */
+export const Labeled = ({ label, children }: { label: string; children: ReactNode }) => <div className="labeled"><span className="sans-label label">{label}</span>{children}</div>;
+
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 const ROWS = '.list-row, .change-row, .check-row, .field-row, .item-row, .key-value-row, .control-row, .message';

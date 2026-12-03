@@ -19,7 +19,8 @@ const DURATION: Record<Duration, string> = {
   'next-roll': 'следующий бросок', turn: 'ход', scene: 'сцена', sortie: 'вылазка', 'until-sleep': 'до сна', 'until-removed': 'до снятия',
 };
 const ASPECT_IDS_SET = new Set(['edge', 'heart', 'forge', 'scale', 'lantern', 'nectar', 'moth', 'rose', 'grail', 'winter', 'sky', 'moon', 'knock']);
-const targetName = (t?: string) => (!t ? '' : SKILL_BY_ID[t]?.name ?? (ASPECT_IDS_SET.has(t) ? aspectName(t as AspectId) : t));
+const STAT_NAME: Record<string, string> = { СИЛ: 'Сила', ТЕЛ: 'Телосложение', ЛОВ: 'Ловкость', ИНТ: 'Интеллект', ВОЛ: 'Воля', ХАР: 'Харизма' };
+const targetName = (t?: string) => (!t ? '' : SKILL_BY_ID[t]?.name ?? STAT_NAME[t] ?? (ASPECT_IDS_SET.has(t) ? aspectName(t as AspectId) : t));
 const turnsText = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'хода' : 'ходов'}`;
 const shiftText = (e: Effect) => Object.entries(e.aspects ?? {}).map(([a, v]) => `${aspectName(a as AspectId)} ${v! > 0 ? '+' : '−'}${Math.abs(v!)}`).join(', ');
 const effectDetails = (e: Effect) => [e.nature === 'unseen' && 'Незримое', e.modifiers?.length ? modifiersText(e.modifiers, targetName) : targetName(e.target), shiftText(e), e.dot && `урон ${e.dot} за ход в бою`, e.duration === 'turn' && e.turns ? turnsText(e.turns) : DURATION[e.duration]].filter(Boolean).join(' · ');
@@ -48,19 +49,20 @@ function ArmorBlock({ c }: { c: Character }) {
   );
 }
 
-/** EffectsBlock: «ВОЗДЕЙСТВИЯ». «+» и строки открывают EffectPicker. */
-/** fold — сворачиваемая Group (экран «Душа»); в шторке ОЗ — без сворачивания. */
-export function EffectsBlock({ c, onEffect, fold }: { c: Character; onEffect?: (e?: Effect) => void; fold?: boolean }) {
+/** EffectsBlock: «ВОЗДЕЙСТВИЯ». «+» и строки открывают EffectPicker.
+ *  fold — сворачиваемая Group (экран «Лист», все воздействия); в шторке ОЗ — без сворачивания, только урон за ход (dot). С2, 3 декабря. */
+export function EffectsBlock({ c, onEffect, fold, dotOnly }: { c: Character; onEffect?: (e?: Effect) => void; fold?: boolean; dotOnly?: boolean }) {
+  const list = dotOnly ? c.effects.filter(e => e.dot) : c.effects;
   const action = <button className="icon-button head-action" aria-label="Добавить воздействие" disabled={!onEffect} onClick={() => onEffect?.()}><Icon name="ui/plus" /></button>;
   const content = (
       <div className="card-content">
-        {c.effects.length ? c.effects.map((e, i) => (
+        {list.length ? list.map((e, i) => (
           <ListRow key={e.id ?? i} name={e.source} details={effectDetails(e)} divider={i > 0} onClick={onEffect ? () => onEffect(e) : undefined}
             meta={e.value && e.kind === 'modifier' && !e.modifiers?.length ? <Badge value={e.value} /> : undefined} />
-        )) : <Message title="Воздействий нет" />}
+        )) : <Message title={dotOnly ? 'Урона за ход нет' : 'Воздействий нет'} text={dotOnly ? 'Все воздействия — на экране «Лист».' : undefined} />}
       </div>
   );
-  if (fold) return <Group id="soul:Воздействия" title="Воздействия" action={action}>{content}</Group>;
+  if (fold) return <Group id="sheet:Воздействия" title="Воздействия" action={action}>{content}</Group>;
   return <section className="group"><SectionHead title="Воздействия" action={action} />{content}</section>;
 }
 
@@ -104,7 +106,7 @@ export function StatusSheet({ c, kind, onClose, onApply, onEffect }: {
           )}
           {warning && <span className="warning sans-caption">{warning}</span>}
         </div>
-        {kind === 'hp' && <div className="blocks"><ArmorBlock c={c} /><EffectsBlock c={c} onEffect={onEffect} /></div>}
+        {kind === 'hp' && <div className="blocks"><ArmorBlock c={c} /><EffectsBlock c={c} onEffect={onEffect} dotOnly /></div>}
         <SheetActions actions={[
           { label: 'К максимуму', disabled: next === max, onClick: () => setDelta(max - cur) },
           { label: 'Применить', kind: 'primary', disabled: delta === 0, onClick: () => { onApply(delta, !!hit && onArmor); onClose(); } },

@@ -76,6 +76,24 @@ export function effectModFor(e: Effect, skillId: string, aspect?: AspectId): num
   return e.kind === 'modifier' && e.value && (e.target === skillId || (aspect && e.target === aspect)) ? e.value : 0;
 }
 
+/** Модификатор воздействия к броску характеристики (×5): цель — эта характеристика. «Все умения» на характеристики не действует. */
+export function effectStatMod(e: Effect, stat: string): number {
+  if (e.modifiers?.length) return e.modifiers.filter(m => m.skills !== 'all' && m.skills.includes(stat)).reduce((a, m) => a + m.value, 0);
+  return e.kind === 'modifier' && e.value && e.target === stat ? e.value : 0;
+}
+
+/** Вид цели воздействия (EffectPicker, выбор «На что»). */
+export type TargetKind = 'skill' | 'aspect' | 'stat' | 'all';
+export const targetKindOf = (id: string): Exclude<TargetKind, 'all'> =>
+  (STATS as string[]).includes(id) ? 'stat' : ASPECT_IDS.includes(id as AspectId) ? 'aspect' : 'skill';
+/** Цели воздействия: все умения или список id (умения, Аспекты, характеристики). */
+export function effectTargets(e?: Pick<Effect, 'modifiers' | 'target'>): { kind: TargetKind; ids: string[] } {
+  const m = e?.modifiers?.[0];
+  if (m?.skills === 'all') return { kind: 'all', ids: [] };
+  const ids = m ? m.skills : e?.target ? [e.target] : [];
+  return { kind: ids.length ? targetKindOf(ids[0]) : 'skill', ids };
+}
+
 /** Добавить состояние: повтор слабой ступени переводит её в сильную (Кровотечение → Сильное кровотечение). */
 export function addState(c: Character, e: Effect, rnd: () => number = Math.random): { c: Character; stepped?: string } {
   const ref = e.refId ? EFFECT_BY_ID[e.refId] : undefined;

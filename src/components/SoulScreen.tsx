@@ -1,4 +1,4 @@
-// Экран Души (Player / Soul): SoulTrack (усложнённые правила), «Связи», «Воздействия». Имена — как в Figma.
+// Экран Души (Player / Soul): SoulTrack (усложнённые правила), «Связи». «Воздействия» — на экране «Лист» (С2, 3 декабря). Имена — как в Figma.
 import { Drum } from '../ui/Drum';
 import type { Character, Effect, SoulPart } from '../data/types';
 import { SOUL_PARTS, soulIcon } from '../data/soulParts';
@@ -7,7 +7,6 @@ import { CRACK_CELLS, SOUL_MAX, TIER_MODS, isLost, partCracks, soulTier, type So
 import { Badge, ListRow, Message, ValueText, useLongPress } from './kit';
 import { soulPartInfo, useInfo } from './InfoSheet';
 import { AspectBadge, Plate, SectionHead, Group } from './sheet';
-import { EffectsBlock } from './StatusSheet';
 
 const TIER_LABEL: Record<SoulTier, string> = { human: 'Человек', detached: 'Отстранённый', alien: 'Чужой' };
 
@@ -78,10 +77,9 @@ function BondsBlock({ c }: { c: Character }) {
   );
 }
 
-export function SoulScreen({ c, onPart, onCheck, onEffect }: { c: Character; onPart: (p: SoulPart) => void; onCheck: () => void; onEffect?: (e?: Effect) => void }) {
+export function SoulScreen({ c, onPart, onCheck }: { c: Character; onPart: (p: SoulPart) => void; onCheck: () => void }) {
   return <>
     <section className="soul"><SectionHead title="Душа" /><SoulTrack c={c} onPart={onPart} onCheck={onCheck} /></section>
     <BondsBlock c={c} />
-    <EffectsBlock c={c} onEffect={onEffect} fold />
   </>;
 }

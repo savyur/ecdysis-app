@@ -9,7 +9,7 @@ import { growthChanges, growthNames, type RestChange } from '../engine/rest';
 import { artCeiling } from '../engine/occult';
 import { NEW_PCT, SKILL_MAX, STAT_MAX, STAT_MIN, STEP, addSkill, addableSkills, changeCount, changed, growByMarks, markCount, readyCount, setStat, toggleTier } from '../engine/progress';
 import { markText, Group } from './sheet';
-import { ActionBar, ChangeRow, FieldRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action, useScrollTopOn } from './kit';
+import { ActionBar, ChangeRow, FieldRow, KeyValueRow, ListRow, Message, PageHeader, SheetActions, SheetTop, Stepper, type Action, useScrollTopOn } from './kit';
 import { OccultRow } from './OccultScreen';
 import { Icon } from '../ui/icons';
 import { SectionHead } from './sheet';
@@ -199,7 +199,9 @@ export function FormSheet({ bond, min = 0, max, onClose, onSave, onRemove }: { b
             <input autoFocus value={name} onChange={e => setName(e.target.value)} aria-label="Имя" />
             <span className="helper sans-caption">Имя</span>
           </label>
-          <FieldRow label="Значение" stepper={<Stepper label="Значение" value={value} min={min} max={max} onChange={setValue} />} />
+          {/* Создание: Связь равна Харизме — статичное значение без Stepper (С5, 3 декабря). */}
+          {min === max ? <KeyValueRow k="Значение" value={String(max)} />
+            : <FieldRow label="Значение" stepper={<Stepper label="Значение" value={value} min={min} max={max} onChange={setValue} />} />}
           {/* Почему кнопки Stepper не нажимаются: Связь не выше Харизмы, при создании — равна ей. */}
           <span className="hint sans-caption">{min === max ? `Новая Связь равна Харизме: ${max}.` : `Связь не выше Харизмы: ${max}.`}</span>
         </div>

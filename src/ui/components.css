@@ -443,6 +443,11 @@ button.status-chip:active { background: var(--fill-pressed); }
 .effect-picker .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-8) 0; }
 .effect-picker .amounts { display: flex; flex-direction: column; gap: var(--space-8); }
 .effect-picker .picker { padding: 0; }
+/* С1 (Figma 3 декабря): «На что» — подпись, Segment, список целей как Weapons (высота 110: две строки и половина третьей). */
+.effect-picker .labeled { display: flex; flex-direction: column; gap: var(--space-8); }
+.effect-picker .labeled > .label { color: var(--text-secondary); }
+.effect-picker .target-list > * { flex-shrink: 0; }
+.effect-picker .target-list { max-height: 110px; overflow-y: auto; touch-action: pan-y; flex-shrink: 0; border: 1px solid var(--border-default); display: flex; flex-direction: column; }
 
 /* Прокачка (Player / Progress): ListRow lines=control, ChangedBar, OccultStep size=edit, ActionBar, FormSheet */
 .list-row.control { position: relative; cursor: default; padding: var(--space-4) var(--card-padding); min-height: 52px; }

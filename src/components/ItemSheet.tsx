@@ -6,7 +6,7 @@ import { ARMOR_BY_ID } from '../data/armor';
 import { SKILL_BY_ID } from '../data/skills';
 import { diceText } from '../engine/damage';
 import { aspectMod, knockSoulMod } from '../engine/aspects';
-import { absorbAspects, canAbsorb, canReload, isReusable, isStrong, itemAspectValues, itemDescription, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
+import { absorbAspects, armorRef, weaponRef, canAbsorb, canReload, isReusable, isStrong, itemAspectValues, itemDescription, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
 import { SUBSTANCE_BY_ID, SUBSTANCE_TYPE, TOOL_BY_ID } from '../data/items';
 import { ASPECT_IDS } from '../engine/aspects';
 import { ChangeRow, FieldRow, Segment, SheetActions, SheetTop, Stepper, signed, type Action } from './kit';
@@ -16,12 +16,12 @@ import { Note } from './SoulPartSheet';
 export function itemSubtitle(i: ItemInstance): string {
   const k = itemKind(i);
   if (k === 'weapon') {
-    const w = REF_BY_ID[i.refId!];
+    const w = weaponRef(i)!;
     const dmg = w.attacks[0] ? diceText(parseDice(w.attacks[0].damage)) : '';
     return ['Оружие', dmg, i.ammo && `в оружии ${i.ammo.cur} из ${i.ammo.max}`, i.ammo && `запас ${i.ammo.reserve}`].filter(Boolean).join(' · ');
   }
   if (k === 'armor') {
-    const a = ARMOR_BY_ID[i.refId!]; const u = itemUses(i)!;
+    const a = armorRef(i)!; const u = itemUses(i)!;
     const pen = a.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : '';
     return [`Броня ${a.value}`, `прочность ${u.left} из ${u.max}`, i.equipped && 'надета', pen].filter(Boolean).join(' · ');
   }
@@ -39,9 +39,11 @@ export function itemSubtitle(i: ItemInstance): string {
 
 const pairText = ([a, b]: [AspectId, AspectId]) => `${aspectName(a)} и ${aspectName(b)} гасят друг друга`;
 
-export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onReserve, onEquip }: {
+export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onReserve, onEquip, onEdit }: {
   c: Character; item: ItemInstance; onClose: () => void;
   onAbsorb: () => void; onDiscard: (one: boolean) => void; onReload: () => void; onReserve: (n: number) => void; onEquip: () => void;
+  /** Своя карточка (С3): «Править» открывает её форму. */
+  onEdit?: () => void;
 }) {
   const [step, setStep] = useState<'main' | 'discard'>('main');
   const [one, setOne] = useState(true);
@@ -66,6 +68,7 @@ export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onR
   if (absorb) main.push({ label: 'Поглотить', kind: 'primary', onClick: () => { onAbsorb(); onClose(); } });
   if (k === 'weapon' && item.ammo) main.push({ label: 'Перезарядить', disabled: !canReload(item), onClick: onReload });
   if (k === 'armor') main.push({ label: item.equipped ? 'Снять' : 'Надеть', onClick: onEquip });
+  if (onEdit) main.splice(1, 0, { label: 'Править', onClick: onEdit });
 
   return (
     <div className="overlay" onClick={onClose}>

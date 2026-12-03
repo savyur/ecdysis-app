@@ -32,6 +32,7 @@ export interface Character {
   ailments?: { id: string; part: SoulPart; cure?: number }[]; // Недуги отброшенных частей; cure — текущий порог лечения (min…max)
   effects: Effect[];
   items: ItemInstance[];
+  ownRefs?: OwnRef[];                                    // свои карточки справочника (С3, 3 декабря): поиск показывает их с меткой «Своё»
   memories: string[];
   notes: string;
   create?: import('../engine/create').CreateState;       // черновик: состояние мастера создания
@@ -53,8 +54,13 @@ export interface Effect {
   dot?: 'd2'|'d4';                                       // урон за ход — только в боевой сцене мастера; приложение не наносит
 }
 
+/** Свой предмет (С3, 3 декабря): поля по виду. weapon / armor — те же поля, что у WeaponRef / ArmorRef. stat — старая строка «урон или броня» (только чтение). */
+export interface CustomItem { name: string; type: string; aspects: Partial<Record<AspectId, number>>; uses?: number; stat?: string; description?: string;
+  weapon?: Pick<WeaponRef, 'attacks' | 'range' | 'shots' | 'fire' | 'magazine'>; armor?: Pick<ArmorRef, 'value' | 'covers' | 'penalty' | 'uses'> } // type: consumable | tool | gear | memory
+/** Своя карточка справочника: id «own-…»; предмет ссылается на неё refId и держит копию полей в custom. */
+export type OwnRef = CustomItem & { id: string };
 export interface ItemInstance { id: string; refId?: string; usesLeft?: number;
-  custom?: { name: string; type: string; aspects: Partial<Record<AspectId, number>>; uses?: number; stat?: string; description?: string }; // type: consumable | tool | gear | memory
+  custom?: CustomItem;
   read?: boolean; studyFailed?: boolean;                 // книга: прочитана; провал изучения — повтор после отдыха
   ammo?: { cur: number; max: number; reserve: number };  // оружие с патронами: в оружии, магазин, запас (28 ноября); калибров нет
   equipped?: boolean; }                                  // броня надета: штраф снаряжения действует; прочность — usesLeft, 0 — разрушена

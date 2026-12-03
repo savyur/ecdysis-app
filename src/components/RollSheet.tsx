@@ -5,6 +5,7 @@ import { useLogWrite } from '../store/log';
 import { diceText, hits, effectiveArmor, ATTACK_KIND, type AttackKind } from '../engine/damage';
 import { shotModes, ammoRange, defaultFire, volley, rollVolley, BURST_DICE, type ShotMode } from '../engine/combat';
 import { ATTACK_SKILLS, UNARMED, REF_BY_ID, attackWith, type Weapon } from '../data/weapons';
+import { weaponRef } from '../engine/items';
 import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { AspectId, Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
@@ -51,7 +52,7 @@ function saveLast(skill: string, id: string) { try { localStorage.setItem(lastWe
 
 /** Оружие из Инвентаря под это умение; для Ближнего боя ещё «Без оружия». */
 export function weaponsFor(c: Character, skill: string): Weapon[] {
-  const own = c.items.map(i => (i.refId && REF_BY_ID[i.refId] ? attackWith(REF_BY_ID[i.refId], skill) : null)).filter((w): w is Weapon => !!w);
+  const own = c.items.map(i => { const r = weaponRef(i); return r ? attackWith(r, skill) : null; }).filter((w): w is Weapon => !!w);
   const uniq = [...new Map(own.map(w => [w.id, w])).values()];
   return skill === 'melee' ? [...uniq, UNARMED] : uniq;
 }
@@ -61,7 +62,7 @@ function Illustration() {
 }
 
 /** Предмет Инвентаря под оружие: сначала с патронами. */
-const itemOf = (c: Character, w: Weapon) => c.items.find(i => i.refId === w.id && i.ammo) ?? c.items.find(i => i.refId === w.id);
+const itemOf = (c: Character, w: Weapon) => c.items.find(i => (i.refId ?? i.id) === w.id && i.ammo) ?? c.items.find(i => (i.refId ?? i.id) === w.id);
 /** Патроны считаются только у огнестрельной атаки (штык и приклад их не тратят). */
 const ammoOf = (c: Character, w: Weapon) => (w.magazine !== undefined ? itemOf(c, w)?.ammo : undefined);
 

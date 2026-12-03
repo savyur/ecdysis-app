@@ -56,4 +56,9 @@ describe('Воздействия', () => {
     expect(effectTargets({ modifiers: [{ skills: 'all', value: -10 }] })).toEqual({ kind: 'all', ids: [] });
     expect(effectTargets(undefined)).toEqual({ kind: 'skill', ids: [] });
   });
+  it('С1: несколько Аспектов — модификатор ко всем умениям этих Аспектов', () => {
+    const e: Effect = { id: 'm', kind: 'modifier', modifiers: [{ skills: ['edge', 'moon'], value: -10 }], value: -10, duration: 'until-sleep', source: 'Дурман' };
+    const c = { ...c0(), effects: [e] };
+    expect(skillMods(c, 'melee').some(m => m.source === 'Дурман' && m.value === -10)).toBe(true);
+  });
 });

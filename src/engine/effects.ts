@@ -72,7 +72,8 @@ export function effectFromRef(ref: EffectRef, id: string, rnd: () => number = Ma
 
 /** Модификатор воздействия к умению: список модификаторов состояния или одна цель (умение или его Аспект). */
 export function effectModFor(e: Effect, skillId: string, aspect?: AspectId): number {
-  if (e.modifiers?.length) return e.modifiers.filter(m => m.skills === 'all' || m.skills.includes(skillId)).reduce((a, m) => a + m.value, 0);
+  // Группа целей: умение или Аспект умения (С1: несколько Аспектов пишутся группой).
+  if (e.modifiers?.length) return e.modifiers.filter(m => m.skills === 'all' || m.skills.includes(skillId) || (!!aspect && m.skills.includes(aspect))).reduce((a, m) => a + m.value, 0);
   return e.kind === 'modifier' && e.value && (e.target === skillId || (aspect && e.target === aspect)) ? e.value : 0;
 }
 

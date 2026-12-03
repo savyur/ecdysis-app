@@ -10,7 +10,7 @@ import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
 import { markOnFail, spendItemAmmo } from './engine/character';
 import { spendWill } from './engine/will';
-import { StatusSheet } from './components/StatusSheet';
+import { EffectsBlock, StatusSheet } from './components/StatusSheet';
 import { AspectSheet } from './components/AspectSheet';
 import { changeAspect, toBase } from './engine/aspectChange';
 import { MenuSheet, type MenuTarget } from './components/MenuSheet';
@@ -138,8 +138,9 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         {tab === 'sheet' ? <>
           <SheetHeader c={c} onMenu={() => setMenu(true)} onEdit={() => { saved.current = content.current?.scrollTop ?? 0; setProgress(true); }} />
           <StatGrid c={c} onStat={s => setRoll({ kind: 'stat', id: s, name: s, value: c.stats[s] * 5 })} />
+          <EffectsBlock c={c} onEffect={e => setEffectOpen({ effect: e })} fold />
           <Aspects c={c} onAspect={setAspect} onSpend={() => setSpendOpen({ step: 'pick' })} onSkill={s => setRoll({ kind: 'skill', id: s.id, name: s.name, value: c.skills[s.id] ?? 0 })} />
-        </> : tab === 'soul' ? <SoulScreen c={c} onEffect={e => setEffectOpen({ effect: e })} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
+        </> : tab === 'soul' ? <SoulScreen c={c} onPart={setSoulPart} onCheck={() => setRoll({ kind: 'soul', id: 'soul', name: 'Проверка Души', value: c.soul.whole * 10 })} />
         : tab === 'occult' ? <OccultScreen c={c}
           onArt={id => setRoll({ kind: 'art', id, name: artName(id), value: c.arts[id] ?? 0 })}
           onSkill={sk => setOccult(sk.skillId)}

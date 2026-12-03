@@ -5,7 +5,7 @@ import { SKILL_BY_ID } from '../data/skills';
 import { aspectMod } from './aspects';
 import { d100, target, type Mod } from './roll';
 import { burnoutMod } from './will';
-import { effectModFor } from './effects';
+import { effectModFor, effectStatMod } from './effects';
 
 export const STATS: Stat[] = ['СИЛ', 'ТЕЛ', 'ЛОВ', 'ИНТ', 'ВОЛ', 'ХАР'];
 
@@ -75,6 +75,14 @@ export function skillMods(c: Character, skillId: string, extra: Mod[] = []): Mod
   if (ref) { const v = aspectMod(c.aspects, ref.aspect); if (v) mods.push({ source: 'aspect', value: v }); }
   for (const e of c.effects) { const v = effectModFor(e, skillId, ref?.aspect); if (v) mods.push({ source: e.source, value: v }); }
   const g = gearPenalty(c, skillId); if (g) mods.push({ source: 'снаряжение', value: g });
+  const b = burnoutMod(c); if (b) mods.push(b);
+  return mods;
+}
+
+/** Модификаторы к броску характеристики (×5): воздействия на эту характеристику + выгорание. */
+export function statMods(c: Character, stat: string): Mod[] {
+  const mods: Mod[] = [];
+  for (const e of c.effects) { const v = effectStatMod(e, stat); if (v) mods.push({ source: e.source, value: v }); }
   const b = burnoutMod(c); if (b) mods.push(b);
   return mods;
 }

@@ -9,7 +9,7 @@ import { weaponRef } from '../engine/items';
 import { SheetTop, SheetActions, Segment, Tag, ListRow, ValueText, Badge, Stepper, Chip, FieldRow, signed, type TagTone, type Action } from './kit';
 import type { AspectId, Character } from '../data/types';
 import { d100, step, isSuccess, target, modSum, type Mod, type Step } from '../engine/roll';
-import { MARKS_MAX, markOf, skillMods } from '../engine/character';
+import { MARKS_MAX, markOf, skillMods, statMods } from '../engine/character';
 import { burnoutMod, canReroll, rerollCost, BURNOUT, BURNOUT_AT } from '../engine/will';
 import { knockSoulMod } from '../engine/aspects';
 import { aspectName } from './sheet';
@@ -110,6 +110,7 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
   const situational: Mod[] = [...(kindMod ? [kindMod] : []), ...(situation ? [{ source: 'Ситуация', value: situation }] : [])];
   const knock = subject.kind === 'soul' ? knockSoulMod(c.aspects) : 0;
   const baseMods = subject.kind === 'skill' ? skillMods(c, subject.id, subject.extra)
+    : subject.kind === 'stat' ? [...statMods(c, subject.id), ...(subject.extra ?? [])]
     : will ? (c.wp.cur - burn <= BURNOUT_AT ? [BURNOUT] : [])
     : subject.kind === 'art' ? [...(subject.consonant ? [{ source: 'Созвучие', value: 20 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m)
     : [...(knock ? [{ source: 'Стук', value: knock }] : []), ...(bond ? [{ source: 'Связь', value: 10 }] : []), burnoutMod(c)].filter((m): m is Mod => !!m);

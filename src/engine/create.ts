@@ -112,12 +112,22 @@ export interface CreateState {
   step: number;
   name: string; profession: string; temptation: string; level?: LevelId;
   statMethod: StatMethod; stats?: Record<Stat, number>; archetype?: number;
+  /** Значения каждой вкладки шага 2: при переключении способа своё не теряется (тест 2 декабря). */
+  statsBy?: Partial<Record<StatMethod, { stats?: Record<Stat, number>; archetype?: number }>>;
   lead?: AspectId; second?: AspectId; aspects?: Record<AspectId, number>;
   skills: Record<string, number>; skillTypes: Record<string, string>;
   spread: number; arts: Record<string, number>; occult: { skillId: string; tier: number }[];
   langs: Partial<Record<LangSlot, string>>; extraLang?: string; otherLang?: string;
   bonds: { id: string; name: string }[];
 }
+/** Смена способа шага 2: прежняя вкладка запоминает свои значения, новая возвращает свои. */
+export function switchStatMethod(x: CreateState, m: StatMethod): CreateState {
+  if (x.statMethod === m) return x;
+  const statsBy = { ...x.statsBy, [x.statMethod]: { stats: x.stats, archetype: x.archetype } };
+  const back = statsBy[m];
+  return { ...x, statMethod: m, statsBy, stats: back?.stats, archetype: back?.archetype };
+}
+
 export const emptyState = (): CreateState => ({ step: 1, name: '', profession: '', temptation: '', statMethod: 'manual', skills: {}, skillTypes: {}, spread: 0, arts: {}, occult: [], langs: {}, bonds: [] });
 /** Смена уровня сбрасывает шаги 3–7 (Связи остаются: их число от уровня не зависит, значение = ХАР). */
 export const resetFromLevel = (s: CreateState, level: LevelId): CreateState =>
@@ -157,10 +167,8 @@ export function stepWarning(s: CreateState, step: number): string | undefined {
       return;
     }
     case 6:
-      if (!s.langs.open) return 'Выберите явный язык';
-      if (!s.langs.ancient) return 'Выберите древний язык';
+      // Обязателен только Незримый язык; явный, древний и второй язык ветерана — по желанию (тест 2 декабря). Лимиты прежние.
       if (!s.langs.unseen) return 'Выберите Незримый язык';
-      if (level === 'veteran' && !s.extraLang) return 'Выберите ещё один древний или Незримый язык';
       return;
     case 7:
       if (s.bonds.length < 2) return 'Добавьте хотя бы 2 Связи';

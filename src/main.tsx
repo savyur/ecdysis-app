@@ -4,8 +4,10 @@ import './ui/base.css';
 import './ui/components.css';
 import { Root } from './Root';
 import { InfoHost } from './components/InfoSheet';
+import { installEnterKey } from './ui/enterKey';
 import { openStore, loadCurrent, loadAccount } from './store/character';
 
+installEnterKey();
 const root = createRoot(document.getElementById('root')!);
 openStore().then(async store => {
   let legacy: Storage | undefined;

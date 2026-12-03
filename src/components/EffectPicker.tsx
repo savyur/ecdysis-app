@@ -100,16 +100,20 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
           </label>
           {ref && <span className="hint sans-caption">{ref.text}</span>}
           <Segment label="Природа" value={nature} onChange={setNature} options={[{ value: 'explicit', label: 'Явное' }, { value: 'unseen', label: 'Незримое' }]} />
+          {/* ShiftNote (Figma 3 декабря): под «Природой», только у Явного. */}
+          {nature === 'explicit' && <span className="hint sans-caption">Явное воздействие не сдвигает Аспекты. Сдвиг Аспектов — у Незримого.</span>}
+          <div className="labeled">
+            <span className="sans-label label">На что</span>
           <Segment label="На что" value={tKind === 'all' ? 'skill' : tKind} onChange={k => { setTKind(k); setTIds([]); setTq(''); }} options={KIND_OPTIONS} />
           {tKind === 'aspect' && <div className="picker" role="group" aria-label="На что: Аспекты">
             {ASPECT_IDS.map(a => <button key={a} className={`aspect-pick${tIds.includes(a) ? ' selected' : ''}`} aria-pressed={tIds.includes(a)} aria-label={aspectName(a)} onClick={() => toggleTarget(a)}><AspectBadge id={a} /></button>)}
           </div>}
-          {tKind === 'stat' && <div className="card-content target-list">
+          {tKind === 'stat' && <div className="target-list">
             {STATS.map(k => <CheckRow key={k} label={STAT_NAME[k]} checked={tIds.includes(k)} onChange={() => toggleTarget(k)} />)}
           </div>}
           {(tKind === 'skill' || tKind === 'all') && <>
             <label className="input-field search"><input type="search" placeholder="Поиск умения" aria-label="Поиск умения" value={tq} onChange={e => setTq(e.target.value)} /></label>
-            <div className="card-content target-list">
+            <div className="target-list">
               <CheckRow label="Все умения" checked={tKind === 'all'} onChange={v => { setTKind(v ? 'all' : 'skill'); setTIds([]); }} />
               {/* Выбранные — сверху. При «Все умения» список скрыт. */}
               {tKind === 'skill' && [...SKILLS].filter(k => tIds.includes(k.id) || k.name.toLowerCase().includes(tq.trim().toLowerCase()))
@@ -117,11 +121,12 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
                 .map(k => <CheckRow key={k.id} label={k.name} checked={tIds.includes(k.id)} onChange={() => toggleTarget(k.id)} />)}
             </div>
           </>}
+          </div>
           <Segment label="Модификатор" value={value} onChange={setValue} options={VALUES.map(v => ({ value: v, label: signed(v) }))} />
           {/* Явное (кровотечение, яд, травма) Аспекты не сдвигает: выбор только у Незримого. */}
           {nature === 'unseen' ? <div className="picker" role="group" aria-label="Сдвиг Аспектов">
             {ASPECT_IDS.map(a => <button key={a} className={`aspect-pick${aspects[a] !== undefined ? ' selected' : ''}`} aria-pressed={aspects[a] !== undefined} aria-label={aspectName(a)} onClick={() => toggle(a)}><AspectBadge id={a} /></button>)}
-          </div> : <span className="hint sans-caption">Явное воздействие не сдвигает Аспекты. Сдвиг Аспектов — у Незримого.</span>}
+          </div> : null}
           {nature === 'unseen' && Object.keys(aspects).length > 0 && <div className="amounts">
             {ASPECT_IDS.filter(a => aspects[a] !== undefined).map(a => <FieldRow key={a} lead={<AspectBadge id={a} small />} label={aspectName(a)}
               stepper={<Stepper label={aspectName(a)} sign value={aspects[a]!} min={-10} max={10} onChange={v => setAspects(x => ({ ...x, [a]: v }))} />} />)}

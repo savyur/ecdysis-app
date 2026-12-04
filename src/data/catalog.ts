@@ -2,7 +2,7 @@
 // Здесь — проверка файлов. Сами записи читают модули категорий (armor.ts и др.).
 import type { CatalogBase, CatalogFile, CatalogKind } from './types';
 
-export const CATALOG_SCHEMA = 1;
+export const CATALOG_SCHEMA = 2; // 2 — 4 декабря: поле rule (техника) отдельно от description (лор)
 export const CATALOG_KINDS: CatalogKind[] = ['aspects', 'soul-parts', 'skills', 'occult', 'languages', 'books', 'substances', 'tools', 'weapons', 'armor', 'memories', 'taints', 'ailments', 'disorders', 'manifestations', 'effects', 'arts'];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -13,7 +13,7 @@ export const REFS: Partial<Record<CatalogKind, Record<string, CatalogKind>>> = {
 };
 
 /**
- * Проверка набора файлов: версия схемы, kind совпадает с именем файла, у записи есть id, name, description,
+ * Проверка набора файлов: версия схемы, kind совпадает с именем файла, у записи есть id, name, description или rule,
  * id — kebab-case и уникален во всех каталогах, ссылки по REFS ведут на существующие записи.
  * Возвращает список ошибок; пустой — всё верно.
  */
@@ -32,8 +32,8 @@ export function checkCatalogs(files: Record<string, CatalogFile<CatalogBase>>): 
       const at = `${name} [${i}]`;
       if (typeof e.id !== 'string' || !KEBAB.test(e.id)) errors.push(`${at}: id «${e.id}» не kebab-case`);
       if (typeof e.name !== 'string' || !e.name) errors.push(`${at}: нет name`);
-      if (typeof e.description !== 'string') errors.push(`${at}: нет description`);
-      if (/\[\[/.test(e.description ?? '')) errors.push(`${at}: ссылка Obsidian [[…]] в description`);
+      if (typeof e.description !== 'string' && typeof e.rule !== 'string') errors.push(`${at}: нет description или rule`);
+      if (/\[\[/.test(`${e.description ?? ''}${e.rule ?? ''}`)) errors.push(`${at}: ссылка Obsidian [[…]] в description или rule`);
       const prev = seen.get(e.id);
       if (prev) errors.push(`${at}: id «${e.id}» уже есть в ${prev}`); else seen.set(e.id, name);
       ids.add(e.id);

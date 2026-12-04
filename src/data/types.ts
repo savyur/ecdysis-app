@@ -81,7 +81,8 @@ export interface LanguageRef extends CatalogBase { kind: 'open'|'ancient'|'unsee
 // Каталоги справочников (28 ноября). Один файл на категорию: data/catalog/<kind>.json
 export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations'|'effects'|'arts';
 export interface CatalogFile<T> { schemaVersion: number; kind: CatalogKind; entries: T[]; }
-export interface CatalogBase { id: string; name: string; description: string; hidden?: boolean; source?: string; } // source — файл хранилища
+// Голос текста (4 декабря): quote и description — лор (Literata, блок Lore), rule — техника (sans/caption). У записи есть description или rule.
+export interface CatalogBase { id: string; name: string; description?: string; rule?: string; hidden?: boolean; source?: string; } // source — файл хранилища
 export type AspectValues = Partial<Record<AspectId, number>>;
 
 /** Искусство (arts.json, 2 декабря): описание из 30. lore/32-1, Аспекты-Принципы. */
@@ -90,7 +91,7 @@ export interface AspectRef extends CatalogBase { aspectId: AspectId; symbol: str
 export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: AspectId[]; weights: number[]; quote: string; } // aspects — от главного; weights — вес каждого (Хор: Сердце 2, Чаша 1); quote — цитата перед description
 export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; author?: string; } // threshold чётный, ≥ 4; language — id в languages.json; skillId — id в occult.json; description — текст карточки целиком
 export type ArtId = 'horomachistry'|'hushery'|'ithastry'|'nyctodromy'|'illumination'|'birdsong'|'bosk'|'skolekosophy'|'preservation'; // Горомахия, Исихастика, Итастрия, Никтодромия, Просветление, Птичья песнь, Пуща, Сколекософия, Сохранение
-export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; description: string; } // применение Навыка в Искусстве; quote — перед description курсивом
+export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; rule: string; } // применение Навыка в Искусстве; quote — лор курсивом, rule — техника
 export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
 export type SubstanceGroup = 'medicine'|'metal'|'drink'|'pigment'|'spirits'|'essence'|'ink'|'poison'; // лекарство, металл, напиток, пигмент, спиртное, субстанция, чернила, яд
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; group?: SubstanceGroup; craft?: AspectValues; latin?: string; silent?: boolean; } // craft — пороги создания; latin — у растений; silent — Нигилит
@@ -104,10 +105,10 @@ export interface CureRef { aspect: AspectId; value?: number; min?: number; max?:
 export interface TaintRef extends CatalogBase { aspects: AspectId[]; parts: [SoulPart, SoulPart]; ailments: string[]; cure: CureRef; cureSkills: string[]; } // ailments — id в ailments.json; cureSkills — Навыки (occult.json) из карточки; description — цитаты карточки
 export interface AilmentRef extends CatalogBase { aspect: AspectId; part: SoulPart; causes: string[]; cure: CureRef; mask: string; effect: string; } // causes — id в taints.json; mask и effect — глава 28; description — цитаты карточки
 export interface DisorderRef extends CatalogBase { categories: ('violence'|'helplessness')[]; part: SoulPart; flare: string; } // глава 28; flare — эффект Обострения (последний абзац), может быть пуст
-export interface ManifestationRef extends CatalogBase { part: SoulPart; } // глава 27, «Проявления по частям»; name — проявление, description — что даёт
+export interface ManifestationRef extends CatalogBase { part: SoulPart; } // глава 27, «Проявления по частям»; name — проявление, rule — что даёт
 // Состояние из списка (2 декабря): глава 26 «Состояния»
 export interface EffectRef extends CatalogBase {
-  nature: 'manifest'|'unseen'; text: string;                  // text — строка для приложения
+  nature: 'manifest'|'unseen';                                // description — лор, rule — что делает (техника)
   modifiers: { skills: string[] | 'all'; value: number }[];
   aspectShift?: { aspect?: AspectId; min: number; max: number }; // Проклятие: −1…−3, Аспект выбирает мастер
   dot?: 'd2'|'d4'; onApply?: 'd4';                             // урон за ход — только в боевой сцене мастера

@@ -5,25 +5,13 @@ import type { AspectId, Character, SoulPart } from '../data/types';
 import { AILMENT_BY_ID, DISORDER_BY_ID, TAINT_BY_ID, ailmentsOf, disordersOf, manifestationOf, taintsOf } from '../data/soulCatalog';
 import { CRACK_CELLS, CRACK_COVER_SOUL, ailmentCure, canCure, cureAilment, cureNeed, cureTaint, setAilmentCure, castPart, deflectToBond, isLost, partCause, partCracks, restorePart, setPartCracks, setPartTaints, type Cause } from '../engine/soul';
 import { rollDice } from '../engine/dice';
-import { ChangeRow, CheckRow, Hint, ListRow, SheetActions, SheetTop, Segment, Stepper, ValueText, type Action } from './kit';
+import { ChangeRow, CheckRow, Hint, KeyValueRow, ListRow, Lore, Tech, SheetActions, SheetTop, Segment, Stepper, ValueText, type Action } from './kit';
 import { SectionHead, aspectName } from './sheet';
 import { SoulBadge } from './SoulScreen';
 import { RollSheet } from './RollSheet';
 import { ailmentInfo, disorderInfo, taintInfo, useInfo } from './InfoSheet';
 
 const RESOLVE: SoulPart = 'Решимость';
-
-/** Текст с кнопкой «Ещё» / «Свернуть»: короткий текст всегда, полный — по нажатию. */
-export function Note({ short, full, quote, expanded }: { short: string; full?: string; quote?: boolean; expanded?: boolean }) {
-  const [open, setOpen] = useState(!!expanded);
-  return (
-    <div className="soul-note">
-      {short.split('\n').filter(Boolean).map((t, i) => <p key={i} className={quote ? 'serif-body-italic' : 'serif-body'}>{t}</p>)}
-      {full && open && full.split('\n').filter(Boolean).map((t, i) => <p key={i} className="serif-body">{t}</p>)}
-      {full && <button className="text-link sans-caption" onClick={() => setOpen(!open)}>{open ? 'Свернуть' : 'Ещё'}</button>}
-    </div>
-  );
-}
 
 function taintNote(id: string, part: SoulPart) {
   const t = TAINT_BY_ID[id];
@@ -32,15 +20,16 @@ function taintNote(id: string, part: SoulPart) {
     + (ail ? `\nНе вылечена к концу вылазки — проверка Души, провал сбрасывает ${part} с Недугом ${ail.name}.` : '');
 }
 
-function causeNote(cause: Cause): { short: string; full?: string } | null {
+/** Последствие части: техника (эффект, лечение; Обострение — KeyValueRow) и лор описания отдельно (Л1). */
+function CauseNote({ cause }: { cause: Cause }) {
   if (!cause.id) return null;
   if (cause.kind === 'ailment') {
     const a = AILMENT_BY_ID[cause.id];
     const cure = a.cure.min !== undefined ? `${aspectName(a.cure.aspect)} ${a.cure.min}, за каждую вылазку порог растёт на 1, до ${a.cure.max}` : `${aspectName(a.cure.aspect)} ${a.cure.value}`;
-    return { short: `${a.effect}\nЛечение: ${cure}.\nИсцеление возвращает часть.`, full: [`Маска: ${a.mask}`, a.description].join('\n') };
+    return <><Tech text={`${a.effect}\nЛечение: ${cure}.\nИсцеление возвращает часть.`} full={`Маска: ${a.mask}`} /><Lore text={a.description} /></>;
   }
   const d = DISORDER_BY_ID[cause.id];
-  return { short: d.flare ? `Обострение: ${d.flare}` : d.description, full: d.flare ? d.description : undefined };
+  return <>{d.flare && <KeyValueRow k="Обострение" value={d.flare} />}<Tech full={d.rule} text={d.flare ? undefined : d.rule} /></>;
 }
 
 /** Лечение порогом Аспекта: «Стук 5 / 7», недобор, «Взять трещину», кнопка. */
@@ -118,7 +107,6 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   const warn = armed === 1 || (cast && !lost); // отбрасывание — красная линия и ромб
   const handle = warn ? 'crestSignal' : !lost && !cast && sel.length ? 'crest' : 'grip';
   const manifest = manifestationOf(part);
-  const note = causeNote(cause);
 
   const actions: Action[] = lost
     ? [{ label: 'Вернуть часть', onClick: () => { onApply(x => restorePart(x, part)); onClose(); } },
@@ -147,7 +135,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                 {taintsOf(part).map(t => <CheckRow key={t.id} label={t.name} checked={sel.includes(t.id)} signal onChange={on => toggleTaint(t.id, on)} onLongPress={() => show(taintInfo(t.id))} />)}
               </div>
               {sel.map(id => <div key={id} className="group">
-                <Note short={taintNote(id, part)} full={TAINT_BY_ID[id].description} />
+                <Tech text={taintNote(id, part)} /><Lore text={TAINT_BY_ID[id].description} />
                 {baseTaints.includes(id) && <CureBlock c={c} aspect={TAINT_BY_ID[id].cure.aspect} value={TAINT_BY_ID[id].cure.value ?? 0} label="Вылечить Порчу"
                   onCure={crack => { onApply(x => cureTaint(x, part, id, cureNeed(x, TAINT_BY_ID[id].cure.aspect, TAINT_BY_ID[id].cure.value ?? 0), crack)); onClose(); }} />}
               </div>)}
@@ -185,7 +173,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                   onLongPress={() => show(cause.kind === 'ailment' ? ailmentInfo(o.id) : disorderInfo(o.id))}
                   onChange={on => setCause({ kind: cause.kind, id: on ? o.id : undefined })} />)}
               </div>
-              {note && <Note key={cause.id} short={note.short} full={note.full} />}
+              {cause.id && <CauseNote key={cause.id} cause={cause} />}
               {savedAilment && cause.id === savedAilment.id && <>
                 <div className="control-row">
                   <span className="name"><span className="sans-label muted">Порог лечения</span></span>
@@ -198,7 +186,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
             </section>
             {manifest && <section className="group">
               <SectionHead title="Проявление" />
-              <Note short={`${manifest.name}. ${manifest.description}`} />
+              <Tech text={`${manifest.name}. ${manifest.rule ?? ''}`} />
             </section>}
           </>}
         </div>

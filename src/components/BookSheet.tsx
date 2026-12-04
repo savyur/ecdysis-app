@@ -5,19 +5,18 @@ import type { Character, ItemInstance } from '../data/types';
 import { artName, BOOK_BY_ID, LANG_BY_ID, OCCULT_BY_ID, TIER_ROMAN } from '../data/occult';
 import { bookTier, type CastResult } from '../engine/occult';
 import { ALIEN_ART_PCT, ALIEN_COST, ALIEN_EXTRA, alienBlock, isRead, payStudy, studyTerms, tierLangMod } from '../engine/inventory';
-import { ChangeRow, Hint, KeyValueRow, Segment, SheetActions, SheetTop, signed, type Action } from './kit';
-import { Note } from './SoulPartSheet';
+import { ChangeRow, Hint, KeyValueRow, Lore, Segment, SheetActions, SheetTop, signed, type Action } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 import { SourceStep, ThresholdBlock, shortfallOf, thresholdOk } from './Threshold';
 import { RollSheet } from './RollSheet';
 import { useRules } from '../store/settings';
 
-export const STUDY_FAILED = 'Смысл содержимого ускользает. Стоит попробовать позже.';
+export const STUDY_FAILED = 'Изучение не удалось. Повтор — после отдыха.';
 /** Чтение вне Искусства (4 декабря): пояснение чуждой книги до прочтения, условия и запреты. */
 // Лор без чисел (serif/body-italic), числа — только в технике (Hint). Тред «Лорные и технические тексты», разд. 3.3.
-export const ALIEN_NOTE = 'Знание в этой книге чуждо персонажу. Чтение даётся трудно и не без риска. Наградой может стать крупица нового Искусства.';
+export const ALIEN_NOTE = 'Знание в этой книге чуждо искателю. Чтение даётся трудно и не без риска. Наградой может стать крупица нового Искусства.';
 export const ALIEN_TERMS = `Чтение вне Искусства: порог +${ALIEN_EXTRA}, трата ${ALIEN_COST} Аспекта. Провал — трещина. Успех открывает Искусство на ${ALIEN_ART_PCT} %.`;
-export const ALIEN_BLOCK = { tier: 'Чуждую книгу глубже яруса I не прочесть.', sortie: 'Новое Искусство уже открыто в этой вылазке.' } as const;
+export const ALIEN_BLOCK = { tier: 'Вне Искусства читается только ярус I.', sortie: 'Новое Искусство уже открыто в этой вылазке.' } as const;
 
 /** Абзацы карточки: первый — внешний вид книги, остальные — содержимое. */
 const paragraphs = (d: string) => d.split('\n\n').map(p => p.trim()).filter(Boolean);
@@ -60,7 +59,7 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
   const skill = b.skillId ? OCCULT_BY_ID[b.skillId] : undefined;
   const skillArts = skill?.arts.map(a => a.art as string) ?? [];
   const [art, setArt] = useState<string | undefined>(skillArts[0]);
-  const text = paragraphs(b.description);
+  const text = paragraphs(b.description ?? '');
   const have = c.aspects[b.aspect].cur;
 
   if (step === 'source') return <SourceStep c={c} aspect={b.aspect} need={need} sources={sources} className="book-sheet" onClose={onClose}
@@ -91,11 +90,11 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
         <SheetTop title={b.name} subtitle={subtitle} onClose={onClose} />
         <div className="body">
           {step === 'read' ? <>
-            {text[0] && <Note short={text[0]} />}
-            {text.length > 1 && <Note expanded short={text[1]} full={text.length > 2 ? text.slice(2).join('\n') : undefined} />}
+            {text[0] && <Lore text={text[0]} />}
+            {text.length > 1 && <Lore expanded text={text[1]} full={text.length > 2 ? text.slice(2).join('\n') : undefined} />}
           </> : step === 'closed' ? <>
-            {text[0] && <Note short={text[0]} />}
-            {alien && <Note quote short={ALIEN_NOTE} />}
+            {text[0] && <Lore text={text[0]} />}
+            {alien && <Lore isQuote text={ALIEN_NOTE} />}
             {alien && <Hint text={ALIEN_TERMS} />}
             <section className="block">
               <SectionHead title="Требуется" />

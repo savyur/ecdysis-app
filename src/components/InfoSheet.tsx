@@ -11,20 +11,19 @@ import { AILMENT_BY_ID, DISORDER_BY_ID, TAINT_BY_ID } from '../data/soulCatalog'
 import { SOUL_PARTS } from '../data/soulParts';
 import { isLost } from '../engine/soul';
 import type { SoulPart } from '../data/types';
-import { KeyValueRow, Segment, SheetTop } from './kit';
+import { KeyValueRow, Lore, Segment, SheetTop, Tech } from './kit';
 export { useLongPress } from './kit';
 
-export interface Info { title: string; subtitle?: string; quote?: string; text?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string; /** Открыта из другой шторки: есть «←». */ fromSheet?: boolean }
+export interface Info { title: string; subtitle?: string; quote?: string; text?: string; /** Техника: справка (sans/caption) — rule каталога. */ rule?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string; /** Открыта из другой шторки: есть «←». */ fromSheet?: boolean }
 
 const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as Record<AspectId, string>;
 const ASPECT_REF = Object.fromEntries((aspectsFile.entries as { aspectId: AspectId; quote: string; description: string; contrary?: AspectId }[]).map(a => [a.aspectId, a]));
-type SkillEntry = { id: string; base: number; description: string; examples?: string; notConfuse?: string; against?: string };
+type SkillEntry = { id: string; base: number; rule: string; examples?: string; notConfuse?: string; against?: string };
 const SKILL_DATA = Object.fromEntries((skillsFile.entries as SkillEntry[]).map(e => [e.id, e]));
-const paragraphs = (t?: string) => (t ?? '').split('\n').map(p => p.trim()).filter(Boolean);
 
 export function skillInfo(s: SkillRef, value?: number): Info {
   const d = SKILL_DATA[s.id];
-  return { title: s.name, subtitle: [ASPECT_NAME[s.aspect], d && `база ${d.base}%`, value !== undefined && `сейчас ${value}%`].filter(Boolean).join(' · '), text: d?.description,
+  return { title: s.name, subtitle: [ASPECT_NAME[s.aspect], d && `база ${d.base}%`, value !== undefined && `сейчас ${value}%`].filter(Boolean).join(' · '), rule: d?.rule,
     details: [['Примеры', d?.examples], ['Не путать', d?.notConfuse], ['Против', d?.against]].filter((x): x is [string, string] => !!x[1]) };
 }
 
@@ -36,7 +35,7 @@ export function artInfo(id: string, pct?: number): Info {
 
 export function langInfo(id: string, pct?: number, name?: string): Info {
   const l = LANG_BY_ID[id];
-  return { title: l?.name ?? name ?? id, subtitle: ['Язык', l && LANG_KIND[l.kind], pct !== undefined && `${pct}%`].filter(Boolean).join(' · '), quote: l?.quote, text: l?.description ?? 'Описания нет.' };
+  return { title: l?.name ?? name ?? id, subtitle: ['Язык', l && LANG_KIND[l.kind], pct !== undefined && `${pct}%`].filter(Boolean).join(' · '), quote: l?.quote, text: l?.description, rule: l?.description ? undefined : 'Описания нет.' };
 }
 
 export function occultInfo(skillId: string, sk?: OccultSkill): Info {
@@ -73,7 +72,7 @@ export function taintInfo(id: string): Info {
 }
 export function disorderInfo(id: string): Info {
   const d = DISORDER_BY_ID[id];
-  return { title: d?.name ?? id, subtitle: `Расстройство · ${d?.part ?? ''}`, text: d?.description, details: rows([['Обострение', d?.flare]]) };
+  return { title: d?.name ?? id, subtitle: `Расстройство · ${d?.part ?? ''}`, rule: d?.rule, details: rows([['Обострение', d?.flare]]) };
 }
 
 export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }) {
@@ -91,11 +90,11 @@ export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }
         <SheetTop title={info.title} subtitle={info.subtitle} onBack={info.fromSheet ? onClose : undefined} onClose={onClose} />
         {info.arts && info.arts.length > 1 && <Segment label="Искусство" value={art ?? ''} onChange={setArt} options={info.arts.map(a => ({ value: a.id, label: a.label }))} />}
         <div className="body">
-          <div className="soul-note">
-            {info.quote && <p className="serif-body-italic">{info.quote}</p>}
-            {paragraphs(info.text).map((t, i) => <p key={i} className="serif-body">{t}</p>)}
-            {artQuote && paragraphs(artQuote).map((t, i) => <p key={`a${i}`} className="serif-body-italic">{t}</p>)}
-          </div>
+          {/* Л1: лор (цитата, описание) — в Lore; техника (rule) — sans/caption. */}
+          <Lore isQuote text={info.quote} />
+          <Lore text={info.text} />
+          <Lore isQuote text={artQuote} />
+          <Tech text={info.rule} />
           {info.details?.length ? <div className="details">{info.details.map(([k, v]) => <KeyValueRow key={k} k={k} value={v} />)}</div> : null}
         </div>
       </div>

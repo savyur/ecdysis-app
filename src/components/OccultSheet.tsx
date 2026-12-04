@@ -7,9 +7,8 @@ import { useRules } from '../store/settings';
 import { castSkill, consonant, openAspects, skillTiers, tierState, type CastResult } from '../engine/occult';
 import { castCost, castThreshold } from '../engine/threshold';
 import { SourceStep, ThresholdBlock, shortfallOf, thresholdOk } from './Threshold';
-import { ChangeRow, Segment, SheetActions, SheetTop } from './kit';
+import { ChangeRow, Lore, Segment, SheetActions, SheetTop, Tech } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
-import { Note } from './SoulPartSheet';
 
 export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
   c: Character; sk: OccultSkill; onClose: () => void;
@@ -70,7 +69,7 @@ export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
             <SectionHead title="Искусство" />
             <Segment label="Искусство" value={sk.art as ArtId} onChange={a => onArt(a)}
               options={ref.arts.map(a => ({ value: a.art, label: `${artName(a.art)} ${c.arts[a.art] ?? 0}%`, disabled: !(c.arts[a.art] > 0) }))} />
-            {use && <Note key={use.art} quote short={use.quote} full={use.description} />}
+            {use && <><Lore key={use.art} isQuote text={use.quote} /><Tech key={`r${use.art}`} text={use.rule} /></>}
           </section>
         </div>
         <SheetActions actions={[

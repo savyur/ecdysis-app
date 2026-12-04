@@ -488,7 +488,7 @@ button.status-chip:active { background: var(--fill-pressed); }
 .screen-content > .block .muted { color: var(--text-secondary); }
 .screen-content > .block .warning { color: var(--text-warning); }
 
-/* RestSheet «Конец вылазки»: «Усвоить горькие уроки» и пояснение. */
+/* RestSheet «Конец вылазки»: «Бросок роста» и пояснение. */
 .rest-sheet .lessons { display: flex; flex-direction: column; gap: var(--space-8); }
 .rest-sheet .lessons .muted { color: var(--text-secondary); }
 
@@ -630,3 +630,7 @@ div.stat-cell { cursor: default; }
 .input-field.pick { position: relative; }
 .input-field.pick input { padding-right: calc(var(--space-12) + 24px + var(--space-8)); }
 .input-field.pick .arrow { position: absolute; right: var(--space-12); bottom: 10px; width: 24px; height: 24px; color: var(--text-secondary); pointer-events: none; }
+/* Lore и Tech (4 декабря): лор — линия слева 2 px border/default, поле space/12; техника — без линии. */
+.lore { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); border-left: 2px solid var(--border-default); padding-left: var(--space-12); }
+.lore p, .tech p { margin: 0; }
+.tech { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); }

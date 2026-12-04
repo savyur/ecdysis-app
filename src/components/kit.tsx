@@ -310,3 +310,32 @@ export function useScrollTopOn<T extends HTMLElement>(...deps: unknown[]) {
   useEffect(() => { ref.current?.scrollTo?.({ top: 0 }); }, deps);
   return ref;
 }
+
+// Два голоса текста (4 декабря, «Лорные и технические тексты»): лор — Literata в блоке Lore с линией слева; техника — Jost без линии.
+const lines = (t?: string) => (t ?? '').split('\n').map(p => p.trim()).filter(Boolean);
+
+/** Lore: голос мира. Линия слева 2 px border/default, поле space/12. isQuote — курсив. full — текст под «Ещё» (collapsed / expanded). */
+export function Lore({ text, full, isQuote, expanded }: { text?: string; full?: string; isQuote?: boolean; expanded?: boolean }) {
+  const [open, setOpen] = useState(!!expanded);
+  if (!lines(text).length && !lines(full).length) return null;
+  return (
+    <div className="lore">
+      {lines(text).map((t, i) => <p key={i} className={isQuote ? 'serif-body-italic' : 'serif-body'}>{t}</p>)}
+      {full && open && lines(full).map((t, i) => <p key={`f${i}`} className="serif-body">{t}</p>)}
+      {full && <button className="text-link sans-caption" onClick={() => setOpen(!open)}>{open ? 'Свернуть' : 'Ещё'}</button>}
+    </div>
+  );
+}
+
+/** Техника: абзац справки — sans/caption, text/primary, без линии. full — под «Ещё». */
+export function Tech({ text, full }: { text?: string; full?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!lines(text).length && !lines(full).length) return null;
+  return (
+    <div className="tech">
+      {lines(text).map((t, i) => <p key={i} className="sans-caption">{t}</p>)}
+      {full && open && lines(full).map((t, i) => <p key={`f${i}`} className="sans-caption">{t}</p>)}
+      {full && <button className="text-link sans-caption" onClick={() => setOpen(!open)}>{open ? 'Свернуть' : 'Ещё'}</button>}
+    </div>
+  );
+}

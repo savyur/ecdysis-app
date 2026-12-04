@@ -90,7 +90,7 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
             <label className="input-field search"><input type="search" placeholder="Поиск" aria-label="Поиск" value={q} onChange={e => setQ(e.target.value)} /></label>
             <div className="card-content effect-list">
               {(() => { const list = EFFECTS.filter(r => r.name.toLowerCase().includes(q.trim().toLowerCase()));
-                return list.length ? list.map((r, i) => <ListRow key={r.id} name={r.name} details={r.description} divider={i > 0} onClick={() => pick(r)} />)
+                return list.length ? list.map((r, i) => <ListRow key={r.id} name={r.name} details={r.rule} divider={i > 0} onClick={() => pick(r)} />)
                   : <Message title="Ничего не нашлось" text="Выберите «Своё», чтобы описать воздействие." />; })()}
             </div>
           </> : <>
@@ -98,7 +98,7 @@ export function EffectPicker({ effect, onClose, onBack, onSave, onRemove }: {
             <input value={name} onChange={e => setName(e.target.value)} aria-label="Название" />
             <span className="helper sans-caption">Название</span>
           </label>
-          {ref && <span className="hint sans-caption">{ref.text}</span>}
+          {ref && <span className="hint sans-caption">{ref.rule}</span>}
           <Segment label="Природа" value={nature} onChange={setNature} options={[{ value: 'explicit', label: 'Явное' }, { value: 'unseen', label: 'Незримое' }]} />
           {/* ShiftNote (Figma 3 декабря): под «Природой», только у Явного. */}
           {nature === 'explicit' && <span className="hint sans-caption">Явное воздействие не сдвигает Аспекты. Сдвиг Аспектов — у Незримого.</span>}

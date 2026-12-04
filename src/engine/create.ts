@@ -10,10 +10,11 @@ import { STATS, hpMax, wpMax } from './character';
 export const STEP_TITLES = ['Основа', 'Характеристики', 'Аспекты', 'Умения', 'Искусства', 'Языки', 'Связи', 'Итог'] as const;
 export const STEPS = STEP_TITLES.length;
 
+// note — лор (Lore); техника — Hint «Сумма Аспектов N.» (4 декабря, Л1).
 export const LEVELS: { id: LevelId; name: string; sum: number; note: string }[] = [
-  { id: 'novice', name: 'Новичок', sum: 30, note: 'Уровень 30. Только переступил порог Клуба.' },
-  { id: 'regular', name: 'Завсегдатай', sum: 40, note: 'Уровень 40. Свой в Клубе, уже видел Незримое.' },
-  { id: 'veteran', name: 'Опытный', sum: 50, note: 'Уровень 50. Годы практики, знает цену знанию.' },
+  { id: 'novice', name: 'Новичок', sum: 30, note: 'Только переступил порог Клуба.' },
+  { id: 'regular', name: 'Завсегдатай', sum: 40, note: 'Свой в Клубе, уже видел Незримое.' },
+  { id: 'veteran', name: 'Опытный', sum: 50, note: 'Годы практики, знает цену знанию.' },
 ];
 
 // ——— Шаг 2. Характеристики: 3–18, сумма 72.

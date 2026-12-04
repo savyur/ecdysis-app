@@ -17,7 +17,7 @@ import { MenuSheet, type MenuTarget } from './components/MenuSheet';
 import { PageScreen, type Page } from './components/Pages';
 import { SpendSheet, type SpendStep } from './components/SpendSheet';
 import { spendAspects, resetToBase } from './engine/spendAspects';
-import type { AspectId, SoulPart } from './data/types';
+import type { AspectId, SoulPart, SpintriaId } from './data/types';
 import { SoulScreen } from './components/SoulScreen';
 import { SoulPartSheet } from './components/SoulPartSheet';
 import { OccultScreen } from './components/OccultScreen';
@@ -30,6 +30,9 @@ import { itemName } from './engine/occult';
 import { isLost, overflowCrossed } from './engine/soul';
 import { crackFor } from './engine/occult';
 import { InventoryScreen, type Group } from './components/InventoryScreen';
+import { CoinSheet, PurseSheet } from './components/PurseSheet';
+import { absorbCoin, applyPurse, coinOf, numbers } from './engine/purse';
+import { COIN_BY_ID } from './data/spintriae';
 import { ItemSheet } from './components/ItemSheet';
 import { BookSheet } from './components/BookSheet';
 import { AddItemSheet } from './components/AddItemSheet';
@@ -43,7 +46,7 @@ import { addState, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
 import { restChanges, wipeCracks, type RestMode } from './engine/rest';
 import { aspectName } from './components/sheet';
-import { changeCount } from './engine/progress';
+import { changeCount, syncSkillArts } from './engine/progress';
 
 /** «Трещина в Шапте»: предложный падеж частей Души. */
 const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эребе', Фет: 'Фете', Здоровье: 'Здоровье', Решимость: 'Решимости', Фост: 'Фосте', Шапт: 'Шапте', Трист: 'Тристе', Вист: 'Висте' };
@@ -75,6 +78,9 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   const [occult, setOccult] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
+  // Спинтрии: шторка траты / получения и шторка монеты (удержание ячейки).
+  const [purse, setPurse] = useState<'spend' | 'gain' | null>(null);
+  const [coin, setCoin] = useState<SpintriaId | null>(null);
   const [addTo, setAddTo] = useState<Group | null>(null);
   const [editOwn, setEditOwn] = useState<OwnRef | null>(null);
   const [effectOpen, setEffectOpen] = useState<{ effect?: Effect; from?: StatusKind } | null>(null);
@@ -127,7 +133,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
     settings={{ settings, onRules: setRules, onTheme: setTheme, onFastRolls: setFastRolls,
       onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
-    onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
+    onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => syncSkillArts(next)); }} />;
 
   return (
     <RulesContext.Provider value={settings.rules}>
@@ -145,7 +151,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
           onArt={id => setRoll({ kind: 'art', id, name: artName(id), value: c.arts[id] ?? 0 })}
           onSkill={sk => setOccult(sk.skillId)}
           onLanguage={id => setRoll({ kind: 'skill', id, name: LANG_BY_ID[id]?.name ?? id, value: c.languages.find(l => l.id === id)?.pct ?? 0 })} />
-        : <InventoryScreen c={c} onItem={i => setItemId(i.id)} onAdd={setAddTo} />}
+        : <InventoryScreen c={c} onItem={i => setItemId(i.id)} onAdd={setAddTo} onPurse={setPurse} onCoin={setCoin} />}
       </main>
       <TabBar active={tab} onTab={toTab} />
       {menu && <MenuSheet onClose={closeMenu} onPick={pick} ready={['rest', 'log', 'characters', 'settings']} />}
@@ -180,9 +186,24 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
           update(() => r.c);
           setOccult(null);
           const crack = r.part ? (isLost(r.c, r.part) && !isLost(prev, r.part) ? `Часть сброшена: ${r.part}` : `Трещина в ${PART_IN[r.part] ?? r.part}`) : undefined;
-          const names = info.sources.map(id => prev.items.find(i => i.id === id)).filter(Boolean).map(i => `${itemName(i!)} −1`);
+          const names = info.sources.map(id => { const k = coinOf(id); if (k) return `${COIN_BY_ID[k].name} −1`; const i = prev.items.find(x => x.id === id); return i ? `${itemName(i)} −1` : undefined; }).filter(Boolean);
           setToast({ title: info.title, price: [{ aspect: info.aspect, from: r.from, to: r.to }], source: names.join(', ') || undefined, crack, prev });
           logEdit(info.title, [...priceText([{ aspect: info.aspect, from: r.from, to: r.to }]), names.join(', ') || undefined, crack]);
+        }} />}
+      {purse && <PurseSheet c={c} mode={purse} onClose={() => setPurse(null)}
+        onApply={(give, take, net) => {
+          const prev = c; update(x => applyPurse(x, give, take));
+          const title = net < 0 ? `Потрачено ${numbers(-net)}` : net > 0 ? `Получено ${numbers(net)}` : 'Спинтрии: обмен';
+          setNotice({ title, prev });
+          logEdit('Спинтрии', [`${net > 0 ? '+' : net < 0 ? '−' : ''}${numbers(Math.abs(net))}`]);
+        }} />}
+      {coin && <CoinSheet c={c} id={coin} onClose={() => setCoin(null)}
+        onAbsorb={() => {
+          const prev = c; const next = absorbCoin(c, coin); const a = COIN_BY_ID[coin].aspect;
+          update(() => next);
+          const price = [{ aspect: a, from: prev.aspects[a].cur, to: next.aspects[a].cur }];
+          setToast({ title: `Поглощено: ${COIN_BY_ID[coin].name}`, price, prev });
+          logEdit(`Поглощено: ${COIN_BY_ID[coin].name}`, priceText(price));
         }} />}
       {item && itemKind(item) !== 'book' && <ItemSheet c={c} item={item} onClose={closeItem}
         onAbsorb={() => {
@@ -199,7 +220,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onEdit={c.ownRefs?.find(r => r.id === item.refId) ? () => { setEditOwn(c.ownRefs!.find(r => r.id === item.refId)!); setItemId(null); } : undefined} />}
       {item && itemKind(item) === 'book' && <BookSheet c={c} item={item} onClose={closeItem}
         onPay={r => update(() => r.c)}
-        onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
+        onFinish={(ok, lang, art) => update(x => finishStudy(x, item.id, ok, lang, art, settings.rules))} />}
       {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => addItems(x, items))} />}
       {editOwn && <AddItemSheet c={c} group={ownGroup(editOwn) as Group} edit={editOwn} onClose={() => setEditOwn(null)} onAdd={() => {}}
         onSaveRef={r => update(x => updateOwnRef(x, r))} onRemoveRef={id => update(x => removeOwnRef(x, id))} />}

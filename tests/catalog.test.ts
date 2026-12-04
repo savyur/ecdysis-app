@@ -6,7 +6,7 @@ import type { CatalogBase, CatalogFile } from '../src/data/types';
 
 const dir = join(__dirname, '../src/data/catalog');
 const real = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith('.json')).map(f => [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))]));
-const f = (kind: string, entries: object[]): CatalogFile<CatalogBase> => ({ schemaVersion: 1, kind, entries } as unknown as CatalogFile<CatalogBase>);
+const f = (kind: string, entries: object[]): CatalogFile<CatalogBase> => ({ schemaVersion: 2, kind, entries } as unknown as CatalogFile<CatalogBase>);
 
 describe('Каталоги', () => {
   it('Файлы в data/catalog проходят проверку', () => expect(checkCatalogs(real)).toEqual([]));
@@ -16,7 +16,7 @@ describe('Каталоги', () => {
     expect(e.some(s => s.includes('«x» уже есть в armor.json'))).toBe(true);
   });
   it('kind совпадает с именем файла; версия схемы', () => {
-    const e = checkCatalogs({ 'tools.json': { ...f('armor', []), schemaVersion: 2 } });
+    const e = checkCatalogs({ 'tools.json': { ...f('armor', []), schemaVersion: 1 } });
     expect(e).toHaveLength(2);
   });
   it('Нет name, ссылка Obsidian в описании', () => {

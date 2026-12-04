@@ -14,7 +14,7 @@ import {
   resetFromLevel, restOf, secondAllowed, skillArt, statTotal, statsFrom, stepWarning, swap, type CreateState, type LangSlot, type StatMethod,
   switchStatMethod,
 } from '../engine/create';
-import { useScrollTopOn, Labeled, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
+import { useScrollTopOn, Hint, Labeled, Lore, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName, sheetSkills } from './sheet';
 import { OccultRow } from './OccultScreen';
 import { artInfo, langInfo, occultInfo, skillInfo, useInfo } from './InfoSheet';
@@ -82,7 +82,7 @@ function Basis({ s, set }: StepProps) {
     <section className="stack">
       <Labeled label="Уровень"><Segment label="Уровень" value={(s.level ?? '') as LevelId} options={LEVELS.map(l => ({ value: l.id, label: l.name }))}
         onChange={v => set(x => (x.level === v ? x : resetFromLevel(x, v)))} /></Labeled>
-      <Caption text={level ? level.note : `Уровень задаёт сумму Аспектов: ${LEVELS.map(l => l.sum).join(', ')}.`} />
+      {level ? <><Hint text={`Сумма Аспектов ${level.sum}.`} /><Lore text={level.note} /></> : <Caption text={`Уровень задаёт сумму Аспектов: ${LEVELS.map(l => l.sum).join(', ')}.`} />}
     </section>
     {open && <TemptationSheet value={s.temptation} onClose={() => setOpen(false)} onPick={t => set(x => ({ ...x, temptation: t }))} />}
   </Content>;
@@ -104,7 +104,7 @@ export function TemptationSheet({ value, onClose, onPick }: { value: string; onC
               <span className="signs">{t.aspects.map(a => <AspectBadge key={a} id={a} small />)}</span>
             </button>)}
           </div>
-          {note && <span className="note sans-caption">{note}</span>}
+          {note && <div className="note"><Lore text={note} /></div>}
         </div>
         <SheetActions tight actions={[{ label: 'Отмена', onClick: onClose }, { label: 'Выбрать', kind: 'primary', disabled: !sel, onClick: () => { onPick(sel); onClose(); } }]} />
       </div>

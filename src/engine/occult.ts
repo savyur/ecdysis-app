@@ -1,6 +1,7 @@
 // Книги и ступени Навыка. Источник: Ядро правил, «Ступени и книги».
 import type { Tier } from '../data/types';
 import { itemSource } from './items';
+import { coinSource, spendCoinSources } from './purse';
 import type { AspectId, Character, ItemInstance, OccultSkill, OccultRef, RulesVersion, SoulPart } from '../data/types';
 import { BOOK_BY_ID, LANG_BY_ID } from '../data/occult';
 import { SOUL_PARTS } from '../data/soulParts';
@@ -94,13 +95,14 @@ export interface CastResult { c: Character; from: number; to: number; part?: Sou
 
 /** Порог с источниками: поглощение (расходник исчезает, инструмент −1 применение), трата cost, трещина за недобор. */
 export function payWithSources(c: Character, aspect: AspectId, threshold: number, cost: number, sourceIds: string[], rules: RulesVersion = RULES): CastResult | null {
-  const sources = c.items.filter(i => sourceIds.includes(i.id)).map(itemSource).filter((s): s is Source => !!s);
+  const sources = [...c.items.filter(i => sourceIds.includes(i.id)).map(itemSource), ...sourceIds.map(id => coinSource(c, id))].filter((s): s is Source => !!s);
   const r = castAt(c.aspects, aspect, threshold, cost, sources);
   if (!r) return null;
   const left = new Map(r.sources.map(s => [s.id, s]));
   const used = new Set(sources.map(s => s.id));
   const itemsNext = c.items.flatMap(i => (!used.has(i.id) ? [i] : left.has(i.id) ? [{ ...i, usesLeft: left.get(i.id)!.usesLeft }] : []));
-  let next: Character = { ...c, aspects: r.aspects, items: itemsNext };
+  // Спинтрии в пороге поглощаются: монета уходит из кошелька.
+  let next: Character = spendCoinSources({ ...c, aspects: r.aspects, items: itemsNext }, sourceIds.filter(id => used.has(id)));
   let part: SoulPart | undefined;
   if (r.crack) ({ c: next, part } = crackFor(next, aspect, rules));
   return { c: next, from: c.aspects[aspect].cur, to: r.aspects[aspect].cur, part };

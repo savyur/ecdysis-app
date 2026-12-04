@@ -56,6 +56,6 @@ export function demoCharacter(): Character {
     hp: { cur: 11, max: 11 }, wp: { cur: 14, max: 14 },
     aspects: aspects({ edge: 4, heart: 0, forge: 3, scale: 2, lantern: 5, nectar: 4, moth: 2, rose: 1, grail: 0, winter: 3, sky: 3, moon: 0, knock: 3 }),
     skills, marks: { 'lang-latin': 1 }, arts: { ...DEMO_ARTS }, occult: structuredClone(DEMO_OCCULT), languages: DEMO_LANGUAGES.map(l => ({ ...l })), bonds: DEMO_BONDS.map(b => ({ ...b })),
-    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], effects: [], items: [...DEMO_ITEMS.map(i => ({ ...i })), ...structuredClone(DEMO_SOURCES), ...structuredClone(DEMO_INVENTORY)], memories: [], notes: '',
+    soul: { whole: 9, cracks: 0, lostParts: [] }, disorders: [], taints: [], purse: { iron: 3, bronze: 1, silver: 1 }, effects: [], items: [...DEMO_ITEMS.map(i => ({ ...i })), ...structuredClone(DEMO_SOURCES), ...structuredClone(DEMO_INVENTORY)], memories: [], notes: '',
   };
 }

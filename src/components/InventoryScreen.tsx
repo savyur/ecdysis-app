@@ -1,5 +1,7 @@
-// Экран «Инвентарь» (Player / Inventory): Расходники, Инструменты, Снаряжение, Книги, Воспоминания. «+» у группы — AddItemSheet.
-import type { Character, ItemInstance } from '../data/types';
+// Экран «Инвентарь» (Player / Inventory): Расходники, Спинтрии, Инструменты, Снаряжение, Книги, Воспоминания. «+» у группы — AddItemSheet.
+import { Fragment } from 'react';
+import type { Character, ItemInstance, SpintriaId } from '../data/types';
+import { PurseGrid } from './PurseSheet';
 import { isOwnId } from '../engine/ownItems';
 import { GROUPS, armorRef, weaponRef, isRead, isStrong, itemAspects, itemGroup, itemKind, itemTitle, itemUses } from '../engine/inventory';
 import { REF_BY_ID } from '../data/weapons';
@@ -58,16 +60,20 @@ const EMPTY: Record<Group, string> = {
   book: 'Книг нет.', memory: 'Воспоминаний нет. Они дают Аспекты порогу и не тратятся.',
 };
 
-export function InventoryScreen({ c, onItem, onAdd }: { c: Character; onItem: (i: ItemInstance) => void; onAdd: (g: Group) => void }) {
+export function InventoryScreen({ c, onItem, onAdd, onPurse, onCoin }: {
+  c: Character; onItem: (i: ItemInstance) => void; onAdd: (g: Group) => void; onPurse: (mode: 'spend' | 'gain') => void; onCoin: (id: SpintriaId) => void;
+}) {
   return <>{GROUPS.map(g => {
     const items = c.items.filter(i => itemGroup(i) === g.kind);
     return (
-      <GroupBlock key={g.kind} id={`inventory:${g.title}`} title={g.title} action={<button className="icon-button head-action" aria-label={`Добавить: ${g.title}`} onClick={() => onAdd(g.kind)}><Icon name="ui/plus" /></button>}>
+      <Fragment key={g.kind}><GroupBlock key={g.kind} id={`inventory:${g.title}`} title={g.title} action={<button className="icon-button head-action" aria-label={`Добавить: ${g.title}`} onClick={() => onAdd(g.kind)}><Icon name="ui/plus" /></button>}>
         <div className="card-content">
           {items.length ? items.map((i, n) => <ItemRow key={i.id} c={c} item={i} divider={n > 0} onClick={() => onItem(i)} />)
             : <Message title={EMPTY[g.kind]} />}
         </div>
       </GroupBlock>
+      {/* Спинтрии (4 декабря, В4 Б): после «РАСХОДНИКИ», перед «ИНСТРУМЕНТЫ». */}
+      {g.kind === 'consumable' && <PurseGrid c={c} onSpend={() => onPurse('spend')} onGain={() => onPurse('gain')} onCoin={onCoin} />}</Fragment>
     );
   })}</>;
 }

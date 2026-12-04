@@ -9,7 +9,7 @@ describe('Описания', () => {
   it('Умение: абзац, база, «Примеры», «Не путать», «Против»', () => {
     const i = skillInfo(SKILL_BY_ID.melee, 35);
     expect(i.subtitle).toBe('Грань · база 20% · сейчас 35%');
-    expect(i.text).toBeTruthy();
+    expect(i.rule).toBeTruthy();
     expect(i.details!.map(d => d[0])).toEqual(['Примеры', 'Не путать', 'Против']);
   });
   it('Каждое Искусство имеет описание и Аспекты', () => {

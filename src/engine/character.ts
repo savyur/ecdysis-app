@@ -60,10 +60,11 @@ export function growByMarks(c: Character, rolls: Record<string, number> = growth
   return { ...c, skills, languages, marks: {} };
 }
 
-/** Конец вылазки: рост по отметкам, снятие «до сна» и «вылазка». */
+/** Конец вылазки: рост по отметкам, снятие «до сна» и «вылазка», снова можно Чтение вне Искусства. */
 export function endSortie(c: Character, rolls?: Record<string, number>): Character {
   return {
     ...growByMarks(c, rolls),
+    alienArt: undefined,
     effects: c.effects.filter(e => !['next-roll', 'turn', 'scene', 'until-sleep', 'sortie'].includes(e.duration)),
   };
 }

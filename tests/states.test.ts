@@ -15,7 +15,7 @@ describe('Состояния', () => {
     for (const e of EFFECTS) {
       for (const m of e.modifiers) if (m.skills !== 'all') for (const s of m.skills) expect(SKILL_BY_ID[s], `${e.id}: ${s}`).toBeDefined();
       if (e.next) expect(EFFECT_BY_ID[e.next]).toBeDefined();
-      expect(e.text).toBeTruthy();
+      expect(e.rule).toBeTruthy();
     }
   });
   it('Перелом руки: −20 к рукам, Уклонение без штрафа', () => {

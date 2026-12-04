@@ -6,7 +6,7 @@ import { growthRolls } from '../engine/character';
 import { ChangeRow, CheckRow, Message, Segment, SheetActions, SheetTop } from './kit';
 import { AspectBadge, aspectName } from './sheet';
 
-export const LESSONS_NOTE = 'Бросок роста умений с отметками за провалы. Неусвоенные уроки сгорают.';
+export const LESSONS_NOTE = 'Бросок роста — для умений с 3 отметками. Потом все отметки стираются.';
 
 export function RestSheet({ c, initial = 'sleep', onClose, onApply, onMeditate }: {
   c: Character; initial?: RestMode; onClose: () => void; onApply: (next: Character, mode: RestMode) => void; onMeditate: () => void;
@@ -14,7 +14,7 @@ export function RestSheet({ c, initial = 'sleep', onClose, onApply, onMeditate }
   const [mode, setMode] = useState<RestMode>(initial);
   // Броски роста — при открытии шторки, держатся до «Применить» или «Отмена».
   const [rolls] = useState(() => growthRolls(c));
-  // «Усвоить горькие уроки»: рост по отметкам — только с галочкой; без неё отметки сгорают.
+  // «Бросок роста»: рост по отметкам — только с галочкой; без неё отметки стираются.
   const [learn, setLearn] = useState(false);
   const marked = Object.values(c.marks).some(v => Number(v) > 0);
   const used = mode === 'end' && learn ? rolls : {};
@@ -33,7 +33,7 @@ export function RestSheet({ c, initial = 'sleep', onClose, onApply, onMeditate }
         <div className="body">
           <Segment label="Отдых" value={mode} onChange={setMode} options={[{ value: 'sleep', label: 'Сон' }, { value: 'end', label: 'Конец вылазки' }]} />
           {mode === 'end' && marked && <div className="lessons">
-            <CheckRow label="Усвоить горькие уроки" checked={learn} onChange={setLearn} />
+            <CheckRow label="Бросок роста" checked={learn} onChange={setLearn} />
             <span className="sans-caption muted">{LESSONS_NOTE}</span>
           </div>}
           <div className="changes">

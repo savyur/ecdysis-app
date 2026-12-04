@@ -634,3 +634,14 @@ div.stat-cell { cursor: default; }
 .lore { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); border-left: 2px solid var(--border-default); padding-left: var(--space-12); }
 .lore p, .tech p { margin: 0; }
 .tech { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; color: var(--text-primary); }
+/* Спинтрии (4 декабря): PurseGrid — как StatGrid, без карточки; CoinCell — основа StatusChip, не нажимается. */
+.purse-grid { display: flex; flex-direction: column; gap: var(--space-16); }
+.purse-grid .cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.purse-grid .actions { display: flex; gap: var(--space-16); }
+.purse-grid .actions .button { flex: 1; }
+.coin-cell { user-select: none; -webkit-user-select: none; }
+.coin-cell .value { display: flex; align-items: center; gap: var(--space-4); color: var(--text-primary); }
+.purse-sheet { max-height: 100dvh; }
+.purse-sheet .body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-8) 0; }
+.purse-sheet .sheet-actions { width: 100%; }
+.purse-sheet .block { display: flex; flex-direction: column; }

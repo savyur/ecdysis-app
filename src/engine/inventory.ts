@@ -7,7 +7,7 @@ import { RULES, crackFor, payWithSources, type CastResult } from './occult';
 import { isReusable, itemAspectValues, itemAspects, itemKind, itemUses } from './items';
 import { markOnFail } from './character';
 
-export { GROUPS, armorRef, weaponRef, itemKind, itemGroup, itemTitle, itemAspectValues, itemAspects, itemDescription, isStrong, isReusable, itemUses, type ItemKind } from './items';
+export { GROUPS, armorRef, weaponRef, itemKind, itemGroup, itemTitle, itemAspectValues, itemAspects, itemDescription, itemRule, isStrong, isReusable, itemUses, type ItemKind } from './items';
 
 /** Контрарные Аспекты внутри предмета гасят друг друга; персонажу — остаток. */
 export function netAspects(a: Partial<Record<AspectId, number>>): { net: Partial<Record<AspectId, number>>; cancelled: [AspectId, AspectId][] } {

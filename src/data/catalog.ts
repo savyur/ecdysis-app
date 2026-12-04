@@ -3,7 +3,7 @@
 import type { CatalogBase, CatalogFile, CatalogKind } from './types';
 
 export const CATALOG_SCHEMA = 2; // 2 — 4 декабря: поле rule (техника) отдельно от description (лор)
-export const CATALOG_KINDS: CatalogKind[] = ['aspects', 'soul-parts', 'skills', 'occult', 'languages', 'books', 'substances', 'tools', 'weapons', 'armor', 'memories', 'taints', 'ailments', 'disorders', 'manifestations', 'effects', 'arts'];
+export const CATALOG_KINDS: CatalogKind[] = ['aspects', 'soul-parts', 'skills', 'occult', 'languages', 'books', 'substances', 'tools', 'weapons', 'armor', 'memories', 'taints', 'ailments', 'disorders', 'manifestations', 'effects', 'arts', 'spintriae'];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Ссылки между записями: поле записи категории → категория, где лежит id. Дополняется по мере сбора данных. */

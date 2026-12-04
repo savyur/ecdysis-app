@@ -47,6 +47,8 @@ const refOf = (i: ItemInstance) => {
 };
 export const itemTitle = (i: ItemInstance): string => i.custom?.name ?? refOf(i)?.name ?? i.refId ?? i.id;
 export const itemDescription = (i: ItemInstance): string => i.custom?.description ?? refOf(i)?.description ?? '';
+/** Техника карточки предмета (rule, 4 декабря): свойства с числами (Кросс-сталь). */
+export const itemRule = (i: ItemInstance): string => (i.custom ? '' : refOf(i)?.rule ?? '');
 
 /** Свои Аспекты предмета (без книги: у книги — Аспект порога, не поглощается). */
 export function itemAspectValues(i: ItemInstance): AspectValues {

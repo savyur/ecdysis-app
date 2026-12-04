@@ -1,6 +1,6 @@
 // Схема данных. Версия схемы растёт при любом несовместимом изменении.
 // Поля и права — в таблицах выше. Здесь — только форма.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2; // 2 — 4 декабря: Character.purse (спинтрии); у старых персонажей purse нет — все 0
 
 export type AspectId = 'edge'|'heart'|'forge'|'scale'|'lantern'|'nectar'|'moth'|'rose'|'grail'|'winter'|'sky'|'moon'|'knock';
 export type Stat = 'СИЛ'|'ТЕЛ'|'ЛОВ'|'ИНТ'|'ВОЛ'|'ХАР';           // порядок как на листе
@@ -29,6 +29,7 @@ export interface Character {
   soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>> }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые)
   disorders: { id: string; part: SoulPart }[];
   taints: { id: string; part: SoulPart }[];
+  purse?: Partial<Record<SpintriaId, number>>;           // спинтрии: монет каждого номинала (4 декабря); нет поля — все 0
   ailments?: { id: string; part: SoulPart; cure?: number }[]; // Недуги отброшенных частей; cure — текущий порог лечения (min…max)
   effects: Effect[];
   items: ItemInstance[];
@@ -79,7 +80,7 @@ export interface OccultSkillRef { id: string; name: string; arts: [string, strin
 export interface Language { id: string; name: string; kind: 'open'|'ancient'|'unseen'; aspects?: [AspectId, AspectId]; }
 export interface LanguageRef extends CatalogBase { kind: 'open'|'ancient'|'unseen'; quote?: string; aspects?: AspectId[]; arts?: ArtId[]; } // Незримые: quote, aspects, arts из карточки; Явные: description — группа языков
 // Каталоги справочников (28 ноября). Один файл на категорию: data/catalog/<kind>.json
-export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations'|'effects'|'arts';
+export type CatalogKind = 'aspects'|'soul-parts'|'skills'|'occult'|'languages'|'books'|'substances'|'tools'|'weapons'|'armor'|'memories'|'taints'|'ailments'|'disorders'|'manifestations'|'effects'|'arts'|'spintriae';
 export interface CatalogFile<T> { schemaVersion: number; kind: CatalogKind; entries: T[]; }
 // Голос текста (4 декабря): quote и description — лор (Literata, блок Lore), rule — техника (sans/caption). У записи есть description или rule.
 export interface CatalogBase { id: string; name: string; description?: string; rule?: string; hidden?: boolean; source?: string; } // source — файл хранилища
@@ -115,3 +116,7 @@ export interface EffectRef extends CatalogBase {
   duration: 'turns'|'sleep'|'removal'; turns?: number | string; // '1d4'
   cure: string; next?: string;                                // next — id сильной ступени
 }
+
+// Спинтрии (4 декабря): монеты Незримого мира. Номинал в числах = значение Аспекта монеты. Не ItemInstance: счётчик в Character.purse.
+export type SpintriaId = 'iron'|'bronze'|'wood'|'silver'|'gold';
+export interface SpintriaRef extends CatalogBase { coin: SpintriaId; short: string; aspect: AspectId; value: number; } // short — подпись ячейки («Железо»)

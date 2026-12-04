@@ -6,10 +6,10 @@ import { ARMOR_BY_ID } from '../data/armor';
 import { SKILL_BY_ID } from '../data/skills';
 import { diceText } from '../engine/damage';
 import { aspectMod, knockSoulMod } from '../engine/aspects';
-import { absorbAspects, armorRef, weaponRef, canAbsorb, canReload, isReusable, isStrong, itemAspectValues, itemDescription, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
+import { absorbAspects, armorRef, weaponRef, canAbsorb, canReload, isReusable, isStrong, itemAspectValues, itemDescription, itemRule, itemKind, itemTitle, itemUses, netAspects } from '../engine/inventory';
 import { SUBSTANCE_BY_ID, SUBSTANCE_TYPE, TOOL_BY_ID } from '../data/items';
 import { ASPECT_IDS } from '../engine/aspects';
-import { ChangeRow, FieldRow, Hint, Lore, Segment, SheetActions, SheetTop, Stepper, signed, type Action } from './kit';
+import { ChangeRow, FieldRow, Hint, Lore, Tech, Segment, SheetActions, SheetTop, Stepper, signed, type Action } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
 
 export function itemSubtitle(i: ItemInstance): string {
@@ -60,6 +60,7 @@ export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onR
   const soulMod = absorb && knockSoulMod(next) !== knockSoulMod(c.aspects) ? knockSoulMod(next) : 0;
   const { cancelled } = netAspects(itemAspectValues(item));
   const desc = itemDescription(item);
+  const rule = itemRule(item);
   const multi = k === 'tool' && !!uses && uses.left > 1;
   const note = k === 'tool' && uses ? (uses.left > 1 ? `Останется ${uses.left - 1} ${uses.left - 1 === 1 ? 'применение' : uses.left - 1 < 5 ? 'применения' : 'применений'}` : 'Инструмент исчезает') : k === 'consumable' && item.refId && SUBSTANCE_BY_ID[item.refId] ? `${SUBSTANCE_TYPE[SUBSTANCE_BY_ID[item.refId].type]} сгорает` : 'Вещество сгорает';
 
@@ -75,6 +76,7 @@ export function ItemSheet({ c, item, onClose, onAbsorb, onDiscard, onReload, onR
         <SheetTop title={itemTitle(item)} subtitle={itemSubtitle(item)} onClose={onClose} handle={step === 'main' ? 'crest' : 'crestSignal'} />
         {step === 'main' ? <div className="body">
           {desc && <Lore text={desc.split('\n\n')[0]} full={desc.includes('\n\n') ? desc.split('\n\n').slice(1).join('\n') : undefined} />}
+          {rule && <Tech text={rule} />}
           {k === 'weapon' && item.ammo && <FieldRow label="Запас патронов" stepper={<Stepper label="Запас патронов" value={item.ammo.reserve} min={0} max={999} onChange={onReserve} />} />}
           {k === 'weapon' && item.ammo && !canReload(item) && <Hint text={item.ammo.cur >= item.ammo.max ? 'Магазин полон.' : 'Нет патронов в запасе.'} />}
           {absorb && <section className="block">

@@ -50,10 +50,11 @@ export function SheetTop({ title, subtitle, onBack, lead, onClose, handle = 'gri
 export type Action = { label: string; icon?: string; kind?: 'primary' | 'quiet' | 'signal' | 'slot'; disabled?: boolean; onClick: () => void };
 
 /** SheetActions: Warning и Actions (Tertiary, Secondary — quiet; Primary — primary). */
-export function SheetActions({ warning, actions, tight }: { warning?: string; actions: Action[]; tight?: boolean }) {
+export function SheetActions({ warning, hint, actions, tight }: { warning?: string; hint?: string; actions: Action[]; tight?: boolean }) {
   return (
     <div className="sheet-actions">
-      {warning && <span className="warning sans-caption">{warning}</span>}
+      {/* hint — пояснение над кнопками (итог траты спинтрий, 4 декабря); warning важнее и заменяет его. */}
+      {warning ? <span className="warning sans-caption">{warning}</span> : hint && <span className="hint sans-caption">{hint}</span>}
       <div className={`actions${tight ? ' tight' : ''}`}>
         {actions.map(a => (
           <button key={a.label} className={`button sans-button${a.kind && a.kind !== 'quiet' ? ` ${a.kind}` : ''}`} disabled={a.disabled} onClick={a.onClick}>

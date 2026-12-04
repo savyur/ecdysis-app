@@ -47,7 +47,7 @@ export function ItemRow({ c, item, divider = true, selected, onClick }: { c: Cha
       <span className="meta">
         {isStrong(item) && <Tag tone="strong" label="Сильное" />}
         {stat && <span className="stat sans-value">{stat}</span>}
-        {uses && <span className="uses sans-value tnum">{uses.left} / {uses.max}</span>}
+        {uses && <span className="uses sans-value tnum">{uses.left} из {uses.max}</span>}
       </span>
     </button>
   );

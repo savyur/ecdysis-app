@@ -57,8 +57,8 @@ export function SoulTrack({ c, onPart, onCheck }: { c: Character; onPart: (p: So
       <div className="check"><button className="button sans-button" onClick={onCheck}>Проверка Души</button></div>
       {tier !== 'human' && (
         <div className="note">
-          <span className="pair"><span className="sans-value">Связи и ХАР в быту</span><Badge value={mods.cost} /></span>
-          <span className="pair"><span className="sans-value">Искусства</span><Badge value={mods.gift} /></span>
+          <span className="pair"><span className="sans-value">Проверки Связей и ХАР в быту</span><Badge value={mods.cost} /></span>
+          <span className="pair"><span className="sans-value">Проверки Искусств</span><Badge value={mods.gift} /></span>
         </div>
       )}
       <div className="parts">{SOUL_PARTS.map(p => <SoulPartCell key={p.part} c={c} part={p.part} onOpen={() => onPart(p.part)} />)}</div>
@@ -71,7 +71,7 @@ function BondsBlock({ c }: { c: Character }) {
     <Group id="soul:Связи" title="Связи">
       <div className="card-content">
         {c.bonds.length ? c.bonds.map(b => <ListRow key={b.id} name={b.name} meta={<ValueText value={String(b.value)} />} divider={false} />)
-          : <Message title="Связей нет" text="Связи появятся при создании персонажа или от мастера." />}
+          : <Message title="Связей нет" text="Связь добавляется в «Прокачке» (карандаш в шапке листа)." />}
       </div>
     </Group>
   );

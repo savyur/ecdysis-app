@@ -3,11 +3,11 @@ import type { Character, OccultSkill } from '../data/types';
 import { LANG_BY_ID, LANG_KIND, OCCULT_BY_ID, TIERS, TIER_ROMAN, artName } from '../data/occult';
 import { artCeiling, openAspects, skillTiers, tierState } from '../engine/occult';
 import { castThreshold } from '../engine/threshold';
-import { ListRow, Message, ValueText, useLongPress } from './kit';
+import { Hint, ListRow, Message, ValueText, useLongPress } from './kit';
 import { artInfo, langInfo, occultInfo, useInfo } from './InfoSheet';
 import { AspectBadge, SectionHead, markText, Group } from './sheet';
 
-const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `макс. ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
+const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `до ступени ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
 
 /** OccultStep: ступень Навыка «I 4»; open — заливка, pending — книга прочитана, Искусство ниже потолка; closed — рамка. */
 export function OccultStep({ n, state, onClick }: { n: number; state: 'open' | 'pending' | 'closed'; onClick?: () => void }) {
@@ -48,7 +48,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
     <Group id="occult:Искусства" title="Искусства">
       <div className="card-content">
         {arts.length ? arts.map(([id, v], i) => <ListRow key={id} name={artName(id)} spec={ceilingText(v)} meta={<ValueText value={`${v}%`} />} divider={i > 0} onClick={() => onArt(id)} onLongPress={() => show(artInfo(id, v))} />)
-          : <Message title="Искусств нет" text="Искусства повышает мастер." />}
+          : <Message title="Искусств нет" text="Искусства открывает мастер. Значение — в «Прокачке»." />}
       </div>
     </Group>
     <Group id="occult:Оккультные Навыки" title="Оккультные Навыки">
@@ -56,6 +56,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
         {c.occult.length ? c.occult.map(sk => <OccultRow key={sk.skillId} c={c} sk={sk} onOpen={() => onSkill(sk)} />)
           : <Message title="Навыков нет" text="Их дают книги." />}
       </div>
+      {c.occult.length > 0 && <Hint text="Ступень: римская цифра — номер, число — порог." />}
     </Group>
     <Group id="occult:Языки" title="Языки">
       <div className="card-content">
@@ -63,7 +64,7 @@ export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
           const ref = LANG_BY_ID[l.id];
           return <ListRow key={l.id} name={l.name ?? ref?.name ?? l.id} spec={ref ? LANG_KIND[ref.kind] : l.name ? LANG_KIND.open : undefined} mark={markText(c, l.id)}
             meta={<ValueText value={`${l.pct}%`} />} divider={i > 0} onClick={() => onLanguage(l.id)} onLongPress={() => show(langInfo(l.id, l.pct, l.name))} />;
-        }) : <Message title="Языков нет" text="Языки добавляются в прокачке." />}
+        }) : <Message title="Языков нет" text="Язык добавляется в «Прокачке» (карандаш в шапке листа)." />}
       </div>
     </Group>
   </>;

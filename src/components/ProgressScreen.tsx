@@ -16,7 +16,7 @@ import { SectionHead } from './sheet';
 
 /** Полные названия характеристик (решение Петра 22 ноября). */
 const STAT_NAME: Record<Stat, string> = { СИЛ: 'Сила', ТЕЛ: 'Телосложение', ЛОВ: 'Ловкость', ИНТ: 'Интеллект', ВОЛ: 'Воля', ХАР: 'Харизма' };
-const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `макс. ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
+const ceilingText = (pct: number) => { const t = artCeiling(pct); return t ? `до ступени ${TIER_ROMAN[t - 1]}` : 'закрыто'; };
 export const UNSAVED = 'Правки не сохранены. Нажмите «←» ещё раз';
 
 type Pick = 'art' | 'occult' | 'language';
@@ -55,8 +55,8 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
         {(marks > 0 || grown) && <Group id="progress:По отметкам" title="По отметкам">
           <div className="card-content">
             {marks > 0 && <Message title={`С тремя отметками: ${ready}`}
-              text={`${readyNames.length ? `Бросок роста: ${readyNames.join(', ')}. ` : ''}Бросок роста d100: выше умения — +5%. Потом все отметки стираются, и неполные.`}
-              action={{ label: 'Применить', onClick: grow }} />}
+              text={`${readyNames.length ? `Бросок роста: ${readyNames.join(', ')}. ` : ''}Бросок роста d100: выше умения — +5%. Потом стираются все отметки, и меньше трёх тоже.`}
+              action={{ label: ready ? 'Бросок роста' : 'Стереть отметки', onClick: grow }} />}
             {grown && <div className="changes">
               {grown.length ? grown.map(r => <ChangeRow key={r.key} label={r.label} from={r.from} to={r.to} />) : <Message title="Отметки стёрты" text="Умений с тремя отметками не было." />}
             </div>}
@@ -166,7 +166,7 @@ export function PickSheet({ c, kind, onClose, onAdd }: { c: Character; kind: Pic
             }) : <Message title="Ничего не нашлось" text={empty} />}
           </div>
         </div>
-        <SheetActions tight actions={[{ label: 'Отмена', onClick: onClose }, { label: `Добавить ${picked.length}`, kind: 'primary', disabled: !picked.length, onClick: () => { onAdd(picked); onClose(); } }]} />
+        <SheetActions tight actions={[{ label: 'Отмена', onClick: onClose }, { label: picked.length ? `Добавить ${picked.length}` : 'Добавить', kind: 'primary', disabled: !picked.length, onClick: () => { onAdd(picked); onClose(); } }]} />
       </div>
     </div>
   );

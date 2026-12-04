@@ -195,7 +195,7 @@ export function AddItemSheet({ c, group, edit, onClose, onAdd, onSaveRef, onRemo
         </div>}
         <SheetActions tight actions={step === 'search' ? [
           ...(type ? [{ label: 'Свой предмет', icon: 'ui/plus', onClick: () => setStep('custom') } as Action] : []),
-          { label: `Добавить ${picked.length}`, kind: 'primary', disabled: !picked.length, onClick: addPicked },
+          { label: picked.length ? `Добавить ${picked.length}` : 'Добавить', kind: 'primary', disabled: !picked.length, onClick: addPicked },
         ] : edit ? [
           { label: 'Удалить', kind: armed ? 'signal' : undefined, onClick: () => { if (armed) { onRemoveRef?.(edit.id); onClose(); } else setArmed(true); } },
           { label: 'Сохранить', kind: 'primary', disabled: !customOk, onClick: addCustom },

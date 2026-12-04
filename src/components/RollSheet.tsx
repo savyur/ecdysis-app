@@ -215,7 +215,8 @@ export function RollSheet({ c, subject, onClose, onResult, onAmmo, onWill, onBac
             </div>
             {attack && <Labeled label="Атака"><Segment label="Вид атаки" value={kind} onChange={setKind}
               options={(Object.keys(ATTACK_KIND) as AttackKind[]).map(id => ({ value: id, label: `${ATTACK_KIND[id].label}${ATTACK_KIND[id].value ? ` ${signed(ATTACK_KIND[id].value)}` : ''}`, disabled: blocks(situation, id) }))} /></Labeled>}
-            {will ? <FieldRow label="ОВ" stepper={<Stepper label="ОВ" value={burn} min={1} max={Math.max(1, c.wp.cur - 1)} onChange={setBurn} />} />
+            {will ? <><FieldRow label="ОВ" stepper={<Stepper label="ОВ" value={burn} min={1} max={Math.max(1, c.wp.cur - 1)} onChange={setBurn} />} />
+              <Hint text="ОВ тратятся при любом исходе. Успех снимает новую трещину." /></>
               : meditation ? <Segment label="Связь" value={bond ? 'near' : 'none'} onChange={v => setBond(v === 'near')} options={[{ value: 'none', label: 'Без Связи' }, { value: 'near', label: 'Связь рядом +10' }]} />
               : <Labeled label="Ситуация"><Segment label="Ситуация" value={situation} onChange={setSituation} options={SITUATION.map(v => ({ value: v, label: signed(v), disabled: blocks(v) }))} /></Labeled>}
             {!will && !meditation && <Hint text={blockedHint} />}

@@ -62,16 +62,12 @@ export function GMApp() {
       </section>
       <section className="block">
         <SectionHead title="Быстрые действия" />
-        <button className="button primary sans-button" disabled>Попросить бросок</button>
         <div className="quick">
           <button className="button sans-button" onClick={() => setFree(true)}>Бросок</button>
           <button className="button sans-button" onClick={() => setFree(true)}>Скрытый бросок</button>
-          <button className="button sans-button" onClick={() => setEffectAll(true)}>Воздействие</button>
-          <button className="button sans-button" disabled>Урон</button>
-          <button className="button sans-button" disabled>Трещина</button>
-          <button className="button sans-button" disabled>Воспоминание</button>
+          <button className="button sans-button wide" onClick={() => setEffectAll(true)}>Воздействие</button>
         </div>
-        <Hint text="Воздействие получает вся партия. Урон, трещина, воспоминание и запрос броска — после выбора карточек партии." />
+        <Hint text="Воздействие получает вся партия. Урон, трещина, воспоминание и запрос броска — на экране персонажа." />
       </section>
     </>;
 

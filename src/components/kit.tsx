@@ -260,7 +260,8 @@ export function ActionBar({ count, warning, onReset, onSave, labels }: {
     <footer className="action-bar">
       {warning && <span className="warning sans-caption">{warning}</span>}
       <div className="buttons">
-        <button className="button sans-button" disabled={labels ? labels.resetDisabled : !count} onClick={onReset}>{labels?.reset ?? 'Сбросить'}</button>
+        {/* reset '' — без левой кнопки (Player / Join). */}
+        {labels?.reset !== '' && <button className="button sans-button" disabled={labels ? labels.resetDisabled : !count} onClick={onReset}>{labels?.reset ?? 'Сбросить'}</button>}
         <button className="button primary sans-button" disabled={labels ? labels.saveDisabled : !count} onClick={onSave}>{labels?.save ?? (count ? `Сохранить ${count}` : 'Сохранить')}</button>
       </div>
     </footer>

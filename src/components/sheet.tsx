@@ -79,13 +79,14 @@ export function Group({ id, title, action, children }: { id: string; title: stri
   );
 }
 
-export function SheetHeader({ c, onMenu, onEdit }: { c: Character; onMenu?: () => void; onEdit?: () => void }) {
+/** level — другая строка уровня (мастер: «Завсегдатай · в сети»). */
+export function SheetHeader({ c, onMenu, onEdit, level: levelLine }: { c: Character; onMenu?: () => void; onEdit?: () => void; level?: string }) {
   const level = LEVEL[c.level];
   return (
     <div className="sheet-header">
       <div className="head">
         <Plate>Искатель</Plate>
-        <span className="level sans-section tnum">{level ? `${level.name} · ${level.aspectSum}` : ''}</span>
+        <span className="level sans-section tnum">{levelLine ?? (level ? `${level.name} · ${level.aspectSum}` : '')}</span>
         <div className="tools">
           <button className="icon-button" aria-label="Прокачка" disabled={!onEdit} onClick={onEdit}><Icon name="ui/edit" /></button>
           <button className="icon-button" aria-label="Меню" disabled={!onMenu} onClick={onMenu}><Icon name="ui/menu" /></button>

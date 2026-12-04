@@ -6,7 +6,7 @@ import { Icon } from '../ui/icons';
 
 const levelOf = (c: Character) => { const l = LEVELS.find(x => x.id === c.level); return l ? `${l.name} ${l.sum}` : ''; };
 
-export function CharactersScreen({ list, onOpen, onNew, onBack, onSignOut }: { list: Character[]; onOpen: (c: Character) => void; onNew: () => void; onBack?: () => void; onSignOut?: () => void }) {
+export function CharactersScreen({ list, onOpen, onNew, onBack, onSignOut, onJoin }: { list: Character[]; onOpen: (c: Character) => void; onNew: () => void; onBack?: () => void; onSignOut?: () => void; onJoin?: () => void }) {
   return (
     <div className="screen">
       <PageHeader title="Персонажи" onBack={onBack} />
@@ -18,6 +18,7 @@ export function CharactersScreen({ list, onOpen, onNew, onBack, onSignOut }: { l
           </div>
           <button className="button slot sans-button" onClick={onNew}><Icon name="ui/plus" size={20} />Новый персонаж</button>
         </> : <div className="card-content"><Message title="Персонажей пока нет" action={{ label: 'Новый персонаж', icon: 'ui/plus', onClick: onNew }} /></div>}
+        {onJoin && <button className="button sans-button" onClick={onJoin}>Войти в кампанию</button>}
         <button className="button sans-button" disabled={!onSignOut} onClick={onSignOut}>Выйти из аккаунта</button>
       </main>
     </div>

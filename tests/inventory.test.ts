@@ -2,7 +2,8 @@
 import { BOOKS } from '../src/data/occult';
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { absorbItem, canAbsorb, discardItem, finishStudy, isRead, itemAspects, itemGroup, itemKind, itemUses, isStrong, netAspects, payStudy, reload, setReserve, studyCost, tierLangMod, toggleEquip } from '../src/engine/inventory';
+import { absorbItem, canAbsorb, discardItem, finishStudy, isRead, itemAspects, itemGroup, itemKind, itemUses, isStrong, netAspects, payStudy, reload, alienBlock, isAlien, studyTerms, setReserve, studyCost, tierLangMod, toggleEquip } from '../src/engine/inventory';
+import { endSortie } from '../src/engine/character';
 import { gearPenalty } from '../src/engine/armor';
 import { catalogFor } from '../src/components/AddItemSheet';
 import { itemSource } from '../src/engine/items';
@@ -99,11 +100,6 @@ describe('Книги', () => {
     expect(c.occult.find(s => s.skillId === 'occult-obryady-korney')!.booksRead).toContain('book-de-ratio-quercuum');
     expect(isRead(c, item(c, 'i-book-quercuum'))).toBe(true);
   });
-  it('Успех без Искусств: Навык всё равно встаёт в Оккультное', () => {
-    const b = c0();
-    const c = finishStudy({ ...b, arts: {}, occult: b.occult.filter(s => s.skillId !== 'occult-obryady-korney') }, 'i-book-quercuum', true, 'lang-latin');
-    expect(c.occult.find(s => s.skillId === 'occult-obryady-korney')?.booksRead).toEqual(['book-de-ratio-quercuum']);
-  });
   it('Провал: повтор после отдыха, отметка языку', () => {
     const c0_ = c0(); const c = finishStudy({ ...c0_, marks: {} }, 'i-book-kardei', false, 'lang-latin');
     expect(item(c, 'i-book-kardei').studyFailed).toBe(true);
@@ -146,5 +142,40 @@ describe('Предметы из каталога', () => {
     expect(itemGroup(i)).toBe('memory');
     expect(itemSource(i)!.kind).toBe('place');
     expect(itemSource(i)!.aspects).toEqual(m.aspects);
+  });
+});
+
+describe('Чтение вне Искусства', () => {
+  // Книга яруса I «De horis I» (порог 4, Нектар) — Навык «Обряды корней» (Пуща / Сохранение).
+  const alien = () => { const b = c0(); return { ...b, arts: {}, occult: b.occult.filter(s => s.skillId !== 'occult-obryady-korney'), items: [...b.items, { id: 'i-horis', refId: 'book-de-horis-kniga-i' }] }; };
+  it('Книга чуждая: порог +4, трата 2', () => {
+    const c = alien();
+    expect(isAlien(c, 'book-de-horis-kniga-i')).toBe(true);
+    expect(studyTerms(c, 'book-de-horis-kniga-i', 'basic')).toEqual({ alien: true, threshold: 8, cost: 2 });
+    expect(studyTerms(c0(), 'book-de-ratio-quercuum', 'basic')).toEqual({ alien: false, threshold: 8, cost: 1 });
+  });
+  it('Ярус выше I: читать нельзя', () => {
+    expect(alienBlock(alien(), 'book-de-ratio-quercuum')).toBe('tier');
+    expect(alienBlock(alien(), 'book-de-horis-kniga-i')).toBeUndefined();
+  });
+  it('Успех: выбранное Искусство 20%, Навык на ступени I, одно за вылазку', () => {
+    const c = finishStudy(alien(), 'i-horis', true, 'lang-latin', 'preservation');
+    expect(c.arts.preservation).toBe(20);
+    const sk = c.occult.find(s => s.skillId === 'occult-obryady-korney')!;
+    expect(sk.art).toBe('preservation');
+    expect(sk.aspectsOpen).toEqual(['nectar']);
+    expect(c.alienArt).toBe(true);
+    const c2 = { ...c, arts: {}, items: [...c.items, { id: 'i-horis2', refId: 'book-tantra-lesnykh-zaves' }] };
+    expect(alienBlock(c2, 'book-tantra-lesnykh-zaves')).toBe('sortie');
+    expect(alienBlock(endSortie(c2, {}), 'book-tantra-lesnykh-zaves')).toBeUndefined();
+  });
+  it('Провал: трещина, отметка языку, повтор после отдыха', () => {
+    const c0_ = { ...alien(), marks: {} };
+    const basic = finishStudy(c0_, 'i-horis', false, 'lang-latin', undefined, 'basic');
+    expect(basic.soul.cracks).toBe(c0_.soul.cracks + 1);
+    expect(basic.marks['lang-latin']).toBe(1);
+    expect(item(basic, 'i-horis').studyFailed).toBe(true);
+    const plain = finishStudy({ ...c0(), marks: {} }, 'i-book-quercuum', false, 'lang-latin', undefined, 'basic');
+    expect(plain.soul.cracks).toBe(c0().soul.cracks);
   });
 });

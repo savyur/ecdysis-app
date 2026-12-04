@@ -35,6 +35,7 @@ export interface Character {
   ownRefs?: OwnRef[];                                    // свои карточки справочника (С3, 3 декабря): поиск показывает их с меткой «Своё»
   memories: string[];
   notes: string;
+  alienArt?: boolean;                                    // Чтение вне Искусства: новое Искусство уже открыто в этой вылазке (одно за вылазку)
   create?: import('../engine/create').CreateState;       // черновик: состояние мастера создания
 }
 

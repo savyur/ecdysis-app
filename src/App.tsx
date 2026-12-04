@@ -199,7 +199,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onEdit={c.ownRefs?.find(r => r.id === item.refId) ? () => { setEditOwn(c.ownRefs!.find(r => r.id === item.refId)!); setItemId(null); } : undefined} />}
       {item && itemKind(item) === 'book' && <BookSheet c={c} item={item} onClose={closeItem}
         onPay={r => update(() => r.c)}
-        onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
+        onFinish={(ok, lang, art) => update(x => finishStudy(x, item.id, ok, lang, art, settings.rules))} />}
       {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => addItems(x, items))} />}
       {editOwn && <AddItemSheet c={c} group={ownGroup(editOwn) as Group} edit={editOwn} onClose={() => setEditOwn(null)} onAdd={() => {}}
         onSaveRef={r => update(x => updateOwnRef(x, r))} onRemoveRef={id => update(x => removeOwnRef(x, id))} />}

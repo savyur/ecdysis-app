@@ -1,6 +1,7 @@
 // Отдых (RestSheet): сон и конец вылазки, строки изменений, Медитация. Компоненты → RestSheet; Ядро → «Отдых», «Медитация».
 import type { AspectId, Character, SoulPart } from '../data/types';
-import { AILMENT_BY_ID } from '../data/soulCatalog';
+import { AILMENTS, AILMENT_BY_ID } from '../data/soulCatalog';
+import { castPart, isLost } from './soul';
 import { SKILL_BY_ID } from '../data/skills';
 import { LANG_BY_ID } from '../data/occult';
 import { ASPECT_IDS } from './aspects';
@@ -23,9 +24,11 @@ function raiseAilmentCures(c: Character): Character {
   }) };
 }
 
-/** Сон: Аспекты к базе, ОВ полностью, ОЗ +1, снять «До сна». Конец вылазки: рост по отметкам, снять «До сна» и «вылазка», порог Недугов +1. */
+/** Сон: Аспекты к базе, ОВ полностью, ОЗ +1, снять «До сна». Конец вылазки: рост по отметкам, снять «До сна» и «вылазка», порог Недугов +1, проверки укоренения сброшены. */
 export function rest(c: Character, mode: RestMode, rolls?: Record<string, number>): Character {
-  return clearStudy(mode === 'sleep' ? sleep(c) : raiseAilmentCures(endSortie(c, rolls)));
+  if (mode === 'sleep') return clearStudy(sleep(c));
+  const next = raiseAilmentCures(endSortie(c, rolls));
+  return clearStudy({ ...next, soul: { ...next.soul, rootChecked: undefined } });
 }
 
 const nameOf = (id: string) => SKILL_BY_ID[id]?.name ?? LANG_BY_ID[id]?.name ?? id;
@@ -65,9 +68,33 @@ export function restChanges(c: Character, next: Character, rolls: Record<string,
   return out;
 }
 
-/** Трещины, которые стирает Медитация: общая дорожка и клетки частей (Порчи не стираются). */
-export const meditationCracks = (c: Character) => c.soul.cracks + Object.values(c.soul.partCracks ?? {}).reduce((a, b) => a + (b ?? 0), 0);
+/** Общая дорожка (основные правила): трещины стираются при любом исходе. */
+export const wipeTrack = (c: Character): Character => ({ ...c, soul: { ...c.soul, cracks: 0 } });
 
-/** Медитация: трещины стираются при любом исходе. Провал — часть Души сбрасывает игрок сам (экран Души). */
-export const wipeCracks = (c: Character): Character =>
-  ({ ...c, soul: { ...c.soul, cracks: 0, partCracks: Object.fromEntries(Object.keys(c.soul.partCracks ?? {}).map(p => [p, 0])) as Partial<Record<SoulPart, number>> } });
+/** Проверки Души в конце вылазки: Медитация за общую дорожку и за каждую часть с трещинами; укоренение — за каждую часть с Порчей. */
+export type SoulCheck = { kind: 'meditation' | 'root'; part?: SoulPart; count: number };
+export function soulChecks(c: Character): SoulCheck[] {
+  const out: SoulCheck[] = [];
+  if (c.soul.cracks > 0) out.push({ kind: 'meditation', count: c.soul.cracks });
+  for (const [p, n] of Object.entries(c.soul.partCracks ?? {}) as [SoulPart, number][]) if (n > 0 && !isLost(c, p)) out.push({ kind: 'meditation', part: p, count: n });
+  const tainted = [...new Set(c.taints.map(t => t.part))].filter(p => !isLost(c, p) && !(c.soul.rootChecked ?? []).includes(p));
+  for (const p of tainted) out.push({ kind: 'root', part: p, count: c.taints.filter(t => t.part === p).length });
+  return out;
+}
+
+/** Медитация за часть: успех — трещины части стёрты; провал — часть сброшена (трещины стираются вместе с ней). */
+export const meditatePart = (c: Character, part: SoulPart, ok: boolean): Character =>
+  (ok ? { ...c, soul: { ...c.soul, partCracks: { ...c.soul.partCracks, [part]: 0 } } } : castPart(c, part));
+
+/** Недуг, которым укореняется Порча части (первая Порча части). */
+export const rootAilment = (c: Character, part: SoulPart) => {
+  const t = c.taints.find(x => x.part === part);
+  return t ? AILMENTS.find(a => a.causes.includes(t.id)) : undefined;
+};
+
+/** Укоренение Порчи (глава 28): успех — проверка за вылазку пройдена; провал — часть сброшена, последствие — Недуг Порчи. */
+export function rootTaint(c: Character, part: SoulPart, ok: boolean): Character {
+  if (ok) return { ...c, soul: { ...c.soul, rootChecked: [...(c.soul.rootChecked ?? []), part] } };
+  const a = rootAilment(c, part);
+  return castPart(c, part, a ? { kind: 'ailment', id: a.id } : undefined);
+}

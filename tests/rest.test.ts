@@ -1,7 +1,7 @@
 // Отдых: сон и конец вылазки, строки изменений, Медитация.
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { growthChanges, growthNames, meditationCracks, rest, restChanges, wipeCracks } from '../src/engine/rest';
+import { growthChanges, growthNames, meditatePart, rest, restChanges, rootAilment, rootTaint, soulChecks, wipeTrack } from '../src/engine/rest';
 import { growByMarks } from '../src/engine/character';
 import { AILMENTS } from '../src/data/soulCatalog';
 
@@ -52,12 +52,31 @@ describe('Отдых', () => {
   });
 });
 
-describe('Медитация', () => {
-  it('Стирает общую дорожку и клетки частей', () => {
-    const c = c0(); c.soul = { ...c.soul, cracks: 1, partCracks: { Фет: 2 } };
-    expect(meditationCracks(c)).toBe(3);
-    const n = wipeCracks(c);
-    expect(meditationCracks(n)).toBe(0);
-    expect(n.soul.whole).toBe(c.soul.whole);
+describe('Проверки Души в конце вылазки', () => {
+  it('Медитация: общая дорожка — одна проверка, у частей — по проверке на часть', () => {
+    const c = c0(); c.soul = { ...c.soul, cracks: 1, partCracks: { Фет: 2, Хор: 1, Эреб: 0 } };
+    const k = soulChecks(c).filter(x => x.kind === 'meditation');
+    expect(k.map(x => x.part ?? 'track').sort()).toEqual(['track', 'Фет', 'Хор'].sort());
+    expect(wipeTrack(c).soul.cracks).toBe(0);
+    expect(wipeTrack(c).soul.partCracks!.Фет).toBe(2);
+  });
+  it('Медитация за часть: успех стирает трещины части, провал сбрасывает часть', () => {
+    const c = c0(); c.soul = { ...c.soul, partCracks: { Фет: 2, Хор: 1 } };
+    const ok = meditatePart(c, 'Фет', true);
+    expect(ok.soul.partCracks!.Фет).toBe(0); expect(ok.soul.partCracks!.Хор).toBe(1); expect(ok.soul.whole).toBe(c.soul.whole);
+    const fail = meditatePart(c, 'Фет', false);
+    expect(fail.soul.whole).toBe(c.soul.whole - 1); expect(fail.soul.lostParts).toContain('Фет'); expect(fail.soul.partCracks!.Хор).toBe(1);
+  });
+  it('Укоренение: часть с Порчей — проверка; успех — до конца вылазки не спрашивается; провал — часть и Недуг', () => {
+    const a = AILMENTS[0]; const part = a.part; const taint = a.causes[0];
+    const c = c0(); c.taints = [{ id: taint, part }];
+    expect(soulChecks(c)).toEqual([{ kind: 'root', part, count: 1 }]);
+    const ok = rootTaint(c, part, true);
+    expect(soulChecks(ok)).toEqual([]);
+    expect(soulChecks(rest(ok, 'end'))).toEqual([{ kind: 'root', part, count: 1 }]);
+    expect(rootAilment(c, part)?.id).toBe(a.id);
+    const fail = rootTaint(c, part, false);
+    expect(fail.soul.lostParts).toContain(part); expect(fail.taints).toEqual([]);
+    expect(fail.ailments).toEqual([{ id: a.id, part }]);
   });
 });

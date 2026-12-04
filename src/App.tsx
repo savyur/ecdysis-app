@@ -41,7 +41,7 @@ import { ProgressScreen } from './components/ProgressScreen';
 import { EffectPicker } from './components/EffectPicker';
 import { addState, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
-import { restChanges, wipeCracks, type RestMode } from './engine/rest';
+import { meditatePart, restChanges, rootTaint, wipeTrack, type RestMode } from './engine/rest';
 import { aspectName } from './components/sheet';
 import { changeCount } from './engine/progress';
 
@@ -96,6 +96,9 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   }, [tab, page, progress]);
   const pick = (t: MenuTarget) => { setMenu(false); if (t === 'rest') setRestOpen('sleep'); else if (t === 'characters') onCharacters?.(c); else openPage(t); };
   const close = useCallback(() => setRoll(null), []);
+  // Проверки Души конца вылазки (Медитация, укоренение): после проверки части «Готово» возвращает в «Отдых».
+  const backToRest = useRef(false);
+  const endCheck = roll?.kind === 'soul' && (!!roll.meditation || !!roll.root);
   // Перенасыщение (усложнённые): Аспект перешёл через 12 — бросок Души, провал — трещина. Несколько Аспектов — по очереди.
   const prevAspects = useRef(c.aspects);
   const [overflowQueue, setOverflowQueue] = useState<AspectId[]>([]);
@@ -159,15 +162,19 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onSpend={m => update(x => spendAspects(x, m))}
         onReset={ids => update(x => ({ ...x, aspects: resetToBase(x.aspects, ids) }))} />}
       {status && <StatusSheet c={c} kind={status} onClose={closeStatus} onEffect={e => { setEffectOpen({ effect: e, from: status }); setStatus(null); }} onApply={(d, armor) => update(x => (armor ? applyHpArmor(x, d) : applyStatus(x, status, d).c))} />}
-      {roll && <RollSheet c={c} subject={roll} onClose={close}
-        onBack={roll.kind === 'soul' && roll.meditation ? () => { setRoll(null); setRestOpen('end'); } : undefined}
+      {roll && <RollSheet c={c} subject={roll} onClose={endCheck ? () => { setRoll(null); if (backToRest.current) setRestOpen('end'); } : close}
+        onBack={endCheck ? () => { setRoll(null); setRestOpen('end'); } : undefined}
         onResult={ok => {
           if (roll.kind === 'skill') update(x => markOnFail(x, roll.id, ok));
           if (roll.kind === 'soul' && roll.overflow && !ok) { const a = roll.overflow; update(x => crackFor(x, a, settings.rules).c); }
-          // Медитация: трещины стираются; провал — часть Души выбирает игрок на экране Души.
-          if (roll.kind === 'soul' && roll.meditation) {
-            const prev = c; update(x => wipeCracks(x));
-            if (!ok) { toTab('soul'); setNotice({ title: 'Выберите часть Души для сброса', prev }); }
+          // Медитация за часть: успех — трещины части стёрты, провал — часть сброшена. Общая дорожка: трещины стёрты, провал — часть выбирает игрок на экране Души.
+          // Укоренение Порчи: провал — часть сброшена, последствие — Недуг Порчи. После проверки части — назад в «Отдых».
+          if (roll.kind === 'soul' && (roll.meditation || roll.root)) {
+            const prev = c; const part = roll.part;
+            backToRest.current = !!part;
+            if (part) update(x => (roll.root ? rootTaint(x, part, ok) : meditatePart(x, part, ok)));
+            else { update(x => wipeTrack(x)); if (!ok) { toTab('soul'); setNotice({ title: 'Выберите часть Души для сброса', prev }); } }
+            if (part && !ok) setNotice({ title: `Часть сброшена: ${part}`, prev });
           }
         }}
         onAmmo={(id, n) => update(x => spendItemAmmo(x, id, n))}
@@ -214,7 +221,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onRemove={id => update(x => removeEffect(x, id))} />}
       {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest}
         onApply={(next, mode) => { logEdit(mode === 'sleep' ? 'Сон' : 'Конец вылазки', restChanges(c, next).map(r => r.aspect ? `${aspectName(r.aspect)} ${r.from} → ${r.to}` : r.from !== undefined ? `${r.label} ${r.from} → ${r.to}` : r.label)); update(() => next); }}
-        onMeditate={() => { setRestOpen(null); setRoll({ kind: 'soul', id: 'soul', name: 'Медитация', value: c.soul.whole * 10, meditation: true }); }} />}
+        onCheck={k => { setRestOpen(null); backToRest.current = false; setRoll({ kind: 'soul', id: 'soul', name: k.kind === 'root' ? `Укоренение · ${k.part}` : k.part ? `Медитация · ${k.part}` : 'Медитация', value: c.soul.whole * 10, meditation: k.kind === 'meditation', root: k.kind === 'root', part: k.part }); }} />}
       {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}
       {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → <Drum from={p.from} value={p.to} /></span></span>)}</>}
         source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); logEdit(`Отменено: ${toast.title}`, []); setToast(null); }} />}

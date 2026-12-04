@@ -63,3 +63,16 @@ describe('Отметки прежней версии', () => {
     expect(upgradeMarks(c).marks).toEqual({ melee: 1 });
   });
 });
+
+describe('ХАР и Связи', () => {
+  it('Падает ХАР — каждая Связь падает на столько же; возврат ХАР в черновике возвращает Связи', () => {
+    const c = structuredClone(demoCharacter());
+    c.stats['ХАР'] = 10; c.bonds = [{ id: 'b1', name: 'А', value: 10 }, { id: 'b2', name: 'Б', value: 6 }];
+    const down = setStat(c, 'ХАР', 8, c);
+    expect(down.bonds.map(b => b.value)).toEqual([8, 4]);
+    const back = setStat(down, 'ХАР', 10, c);
+    expect(back.bonds.map(b => b.value)).toEqual([10, 6]);
+    const up = setStat(c, 'ХАР', 12, c);
+    expect(up.bonds.map(b => b.value)).toEqual([10, 6]);
+  });
+});

@@ -1,5 +1,5 @@
 // Предмет инвентаря: вид, название, Аспекты, описание, применения — из своего предмета (custom) или каталога (refId).
-import type { AspectId, AspectValues, ItemInstance } from '../data/types';
+import type { ArmorRef, AspectId, AspectValues, ItemInstance, WeaponRef } from '../data/types';
 import { ARMOR_BY_ID } from '../data/armor';
 import { REF_BY_ID } from '../data/weapons';
 import { BOOK_BY_ID } from '../data/occult';
@@ -12,7 +12,20 @@ export const GROUPS: { kind: 'consumable' | 'tool' | 'gear' | 'book' | 'memory';
   { kind: 'book', title: 'Книги' }, { kind: 'memory', title: 'Воспоминания' },
 ];
 
+/** Карточка оружия предмета: свой предмет (custom.weapon) или справочник. id — refId, иначе id предмета. */
+export function weaponRef(i: ItemInstance): WeaponRef | undefined {
+  if (i.custom?.weapon) return { id: i.refId ?? i.id, name: i.custom.name, description: i.custom.description ?? '', ...i.custom.weapon };
+  return i.refId ? REF_BY_ID[i.refId] : undefined;
+}
+/** Карточка брони предмета: свой предмет (custom.armor) или справочник. */
+export function armorRef(i: ItemInstance): ArmorRef | undefined {
+  if (i.custom?.armor) return { id: i.refId ?? i.id, name: i.custom.name, description: i.custom.description ?? '', ...i.custom.armor };
+  return i.refId ? ARMOR_BY_ID[i.refId] : undefined;
+}
+
 export function itemKind(i: ItemInstance): ItemKind {
+  if (i.custom?.weapon) return 'weapon';
+  if (i.custom?.armor) return 'armor';
   const id = i.refId;
   if (id) {
     if (REF_BY_ID[id]) return 'weapon';
@@ -57,7 +70,7 @@ export const isReusable = (i: ItemInstance) => itemKind(i) === 'tool' && (i.refI
 
 /** Применения: инструмент и броня — «осталось / всего». */
 export function itemUses(i: ItemInstance): { left: number; max: number } | null {
-  const armor = i.refId ? ARMOR_BY_ID[i.refId] : undefined;
+  const armor = armorRef(i);
   if (armor) return { left: i.usesLeft ?? armor.uses, max: armor.uses };
   if (itemKind(i) !== 'tool') return null;
   const ref = i.refId ? TOOL_BY_ID[i.refId]?.uses : i.custom?.uses;

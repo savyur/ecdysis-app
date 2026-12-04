@@ -22,7 +22,7 @@ export type RollSubject = { kind: 'skill' | 'stat'; id: string; name: string; va
 
 const SITUATION = [-20, -10, 0, 10, 20];
 // Перенос из kind: critSuccess → inverse, success → strong, fail → default, critFail → signal.
-const STEP_TAG: Record<Step, { tone: TagTone; label: string }> = {
+export const STEP_TAG: Record<Step, { tone: TagTone; label: string }> = {
   'crit-success': { tone: 'inverse', label: 'Критический успех' }, success: { tone: 'strong', label: 'Успех' },
   fail: { tone: 'default', label: 'Провал' }, 'crit-fail': { tone: 'signal', label: 'Критический провал' },
 };

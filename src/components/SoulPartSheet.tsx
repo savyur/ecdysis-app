@@ -29,7 +29,7 @@ function CauseNote({ cause }: { cause: Cause }) {
     return <><Tech text={`${a.effect}\nЛечение: ${cure}.\nИсцеление возвращает часть.`} full={`Маска: ${a.mask}`} /><Lore text={a.description} /></>;
   }
   const d = DISORDER_BY_ID[cause.id];
-  return <>{d.flare && <KeyValueRow k="Обострение" value={d.flare} />}<Tech full={d.rule} text={d.flare ? undefined : d.rule} /></>;
+  return <>{d.flare && <KeyValueRow k="Обострение" value={d.flare} />}<Tech text={d.rule?.split('\n')[0]} full={d.rule?.includes('\n') ? d.rule.split('\n').slice(1).join('\n') : undefined} /></>;
 }
 
 /** Лечение порогом Аспекта: «Стук 5 / 7», недобор, «Взять трещину», кнопка. */

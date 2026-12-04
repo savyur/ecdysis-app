@@ -66,7 +66,7 @@ export function ProgressScreen({ c, onBack, onSave }: { c: Character; onBack: ()
         <Group id="progress:Характеристики" title="Характеристики">
           <div className="card-content">
             {STATS.map((s, i) => <ListRow key={s} control name={STAT_NAME[s]} divider={i > 0} changed={changed.stat(c, d, s)}
-              meta={<Stepper label={STAT_NAME[s]} value={d.stats[s]} min={STAT_MIN} max={STAT_MAX} step={STEP.stat} onChange={v => edit(x => setStat(x, s, v))} />} />)}
+              meta={<Stepper label={STAT_NAME[s]} value={d.stats[s]} min={STAT_MIN} max={STAT_MAX} step={STEP.stat} onChange={v => edit(x => setStat(x, s, v, c))} />} />)}
           </div>
         </Group>
 

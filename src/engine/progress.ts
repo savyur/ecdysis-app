@@ -19,15 +19,20 @@ export { growByMarks };
 export const markCount = (c: Character) => Object.values(c.marks).filter(v => Number(v) > 0).length;
 export const readyCount = (c: Character) => Object.keys(c.marks).filter(id => markOf(c, id) >= MARKS_MAX).length;
 
-/** Характеристика: максимумы ОЗ и ОВ пересчитываются, текущие — не выше максимума; Связи — не выше ХАР. */
-export function setStat(c: Character, s: Stat, v: number): Character {
+/** Характеристика: максимумы ОЗ и ОВ пересчитываются, текущие — не выше максимума; Связи: падает ХАР — каждая Связь падает на столько же, и не выше ХАР.
+ *  base — сохранённый персонаж (черновик Прокачки): падение ХАР считается от него, возврат ХАР в черновике возвращает Связи. */
+export function setStat(c: Character, s: Stat, v: number, base: Character = c): Character {
   const stats = { ...c.stats, [s]: Math.max(STAT_MIN, Math.min(STAT_MAX, v)) };
   const hp = hpMax({ stats }); const wp = wpMax({ stats });
+  // Связь от сохранённой: base − падение ХАР, в границах 0…ХАР; правка Связи в черновике сохраняется как разница.
+  const fall = (x: number) => Math.max(0, base.stats['ХАР'] - x);
+  const fit = (v: number, cha: number) => Math.max(0, Math.min(cha, v));
+  const bondAt = (b: Character['bonds'][number], cha: number) => fit((base.bonds.find(x => x.id === b.id)?.value ?? b.value) - fall(cha), cha);
   return {
     ...c, stats,
     hp: { max: hp, cur: Math.min(c.hp.cur, hp) },
     wp: { max: wp, cur: Math.min(c.wp.cur, wp) },
-    bonds: c.bonds.map(b => (b.value > stats['ХАР'] ? { ...b, value: stats['ХАР'] } : b)),
+    bonds: s !== 'ХАР' ? c.bonds : c.bonds.map(b => ({ ...b, value: fit(bondAt(b, stats['ХАР']) + b.value - bondAt(b, c.stats['ХАР']), stats['ХАР']) })),
   };
 }
 

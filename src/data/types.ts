@@ -26,7 +26,7 @@ export interface Character {
   occult: OccultSkill[];
   languages: { id: string; pct: number; name?: string }[]; // name — свой язык «Другой» (только нарративный)
   bonds: { id: string; name: string; value: number }[];
-  soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>> }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые)
+  soul: { whole: number; cracks: number; lostParts: SoulPart[]; partCracks?: Partial<Record<SoulPart, number>>; rootChecked?: SoulPart[] }; // cracks — общая дорожка (основные правила); partCracks — у частей (усложнённые); rootChecked — части, где проверка укоренения Порчи за эту вылазку пройдена
   disorders: { id: string; part: SoulPart }[];
   taints: { id: string; part: SoulPart }[];
   purse?: Partial<Record<SpintriaId, number>>;           // спинтрии: монет каждого номинала (4 декабря); нет поля — все 0

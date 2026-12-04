@@ -8,7 +8,7 @@ import { knockSoulMod } from './aspects';
 export const CRACK_CELLS = 3;
 export const BOND_BONUS = 10;
 
-/** Сжечь Волю: N ОВ от 1 до текущих, цель = N × 5 в границах 10–95. */
+/** Сжечь Волю: N ОВ от 1 до ОВ − 1 (willRange), цель = N × 5 в границах 10–95. */
 export function burnWillTarget(n: number): number {
   return target(n * 5)!;
 }

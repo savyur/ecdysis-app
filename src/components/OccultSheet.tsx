@@ -74,7 +74,7 @@ export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
           </section>
         </div>
         <SheetActions actions={[
-          { label: 'Встречная', onClick: () => onOppose(sk.art, consonant(c, ref)) },
+          { label: 'Встречная проверка', onClick: () => onOppose(sk.art, consonant(c, ref)) },
           { label: `Применить −${cost}`, kind: 'primary', disabled: !ok || !preview,
             onClick: () => { if (preview) onCast(preview, { title: `${ref.name} · ${TIER_ROMAN[tier - 1]}`, aspect: pay, sources }); } },
         ]} />

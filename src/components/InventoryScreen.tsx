@@ -1,6 +1,7 @@
 // Экран «Инвентарь» (Player / Inventory): Расходники, Инструменты, Снаряжение, Книги, Воспоминания. «+» у группы — AddItemSheet.
 import type { Character, ItemInstance } from '../data/types';
-import { GROUPS, isRead, isStrong, itemAspects, itemGroup, itemKind, itemTitle, itemUses } from '../engine/inventory';
+import { isOwnId } from '../engine/ownItems';
+import { GROUPS, armorRef, weaponRef, isRead, isStrong, itemAspects, itemGroup, itemKind, itemTitle, itemUses } from '../engine/inventory';
 import { REF_BY_ID } from '../data/weapons';
 import { ARMOR_BY_ID } from '../data/armor';
 import { diceText } from '../engine/damage';
@@ -15,16 +16,18 @@ export type Group = (typeof GROUPS)[number]['kind'];
 /** Stat строки: урон оружия, значение брони, «Прочитана» у книги, свой «1d8». */
 function itemStat(c: Character, i: ItemInstance): string | undefined {
   const k = itemKind(i);
-  if (k === 'weapon') { const w = REF_BY_ID[i.refId!]; return w.attacks[0] ? diceText(parseDice(w.attacks[0].damage)) : undefined; }
-  if (k === 'armor') return `Броня ${ARMOR_BY_ID[i.refId!].value}`;
+  if (k === 'weapon') { const w = weaponRef(i)!; return w.attacks[0] ? diceText(parseDice(w.attacks[0].damage)) : undefined; }
+  if (k === 'armor') return `Броня ${armorRef(i)!.value}`;
   if (k === 'book') return isRead(c, i) ? 'Прочитана' : undefined;
   return i.custom?.stat || undefined;
 }
 
 /** Note строки: штраф брони («Уклонение −10»). */
 function itemNote(i: ItemInstance): string | undefined {
-  const a = itemKind(i) === 'armor' ? ARMOR_BY_ID[i.refId!] : undefined;
-  return a?.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : undefined;
+  const a = itemKind(i) === 'armor' ? armorRef(i) : undefined;
+  const pen = a?.penalty ? a.penalty.skills.map(s => `${SKILL_BY_ID[s]?.name ?? s} ${signed(a.penalty!.value)}`).join(', ') : undefined;
+  // Своя карточка (С3, Figma 3 декабря): Note «Своё».
+  return [isOwnId(i.refId) && 'Своё', pen].filter(Boolean).join(' · ') || undefined;
 }
 
 /** ItemRow: имя, Note, Аспекты (по убыванию, до 6); справа «Сильное», Stat, Uses. */
@@ -44,7 +47,7 @@ export function ItemRow({ c, item, divider = true, selected, onClick }: { c: Cha
       <span className="meta">
         {isStrong(item) && <Tag tone="strong" label="Сильное" />}
         {stat && <span className="stat sans-value">{stat}</span>}
-        {uses && <span className="uses sans-value tnum">{uses.left} / {uses.max}</span>}
+        {uses && <span className="uses sans-value tnum">{uses.left} из {uses.max}</span>}
       </span>
     </button>
   );

@@ -5,7 +5,7 @@ import type { AspectId, Character, SoulPart } from '../data/types';
 import { AILMENT_BY_ID, DISORDER_BY_ID, TAINT_BY_ID, ailmentsOf, disordersOf, manifestationOf, taintsOf } from '../data/soulCatalog';
 import { CRACK_CELLS, CRACK_COVER_SOUL, ailmentCure, canCure, cureAilment, cureNeed, cureTaint, setAilmentCure, castPart, deflectToBond, isLost, partCause, partCracks, restorePart, setPartCracks, setPartTaints, type Cause } from '../engine/soul';
 import { rollDice } from '../engine/dice';
-import { ChangeRow, CheckRow, ListRow, SheetActions, SheetTop, Segment, Stepper, ValueText, type Action } from './kit';
+import { ChangeRow, CheckRow, Hint, ListRow, SheetActions, SheetTop, Segment, Stepper, ValueText, type Action } from './kit';
 import { SectionHead, aspectName } from './sheet';
 import { SoulBadge } from './SoulScreen';
 import { RollSheet } from './RollSheet';
@@ -114,18 +114,18 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
   };
   const back = () => { setArmed(0); if (cells >= CRACK_CELLS) setCracks(n => Math.max(0, n - (cells - CRACK_CELLS + 1))); };
 
-  const status = lost ? `Отброшена${causeName(partCause(c, part)) ? ` · ${causeName(partCause(c, part))}` : ''}` : `Цела${sel.length ? ' · Порча' : ''}`;
+  const status = lost ? `Сброшена${causeName(partCause(c, part)) ? ` · ${causeName(partCause(c, part))}` : ''}` : `Цела${sel.length ? ' · Порча' : ''}`;
   const warn = armed === 1 || (cast && !lost); // отбрасывание — красная линия и ромб
   const handle = warn ? 'crestSignal' : !lost && !cast && sel.length ? 'crest' : 'grip';
   const manifest = manifestationOf(part);
   const note = causeNote(cause);
 
   const actions: Action[] = lost
-    ? [{ label: 'Восстановить душу', onClick: () => { onApply(x => restorePart(x, part)); onClose(); } },
+    ? [{ label: 'Вернуть часть', onClick: () => { onApply(x => restorePart(x, part)); onClose(); } },
       { label: 'Применить', kind: 'primary', disabled: needCause || (cause.id === saved?.id && (!savedAilment || cureAt === ailmentCure(c, part, savedAilment.cure.min ?? 0))), onClick: apply }]
     : cast
       ? [{ label: 'Назад', onClick: back }, { label: 'Применить', kind: 'primary', disabled: needCause, onClick: apply }]
-      : [{ label: 'Отбросить душу', kind: armed === 1 ? 'signal' : undefined, onClick: () => setArmed(armed === 1 ? 2 : 1) },
+      : [{ label: 'Сбросить часть', kind: armed === 1 ? 'signal' : undefined, onClick: () => setArmed(armed === 1 ? 2 : 1) },
         { label: 'Применить', kind: 'primary', disabled: !changed && armed === 0, onClick: apply }];
 
   return (
@@ -161,17 +161,14 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                     meta={<ValueText value={`Связь ${b.value}`} muted />} onClick={() => { if (bond === b.id) { setBond(null); setBondPick(false); } else setBond(b.id); }} />)}
                 </div>
                 {bond && <ChangeRow label="Связь −1d4" />}
-                <span className="hint sans-caption">Выбранная Связь примет трещину и потеряет 1d4.</span>
-              </div> : <>
-                <SheetActions actions={[
-                  { label: 'Сжечь Волю', disabled: c.wp.cur <= 1 || bond !== null, onClick: () => setWill(true) },
-                  { label: 'На Связь', disabled: !c.bonds.length, onClick: () => setBondPick(true) },
-                ]} />
-                {/* DeflectHint (3 декабря, Пётр): имена кнопок не меняются, пояснение — постоянно; недоступность — после него. */}
-                <span className="hint sans-caption">Новую трещину можно отвести. Сжечь Волю: потратьте ОВ и бросьте d100, цель — ОВ × 5. Успех снимает трещину, ОВ тратятся всегда. На Связь: трещина не ставится, одна Связь теряет 1d4.</span>
-                {c.wp.cur <= 1 && <span className="hint sans-caption">Сжечь Волю: нужно 2 ОВ.</span>}
-                {!c.bonds.length && <span className="hint sans-caption">На Связь: Связей нет.</span>}
-              </>}
+                <Hint text="Выбранная Связь примет трещину и потеряет 1d4." />
+              </div> : <SheetActions actions={[
+                { label: 'Сжечь Волю', disabled: c.wp.cur <= 1 || bond !== null, onClick: () => setWill(true) },
+                { label: 'На Связь', disabled: !c.bonds.length, onClick: () => setBondPick(true) },
+              ]} />}
+              {/* DeflectHint (3 декабря, Пётр): имена кнопок не меняются, пояснение — постоянно; недоступность — после него. */}
+              {!bondPick && <Hint text="Новую трещину можно отвести. Сжечь Волю: потратьте ОВ и бросьте d100, цель — ОВ × 5. Успех снимает трещину, ОВ тратятся всегда. На Связь: трещина не ставится, одна Связь теряет 1d4." />}
+              {!bondPick && <Hint text={[c.wp.cur <= 1 && 'Сжечь Волю: нужно 2 ОВ и больше.', !c.bonds.length && 'Связей нет. Связь добавляется в «Прокачке».'].filter(Boolean).join(' ') || undefined} />}
             </div>}
             {armed === 1 && <ChangeRow label="Душа" from={c.soul.whole} to={Math.max(0, c.soul.whole - 1)} />}
           </>}
@@ -182,6 +179,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
                 { value: 'ailment' as const, label: 'Недуг', disabled: part === RESOLVE || !ailmentsOf(part).length },
                 { value: 'disorder' as const, label: 'Расстройство', disabled: !disordersOf(part).length },
               ]} />
+              <Hint text={part === RESOLVE || !ailmentsOf(part).length ? `У части ${part} нет Недугов.` : !disordersOf(part).length ? `У части ${part} нет Расстройств.` : undefined} />
               <div className="checks">
                 {causeOptions.map(o => <CheckRow key={o.id} label={o.name} checked={cause.id === o.id} signal
                   onLongPress={() => show(cause.kind === 'ailment' ? ailmentInfo(o.id) : disorderInfo(o.id))}
@@ -204,7 +202,7 @@ export function SoulPartSheet({ c, part, onClose, onApply, onWill }: {
             </section>}
           </>}
         </div>
-        <SheetActions tight warning={armed === 1 ? 'Часть Души будет отброшена.' : undefined} actions={actions} />
+        <SheetActions tight warning={armed === 1 ? 'Часть Души будет сброшена.' : undefined} actions={actions} />
       </div>
     </div>
   );

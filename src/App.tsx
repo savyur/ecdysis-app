@@ -4,7 +4,7 @@ import { useCharacter } from './store/character';
 import { RulesContext, useMotionEffect, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
-import type { Character } from './data/types';
+import type { Character, OwnRef } from './data/types';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
 import { RollSheet, type RollSubject } from './components/RollSheet';
 import { FreeRollSheet } from './components/FreeRollSheet';
@@ -33,6 +33,7 @@ import { InventoryScreen, type Group } from './components/InventoryScreen';
 import { ItemSheet } from './components/ItemSheet';
 import { BookSheet } from './components/BookSheet';
 import { AddItemSheet } from './components/AddItemSheet';
+import { addItems, ownGroup, removeOwnRef, updateOwnRef } from './engine/ownItems';
 import { absorbItem, discardItem, finishStudy, itemKind, itemTitle, reload, setReserve, toggleEquip } from './engine/inventory';
 import { ASPECT_IDS } from './engine/aspects';
 import { RestSheet } from './components/RestSheet';
@@ -75,6 +76,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   const [toast, setToast] = useState<ToastState | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
   const [addTo, setAddTo] = useState<Group | null>(null);
+  const [editOwn, setEditOwn] = useState<OwnRef | null>(null);
   const [effectOpen, setEffectOpen] = useState<{ effect?: Effect; from?: StatusKind } | null>(null);
   const [restOpen, setRestOpen] = useState<RestMode | null>(null);
   const [notice, setNotice] = useState<{ title: string; prev: Character } | null>(null);
@@ -193,11 +195,14 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
         onDiscard={one => update(x => discardItem(x, item.id, one))}
         onReload={() => update(x => reload(x, item.id))}
         onReserve={n => update(x => setReserve(x, item.id, n))}
-        onEquip={() => update(x => toggleEquip(x, item.id))} />}
+        onEquip={() => update(x => toggleEquip(x, item.id))}
+        onEdit={c.ownRefs?.find(r => r.id === item.refId) ? () => { setEditOwn(c.ownRefs!.find(r => r.id === item.refId)!); setItemId(null); } : undefined} />}
       {item && itemKind(item) === 'book' && <BookSheet c={c} item={item} onClose={closeItem}
         onPay={r => update(() => r.c)}
         onFinish={(ok, lang) => update(x => finishStudy(x, item.id, ok, lang))} />}
-      {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => ({ ...x, items: [...x.items, ...items] }))} />}
+      {addTo && <AddItemSheet c={c} group={addTo} onClose={closeAdd} onAdd={items => update(x => addItems(x, items))} />}
+      {editOwn && <AddItemSheet c={c} group={ownGroup(editOwn) as Group} edit={editOwn} onClose={() => setEditOwn(null)} onAdd={() => {}}
+        onSaveRef={r => update(x => updateOwnRef(x, r))} onRemoveRef={id => update(x => removeOwnRef(x, id))} />}
       {effectOpen && <EffectPicker key={effectOpen.effect?.id ?? 'new'} effect={effectOpen.effect} onClose={() => setEffectOpen(null)}
         onBack={effectOpen.from ? () => { setStatus(effectOpen.from!); setEffectOpen(null); } : undefined}
         onSave={e => {

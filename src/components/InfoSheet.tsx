@@ -31,7 +31,7 @@ export function skillInfo(s: SkillRef, value?: number): Info {
 export function artInfo(id: string, pct?: number): Info {
   const a = ART_REF[id as keyof typeof ART_REF];
   return { title: artName(id), subtitle: ['Искусство', pct !== undefined && `${pct}%`].filter(Boolean).join(' · '), text: a?.description,
-    details: a?.aspects.length ? [['Принципы', a.aspects.map(x => ASPECT_NAME[x]).join(', ')]] : undefined };
+    details: a?.aspects.length ? [['Аспекты', a.aspects.map(x => ASPECT_NAME[x]).join(', ')]] : undefined };
 }
 
 export function langInfo(id: string, pct?: number, name?: string): Info {

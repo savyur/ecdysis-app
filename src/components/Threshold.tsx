@@ -7,6 +7,7 @@ import { itemKind, itemTitle } from '../engine/inventory';
 import { CRACK_COVER, checkThreshold, sums, type Source } from '../engine/threshold';
 import { CheckRow, ListRow, Message, SheetActions, SheetTop, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName } from './sheet';
+import { Icon } from '../ui/icons';
 
 const srcOf = (c: Character, ids: string[]) => c.items.filter(i => ids.includes(i.id)).map(itemSource).filter((s): s is Source => !!s);
 
@@ -32,7 +33,7 @@ export function ThresholdBlock({ c, aspect, need, sources, crack, onSources, onC
         <span className="total sans-value tnum">{total} / {need}</span>
       </div>
       {sources.map(id => <ListRow key={id} name={itemTitle(c.items.find(i => i.id === id)!)} meta={<ValueText value="✕" muted />} onClick={() => { onSources(sources.filter(x => x !== id)); onCrack(false); }} />)}
-      <button className="button slot sans-button" onClick={onAdd}>+ Источник</button>
+      <button className="button slot sans-button" onClick={onAdd}><Icon name="ui/plus" size={20} />Источник</button>
       {short > 0 && <span className="warning sans-caption">{short <= CRACK_COVER ? `Не хватает ${short}` : `Не хватает ${short}: трещина покрывает до ${CRACK_COVER}`}</span>}
       {short > 0 && short <= CRACK_COVER && <CheckRow label="Взять трещину" checked={crack} signal onChange={onCrack} />}
     </section>
@@ -65,7 +66,7 @@ export function SourceStep({ c, aspect, need, sources, className, onBack, onAdd,
         </div>
         <SheetActions actions={[
           { label: 'Назад', onClick: onBack },
-          { label: `Добавить ${picked.length}`, kind: 'primary', disabled: !picked.length, onClick: () => onAdd(picked) },
+          { label: picked.length ? `Добавить ${picked.length}` : 'Добавить', kind: 'primary', disabled: !picked.length, onClick: () => onAdd(picked) },
         ]} />
       </div>
     </div>

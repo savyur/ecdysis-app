@@ -16,11 +16,11 @@ describe('Вход', () => {
     expect(authFilled('reset', 'a@b.ru', '', '')).toBe(true);
   });
   it('Warning: почта и пароли', () => {
-    expect(authWarning('signin', 'ab', 'x', '')).toBe('Неверная почта или пароль');
+    expect(authWarning('signin', 'ab', 'x', '')).toBe('Почта записана неверно');
     expect(authWarning('signin', 'a@b.ru', 'x', '')).toBeUndefined();
     expect(authWarning('signup', 'a@b.ru', 'x', 'y')).toBe('Пароли не совпадают');
     expect(authWarning('signup', 'a@b.ru', 'x', 'x')).toBeUndefined();
-    expect(authWarning('reset', 'ab', '', '')).toBe('Неверная почта');
+    expect(authWarning('reset', 'ab', '', '')).toBe('Почта записана неверно');
   });
   it('Аккаунт: вход сохраняет почту, выход стирает', async () => {
     const s = kvStore(memoryKV());

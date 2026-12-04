@@ -38,7 +38,7 @@ export function SpendSheet({ c, start, onClose, onBack, onSpend, onReset }: {
   return (
     <div className="overlay" onClick={onClose}>
       <div className={`sheet spend-sheet ${step}`} role="dialog" aria-modal="true" aria-label="Потратить" onClick={e => e.stopPropagation()}>
-        <SheetTop title={step === 'pick' ? 'Потратить Принципы' : 'Потратить'} onBack={back} onClose={onClose} />
+        <SheetTop title={step === 'pick' ? 'Потратить Аспекты' : 'Потратить'} onBack={back} onClose={onClose} />
         {step === 'pick' ? (
           <div className="picker" role="group" aria-label="Аспекты">
             {ASPECT_IDS.map(id => (
@@ -59,14 +59,14 @@ export function SpendSheet({ c, start, onClose, onBack, onSpend, onReset }: {
               );
             })}
             {step === 'spend' && (
-              <button className="button slot sans-button" onClick={() => setStep('pick')}><Icon name="ui/plus" size={20} />Добавить Принципы</button>
+              <button className="button slot sans-button" onClick={() => setStep('pick')}><Icon name="ui/plus" size={20} />Добавить Аспекты</button>
             )}
           </div>
         )}
         {step !== 'pick' && short > 0 && <div className="crack"><CheckRow label="Взять трещину" checked={crack} onChange={setCrack} /></div>}
         {step === 'pick'
           ? <SheetActions actions={[
-              { label: 'Все', onClick: goAll },
+              { label: 'Все Аспекты', onClick: goAll },
               { label: 'Далее', kind: 'primary', disabled: !picked.length, onClick: () => setStep('spend') },
             ]} />
           : <SheetActions actions={[

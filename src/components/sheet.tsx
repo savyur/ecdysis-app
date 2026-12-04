@@ -184,7 +184,7 @@ export const sheetSkills = () => ASPECT_IDS.flatMap(id => SKILLS.filter(s => s.a
 export function Aspects({ c, onSkill, onAspect, onSpend }: { c: Character; onSkill: (s: SkillRef) => void; onAspect?: (id: AspectId) => void; onSpend?: () => void }) {
   return (
     <section className="aspects">
-      <SectionHead title="Аспекты" action={onSpend && <button className="icon-button head-action" aria-label="Потратить Принципы" onClick={onSpend}><Icon name="ui/plus" /></button>} />
+      <SectionHead title="Аспекты" action={onSpend && <button className="head-action head-button sans-button" onClick={onSpend}>Потратить</button>} />
       {ASPECT_IDS.map(id => <AspectBlock key={id} c={c} id={id} onSkill={onSkill} onAspect={onAspect} />)}
     </section>
   );

@@ -6,7 +6,7 @@ import { growthRolls } from '../engine/character';
 import { ChangeRow, CheckRow, Message, Segment, SheetActions, SheetTop } from './kit';
 import { AspectBadge, aspectName } from './sheet';
 
-export const LESSONS_NOTE = 'Бросок роста навыков, отмеченных за провалы в ходе вылазки. Неусвоенные уроки сгорают.';
+export const LESSONS_NOTE = 'Бросок роста умений с отметками за провалы. Неусвоенные уроки сгорают.';
 
 export function RestSheet({ c, initial = 'sleep', onClose, onApply, onMeditate }: {
   c: Character; initial?: RestMode; onClose: () => void; onApply: (next: Character, mode: RestMode) => void; onMeditate: () => void;

@@ -1,6 +1,6 @@
 // Надетая броня персонажа: предметы Инвентаря с equipped и справочником брони. Источник: Ядро правил → «Броня»; Компоненты → StatusSheet hp.
 import type { ArmorRef, Character, ItemInstance } from '../data/types';
-import { ARMOR_BY_ID } from '../data/armor';
+import { armorRef } from './items';
 import type { ArmorPiece } from './combat';
 
 export interface Worn { item: ItemInstance; ref: ArmorRef; usesLeft: number }
@@ -8,7 +8,7 @@ export interface Worn { item: ItemInstance; ref: ArmorRef; usesLeft: number }
 /** Надетая броня; прочность — usesLeft предмета, иначе полная (uses). */
 export function wornArmor(c: Pick<Character, 'items'>): Worn[] {
   return c.items.flatMap(item => {
-    const ref = item.equipped && item.refId ? ARMOR_BY_ID[item.refId] : undefined;
+    const ref = item.equipped ? armorRef(item) : undefined;
     return ref ? [{ item, ref, usesLeft: item.usesLeft ?? ref.uses }] : [];
   });
 }
@@ -26,7 +26,7 @@ export function strongestIntact(worn: Worn[]): number {
 export function gearPenalty(c: Pick<Character, 'items'>, skillId: string): number {
   let v = 0;
   for (const i of c.items) {
-    const p = i.equipped && i.refId ? ARMOR_BY_ID[i.refId]?.penalty : undefined;
+    const p = i.equipped ? armorRef(i)?.penalty : undefined;
     if (p && p.skills.includes(skillId)) v = Math.min(v, p.value);
   }
   return v;

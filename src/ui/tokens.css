@@ -56,6 +56,7 @@
   --text-primary: var(--ink-900);
   --text-secondary: var(--sepia-600);
   --text-signal: var(--red-700);
+  --text-warning: var(--red-700);
   --on-inverse: var(--paper-100);
   --on-signal: var(--paper-50);
   --on-aspect: var(--ink-800);
@@ -80,6 +81,7 @@
   --text-primary: var(--paper-50);
   --text-secondary: var(--paper-200);
   --text-signal: var(--red-300);
+  --text-warning: var(--paper-50);
   --on-inverse: var(--ink-800);
   --on-signal: var(--paper-50);
   --on-aspect: var(--ink-800);
@@ -105,6 +107,7 @@
     --text-primary: var(--paper-50);
     --text-secondary: var(--paper-200);
     --text-signal: var(--red-300);
+    --text-warning: var(--paper-50);
     --on-inverse: var(--ink-800);
     --on-signal: var(--paper-50);
     --on-aspect: var(--ink-800);

@@ -60,7 +60,7 @@ export function logDetails(e: RollLogEntry): string {
 /** RollLog: дни на рельсе (RailTrack), в каждом Group с ListRow lines=two; справа Tag исхода. */
 function LogDays({ log }: { log: RollLogEntry[] }) {
   const days = groupByDay(log.filter(e => !e.hidden));
-  if (!days.length) return <div className="card-content"><Message title="Бросков пока нет" /></div>;
+  if (!days.length) return <div className="card-content"><Message title="Записей пока нет" /></div>;
   return <div className="log-days">
     {days.map((d, i) => (
       <div className="log-day" key={d.title}>
@@ -76,7 +76,7 @@ function LogDays({ log }: { log: RollLogEntry[] }) {
   </div>;
 }
 
-export const RULES_NOTE = 'Усложнённые: каст забирает столько Аспекта, каков номер ступени; Аспект от 12 даёт трещину.';
+export const RULES_NOTE = 'Усложнённые: Навык забирает столько Аспекта, каков номер ступени; Аспект от 12 даёт трещину.';
 export const DELETE_WARNING = 'Персонаж и его журнал удалятся. Нажмите «Удалить персонажа» ещё раз.';
 const savedAt = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? 'Сохранено на телефоне' : `Сохранено в ${time(iso)}`; };
 
@@ -104,7 +104,7 @@ function SettingsBlocks({ c, settings, onRules, onTheme, onFastRolls, onDelete, 
       <SectionHead title="Аккаунт" />
       <KeyValueRow k="Почта" value={email ?? "Без входа"} />
       <KeyValueRow k="Синхронизация" value={savedAt(c.updatedAt)} />
-      <button className="button sans-button" disabled={!onSignOut} onClick={onSignOut}>Выйти</button>
+      <button className="button sans-button" disabled={!onSignOut} onClick={onSignOut}>Выйти из аккаунта</button>
     </section>
     <section className="block">
       <SectionHead title="Персонаж" />

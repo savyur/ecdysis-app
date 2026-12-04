@@ -14,7 +14,7 @@ import {
   resetFromLevel, restOf, secondAllowed, skillArt, statTotal, statsFrom, stepWarning, swap, type CreateState, type LangSlot, type StatMethod,
   switchStatMethod,
 } from '../engine/create';
-import { useScrollTopOn, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
+import { useScrollTopOn, Labeled, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName, sheetSkills } from './sheet';
 import { OccultRow } from './OccultScreen';
 import { artInfo, langInfo, occultInfo, skillInfo, useInfo } from './InfoSheet';
@@ -37,6 +37,8 @@ export function CreateScreen({ id, initial, onChange, onExit, onCreate }: {
   const step = s.step;
   const warning = step < STEPS ? stepWarning(s, step) : undefined;
   const go = (n: number) => set(x => ({ ...x, step: n }));
+  // Ошибка не раньше ввода (аудит текстов, Т3): пустой шаг 1 без Warning, «Далее» неактивна.
+  const pristine = step === 1 && !s.name && !s.profession && !s.temptation && !s.level;
   const draft = buildCharacter(id, s, true);
   const body = step === 1 ? <Basis s={s} set={set} />
     : step === 2 ? <Stats s={s} set={set} />
@@ -50,7 +52,7 @@ export function CreateScreen({ id, initial, onChange, onExit, onCreate }: {
     <div className="screen create-screen">
       <PageHeader title={STEP_TITLES[step - 1]} role={`${step} / ${STEPS}`} steps={{ step, total: STEPS }} onBack={onExit} />
       {body}
-      <ActionBar count={0} warning={warning} onReset={() => go(step - 1)} onSave={() => (step === STEPS ? onCreate(s) : go(step + 1))}
+      <ActionBar count={0} warning={pristine ? undefined : warning} onReset={() => go(step - 1)} onSave={() => (step === STEPS ? onCreate(s) : go(step + 1))}
         labels={{ reset: 'Назад', save: step === STEPS ? 'Создать' : 'Далее', resetDisabled: step === 1, saveDisabled: !!warning }} />
     </div>
   );
@@ -76,11 +78,11 @@ function Basis({ s, set }: StepProps) {
   return <Content>
     <label className="input-field"><input value={s.name} aria-label="Имя" onChange={e => { const v = e.target.value; set(x => ({ ...x, name: v })); }} /><span className="helper sans-caption">Имя</span></label>
     <label className="input-field"><input value={s.profession} aria-label="Профессия" onChange={e => { const v = e.target.value; set(x => ({ ...x, profession: v })); }} /><span className="helper sans-caption">Профессия</span></label>
-    <label className="input-field"><input className="readonly" readOnly value={s.temptation} aria-label="Соблазн" onClick={() => setOpen(true)} /><span className="helper sans-caption">Соблазн</span></label>
+    <label className="input-field pick"><input className="readonly" readOnly value={s.temptation} aria-label="Соблазн" onClick={() => setOpen(true)} /><span className="helper sans-caption">Соблазн</span><span className="arrow" aria-hidden="true"><Icon name="ui/arrow-forward" /></span></label>
     <section className="stack">
-      <Segment label="Уровень" value={(s.level ?? '') as LevelId} options={LEVELS.map(l => ({ value: l.id, label: l.name }))}
-        onChange={v => set(x => (x.level === v ? x : resetFromLevel(x, v)))} />
-      {level && <Caption text={level.note} />}
+      <Labeled label="Уровень"><Segment label="Уровень" value={(s.level ?? '') as LevelId} options={LEVELS.map(l => ({ value: l.id, label: l.name }))}
+        onChange={v => set(x => (x.level === v ? x : resetFromLevel(x, v)))} /></Labeled>
+      <Caption text={level ? level.note : `Уровень задаёт сумму Аспектов: ${LEVELS.map(l => l.sum).join(', ')}.`} />
     </section>
     {open && <TemptationSheet value={s.temptation} onClose={() => setOpen(false)} onPick={t => set(x => ({ ...x, temptation: t }))} />}
   </Content>;
@@ -190,6 +192,7 @@ function AspectsStep({ s, set }: StepProps) {
   return <Content>
     <Block title="Ведущий">{picks(s.lead, onLead, () => false, 'Ведущий')}</Block>
     <Block title="Вторичный">{picks(s.second, a => pick(s.lead, a), a => !s.lead || !secondAllowed(s.lead, a), 'Вторичный')}</Block>
+    <Caption text={s.lead ? `Вторичный не может быть Ведущим или контрарным ему.` : 'Сначала выберите Ведущий.'} />
     {s.lead && s.second && s.aspects && <>
       <Caption text={`Ведущий — ${aspectName(s.lead)} ${s.aspects[s.lead]}, вторичный — ${aspectName(s.second)} ${s.aspects[s.second]}. ${aliens.length > 1 ? 'Чуждые' : 'Чуждый'} — ${aliens.map(aspectName).join(' и ')}, 0.`} />
       <Block title="Остальные">
@@ -342,7 +345,7 @@ function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<str
               : <Message title="Ничего не нашлось" text="В справочнике такого нет." />}
           </div>
         </div>
-        <SheetActions tight actions={[{ label: 'Отмена', onClick: onClose }, { label: `Добавить ${picked.length}`, kind: 'primary', disabled: !picked.length, onClick: () => { onAdd(picked); onClose(); } }]} />
+        <SheetActions tight actions={[{ label: 'Отмена', onClick: onClose }, { label: picked.length ? `Добавить ${picked.length}` : 'Добавить', kind: 'primary', disabled: !picked.length, onClick: () => { onAdd(picked); onClose(); } }]} />
       </div>
     </div>
   );
@@ -394,6 +397,7 @@ function BondsStep({ s, set }: StepProps) {
       {s.bonds.length ? s.bonds.map((b, i) => <ListRow key={b.id} name={b.name} divider={i > 0} meta={<ValueText value={String(cha)} />} onClick={() => setForm({ b })} />)
         : <Message title="Связей нет" text="Нажмите «+», чтобы добавить Связь" />}
     </Group>
+    {s.bonds.length >= MAX_BONDS && <Caption text={`Выбрано ${MAX_BONDS} из ${MAX_BONDS} Связей.`} />}
     {form && <FormSheet bond={form.b && { ...form.b, value: cha }} min={cha} max={cha} onClose={() => setForm(null)}
       onSave={b => set(x => ({ ...x, bonds: x.bonds.some(y => y.id === b.id) ? x.bonds.map(y => (y.id === b.id ? { id: b.id, name: b.name } : y)) : [...x.bonds, { id: b.id, name: b.name }] }))}
       onRemove={id => set(x => ({ ...x, bonds: x.bonds.filter(y => y.id !== id) }))} />}

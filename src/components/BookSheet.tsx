@@ -14,8 +14,9 @@ import { useRules } from '../store/settings';
 
 export const STUDY_FAILED = 'Смысл содержимого ускользает. Стоит попробовать позже.';
 /** Чтение вне Искусства (4 декабря): пояснение чуждой книги до прочтения, условия и запреты. */
-export const ALIEN_NOTE = 'Знание этой книги чуждо персонажу. Читать её трудно и опасно. Награда — крупица нового Искусства.';
-export const ALIEN_TERMS = `Чтение вне Искусства: порог +${ALIEN_EXTRA}, трата ${ALIEN_COST}. Провал — трещина. Успех — Искусство ${ALIEN_ART_PCT}%, Навык на ступени I.`;
+// Лор без чисел (serif/body-italic), числа — только в технике (Hint). Тред «Лорные и технические тексты», разд. 3.3.
+export const ALIEN_NOTE = 'Знание в этой книге чуждо персонажу. Чтение даётся трудно и не без риска. Наградой может стать крупица нового Искусства.';
+export const ALIEN_TERMS = `Чтение вне Искусства: порог +${ALIEN_EXTRA}, трата ${ALIEN_COST} Аспекта. Провал — трещина. Успех открывает Искусство на ${ALIEN_ART_PCT} %.`;
 export const ALIEN_BLOCK = { tier: 'Чуждую книгу глубже яруса I не прочесть.', sortie: 'Новое Искусство уже открыто в этой вылазке.' } as const;
 
 /** Абзацы карточки: первый — внешний вид книги, остальные — содержимое. */
@@ -94,18 +95,18 @@ export function BookSheet({ c, item, onClose, onPay, onFinish }: {
             {text.length > 1 && <Note expanded short={text[1]} full={text.length > 2 ? text.slice(2).join('\n') : undefined} />}
           </> : step === 'closed' ? <>
             {text[0] && <Note short={text[0]} />}
-            {alien && <Note short={ALIEN_NOTE} />}
+            {alien && <Note quote short={ALIEN_NOTE} />}
+            {alien && <Hint text={ALIEN_TERMS} />}
             <section className="block">
               <SectionHead title="Требуется" />
               <KeyValueRow k={aspectName(b.aspect)} value={`${have} из ${need}${have < need ? ` · не хватает ${need - have}` : ''}`} />
               <KeyValueRow k={lang ? langName : 'Язык'} value={lang ? `${pct}% · цель ${pct + mod}` : 'Не нужен'} />
             </section>
           </> : <>
-            {alien && <section className="block">
+            {alien && skillArts.length > 1 && <section className="block">
               <SectionHead title="Искусство" />
-              {skillArts.length > 1 && <Segment label="Искусство" value={art ?? skillArts[0]} onChange={setArt}
-                options={skillArts.map(a => ({ value: a, label: artName(a) }))} />}
-              <Hint text={ALIEN_TERMS} />
+              <Segment label="Искусство" value={art ?? skillArts[0]} onChange={setArt}
+                options={skillArts.map(a => ({ value: a, label: artName(a) }))} />
             </section>}
             <ThresholdBlock c={c} aspect={b.aspect} need={need} sources={sources} crack={crack} onSources={setSources} onCrack={setCrack} onAdd={() => setStep('source')} />
             {preview && <section className="block">

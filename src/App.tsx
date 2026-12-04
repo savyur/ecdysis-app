@@ -43,7 +43,7 @@ import { addState, removeEffect, updateEffect } from './engine/effects';
 import type { Effect } from './data/types';
 import { restChanges, wipeCracks, type RestMode } from './engine/rest';
 import { aspectName } from './components/sheet';
-import { changeCount } from './engine/progress';
+import { changeCount, syncSkillArts } from './engine/progress';
 
 /** «Трещина в Шапте»: предложный падеж частей Души. */
 const PART_IN: Record<string, string> = { Хор: 'Хоре', Эреб: 'Эребе', Фет: 'Фете', Здоровье: 'Здоровье', Решимость: 'Решимости', Фост: 'Фосте', Шапт: 'Шапте', Трист: 'Тристе', Вист: 'Висте' };
@@ -127,7 +127,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
     settings={{ settings, onRules: setRules, onTheme: setTheme, onFastRolls: setFastRolls,
       onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
-    onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => next); }} />;
+    onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => syncSkillArts(next)); }} />;
 
   return (
     <RulesContext.Provider value={settings.rules}>

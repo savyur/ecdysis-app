@@ -1,7 +1,7 @@
 // Прокачка: черновик, «Сохранить N», по отметкам, характеристики, ступени, добавление.
 import { describe, it, expect } from 'vitest';
 import { demoCharacter } from '../src/store/demo';
-import { addSkill, addableSkills, changeCount, growByMarks, setStat, toggleTier } from '../src/engine/progress';
+import { addSkill, addableSkills, changeCount, syncSkillArts, growByMarks, setStat, toggleTier } from '../src/engine/progress';
 import { addPicked } from '../src/components/ProgressScreen';
 import { skillTiers } from '../src/engine/occult';
 import { OCCULT } from '../src/data/occult';
@@ -53,6 +53,25 @@ describe('Прокачка', () => {
     const n = addPicked(addPicked(c, 'art', ['hushery']), 'language', ['lang-test']);
     expect(n.arts.hushery).toBe(5);
     expect(n.languages.at(-1)).toEqual({ id: 'lang-test', pct: 5 });
+  });
+});
+
+describe('Навык без Искусства', () => {
+  const ref = OCCULT.find(o => o.arts.length > 1)!;
+  const [a1, a2] = ref.arts.map(a => a.art as string);
+  const base = { ...demoCharacter(), arts: {}, occult: [{ skillId: ref.id, art: a1, tiersOpen: [], aspectsOpen: [], booksRead: [], tiersEarned: 1 }] };
+  it('Искусство 0%: ступени ждут, каст закрыт', () => {
+    const t = skillTiers(base, base.occult[0]);
+    expect(t.open).toBe(0); expect(t.pending).toBe(1);
+  });
+  it('Мастер открыл второе Искусство: Навык переходит на него, ступень открыта', () => {
+    const c = syncSkillArts({ ...base, arts: { [a2]: 20 } });
+    expect(c.occult[0].art).toBe(a2);
+    expect(skillTiers(c, c.occult[0]).open).toBe(1);
+  });
+  it('Своё Искусство открыто: без изменений', () => {
+    const c0 = { ...base, arts: { [a1]: 20, [a2]: 40 } };
+    expect(syncSkillArts(c0)).toBe(c0);
   });
 });
 

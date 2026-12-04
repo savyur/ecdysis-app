@@ -54,6 +54,19 @@ export function addSkill(c: Character, skillId: string): Character {
   return { ...c, occult: [...c.occult, sk] };
 }
 
+/** Искусство Навыка 0%, а второе Искусство Навыка открыто — Навык переходит на открытое (гл. 23: ступени ждут Искусства). */
+export function syncSkillArts(c: Character): Character {
+  let changed = false;
+  const occult = c.occult.map(s => {
+    if ((c.arts[s.art] ?? 0) > 0) return s;
+    const art = OCCULT_BY_ID[s.skillId]?.arts.map(a => a.art as string).filter(a => (c.arts[a] ?? 0) > 0).sort((x, y) => (c.arts[y] ?? 0) - (c.arts[x] ?? 0))[0];
+    if (!art || art === s.art) return s;
+    changed = true;
+    return { ...s, art };
+  });
+  return changed ? { ...c, occult } : c;
+}
+
 /** Число правок черновика против сохранённого: каждое изменённое значение, добавление, удаление, переименование. */
 export function changeCount(saved: Character, draft: Character): number {
   let n = 0;

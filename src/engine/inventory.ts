@@ -98,7 +98,7 @@ export function finishStudy(c: Character, itemId: string, ok: boolean, langId?: 
   if (have) {
     next = { ...next, occult: next.occult.map(s => (s.skillId === ref.id ? { ...s, booksRead: s.booksRead.includes(b.id) ? s.booksRead : [...s.booksRead, b.id], ...(s.tiersEarned !== undefined ? { tiersEarned: Math.max(s.tiersEarned, earnedAfter(s, b.threshold)) } : {}), aspectsOpen: [...new Set([...s.aspectsOpen, ...opens])] } : s)) };
   } else {
-    // Навык встаёт сразу; Искусство — самое сильное из Искусств Навыка, без них — первое (0%).
+    // Навык встаёт сразу; Искусство — самое сильное из Искусств Навыка, без них — первое (0%): ступени ждут Искусства (гл. 23).
     const arts = ref.arts.map(a => a.art).sort((x, y) => (c.arts[y] ?? 0) - (c.arts[x] ?? 0));
     if (arts.length) next = { ...next, occult: [...next.occult, { skillId: ref.id, art: arts[0], tiersOpen: [], aspectsOpen: opens, booksRead: [b.id] }] };
   }

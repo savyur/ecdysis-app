@@ -9,7 +9,7 @@ import { StepTag } from './RollSheet';
 export type Page = 'log' | 'settings';
 const TITLE: Record<Page, string> = { log: 'Журнал', settings: 'Настройки' };
 
-export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onFastRolls: (v: boolean) => void; onDelete: () => void; email?: string; onSignOut?: () => void }
+export interface SettingsProps { settings: Settings; onRules: (r: RulesVersion) => void; onTheme: (t: Theme) => void; onFastRolls: (v: boolean) => void; onDelete: () => void; email?: string; onSignOut?: () => void; sync?: string }
 
 export function PageScreen({ page, c, log = [], onBack, settings }: { page: Page; c: Character; log?: RollLogEntry[]; onBack: () => void; settings?: SettingsProps }) {
   return (
@@ -82,7 +82,7 @@ const savedAt = (iso: string) => { const d = new Date(iso); return isNaN(d.getTi
 
 export const MOTION_NOTE = 'Все анимации мгновенные: бросок, числа, шторки.';
 /** Player / Settings: «ПРАВИЛА», «ТЕМА», «АНИМАЦИИ», «АККАУНТ», «ПЕРСОНАЖ». Правки сразу; удаление в два нажатия, уход с экрана сбрасывает первое. */
-function SettingsBlocks({ c, settings, onRules, onTheme, onFastRolls, onDelete, email, onSignOut }: { c: Character } & SettingsProps) {
+function SettingsBlocks({ c, settings, onRules, onTheme, onFastRolls, onDelete, email, onSignOut, sync }: { c: Character } & SettingsProps) {
   const [armed, setArmed] = useState(false);
   const systemNight = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   return <>
@@ -103,7 +103,7 @@ function SettingsBlocks({ c, settings, onRules, onTheme, onFastRolls, onDelete, 
     <section className="block">
       <SectionHead title="Аккаунт" />
       <KeyValueRow k="Почта" value={email ?? "Без входа"} />
-      <KeyValueRow k="Синхронизация" value={savedAt(c.updatedAt)} />
+      <KeyValueRow k="Синхронизация" value={sync ?? savedAt(c.updatedAt)} />
       <button className="button sans-button" disabled={!onSignOut} onClick={onSignOut}>Выйти из аккаунта</button>
     </section>
     <section className="block">

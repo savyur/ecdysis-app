@@ -1,7 +1,8 @@
 // Корень: лист текущего персонажа (App), список персонажей (Player / Characters) и создание (Create / *).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from './data/types';
 import type { Store } from './store/db';
+import type { Server } from './store/supabase';
 import { App } from './App';
 import { CharactersScreen, sortCharacters } from './components/CharactersScreen';
 import { CreateScreen } from './components/CreateScreen';
@@ -13,10 +14,13 @@ import { JoinScreen } from './components/JoinScreen';
 type View = { kind: 'auth' } | { kind: 'join'; back: boolean } | { kind: 'sheet' } | { kind: 'list'; back: boolean } | { kind: 'create'; id: string; state: CreateState };
 
 /** Без аккаунта — вход; после входа — «Персонажи» без «←»; при запуске с аккаунтом — лист текущего персонажа. */
-export function Root({ initial, store, account }: { initial: Character | null; store: Store; account?: string }) {
+/** server — Supabase (вход и облако); нет — всё на телефоне. local — хранилище телефона, store — с облаком после входа. */
+export function Root({ initial, store: store0, local: local0, account, server }: { initial: Character | null; store: Store; local?: Store; account?: string; server?: Server }) {
+  const local = useRef(local0 ?? store0);
+  const [store, setStore] = useState(store0);
   const [current, setCur] = useState(initial);
   const [email, setEmail] = useState(account);
-  const [view, setView] = useState<View>(!account ? { kind: 'auth' } : initial ? { kind: 'sheet' } : { kind: 'list', back: false });
+  const [view, setView] = useState<View>(server?.recovery || !account ? { kind: 'auth' } : initial ? { kind: 'sheet' } : { kind: 'list', back: false });
   const [list, setList] = useState<Character[]>([]);
   useEffect(() => {
     if (view.kind !== 'list' && view.kind !== 'join') return;
@@ -38,11 +42,16 @@ export function Root({ initial, store, account }: { initial: Character | null; s
     setCur(c); setView({ kind: 'sheet' });
   };
   const exitCreate = () => setView({ kind: 'list', back: !!current });
-  const signIn = (e: string) => { saveAccount(store, e).catch(() => {}); setEmail(e); setView({ kind: 'list', back: false }); };
+  const signIn = async (e: string) => {
+    let s = store, mail = e;
+    const linked = server ? await server.connect(local.current).catch(() => null) : null;
+    if (linked) { s = linked.store; mail = linked.email ?? e; setStore(s); await linked.store.pull().catch(() => {}); }
+    saveAccount(s, mail).catch(() => {}); setEmail(mail); setView({ kind: 'list', back: false });
+  };
   /** «Выйти»: к входу; персонажи остаются на телефоне. */
-  const signOut = () => { saveAccount(store, '').catch(() => {}); setEmail(undefined); setView({ kind: 'auth' }); };
+  const signOut = () => { saveAccount(store, '').catch(() => {}); void server?.signOut(); setStore(local.current); setEmail(undefined); setView({ kind: 'auth' }); };
 
-  if (view.kind === 'auth') return <AuthScreen onSignIn={signIn} />;
+  if (view.kind === 'auth') return <AuthScreen onSignIn={e => { void signIn(e); }} api={server?.auth} initial={server?.recovery ? 'newpass' : 'signin'} />;
 
   if (view.kind === 'join') return <JoinScreen list={list} onBack={() => setView({ kind: 'list', back: view.back })}
     onNew={() => setView({ kind: 'create', id: newCharacterId(), state: emptyState() })}

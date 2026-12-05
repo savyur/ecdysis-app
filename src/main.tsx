@@ -7,6 +7,7 @@ import { GMApp } from './gm/GMApp';
 import { InfoHost } from './components/InfoSheet';
 import { installEnterKey } from './ui/enterKey';
 import { openStore, loadCurrent, loadAccount } from './store/character';
+import { supabase, supabaseServer } from './store/supabase';
 
 installEnterKey();
 const root = createRoot(document.getElementById('root')!);
@@ -16,7 +17,12 @@ if (location.hash === '#gm') root.render(<StrictMode><InfoHost><GMApp /></InfoHo
 else openStore().then(async store => {
   let legacy: Storage | undefined;
   try { legacy = localStorage; } catch { /* нет localStorage */ }
-  const initial = await loadCurrent(store, legacy);
-  const account = await loadAccount(store).catch(() => undefined);
-  root.render(<StrictMode><InfoHost><Root initial={initial} store={store} account={account} /></InfoHost></StrictMode>);
+  const server = supabase ? supabaseServer(supabase) : undefined;
+  // С сервером: вошедший аккаунт — облако поверх телефона, сверка в фоне; без входа — экран входа.
+  const linked = server ? await server.connect(store).catch(() => null) : null;
+  const active = linked?.store ?? store;
+  const initial = await loadCurrent(active, legacy);
+  const account = server ? linked?.email : await loadAccount(store).catch(() => undefined);
+  if (linked) void linked.store.pull().catch(() => {});
+  root.render(<StrictMode><InfoHost><Root initial={initial} store={active} local={store} account={account} server={server} /></InfoHost></StrictMode>);
 });

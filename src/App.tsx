@@ -4,6 +4,7 @@ import { useCharacter } from './store/character';
 import { RulesContext, useMotionEffect, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
+import { syncText, type CloudStore } from './store/cloud';
 import type { Character, OwnRef } from './data/types';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
 import { RollSheet, type RollSubject } from './components/RollSheet';
@@ -86,6 +87,14 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   const [effectOpen, setEffectOpen] = useState<{ effect?: Effect; from?: StatusKind } | null>(null);
   const [restOpen, setRestOpen] = useState<RestMode | null>(null);
   const [notice, setNotice] = useState<{ title: string; prev: Character } | null>(null);
+  // Синхронизация в Настройках: время последней отправки на сервер или очередь без сети.
+  const [sync, setSync] = useState<string>();
+  useEffect(() => {
+    if (page !== 'settings' || !('syncState' in store)) return;
+    let on = true;
+    (store as CloudStore).syncState().then(s => { if (on) setSync(syncText(s)); }).catch(() => {});
+    return () => { on = false; };
+  }, [page, store, c.updatedAt]);
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(id); }, [notice]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 5000); return () => clearTimeout(id); }, [toast]);
   // Прокрутка (Экраны, 27 ноября): новый экран — с начала; «←» возвращает прежнюю позицию.
@@ -134,7 +143,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
 
   if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
     settings={{ settings, onRules: setRules, onTheme: setTheme, onFastRolls: setFastRolls,
-      onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
+      onDelete: () => onDelete?.(c.id), email, onSignOut, sync }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => syncSkillArts(next)); }} />;
 

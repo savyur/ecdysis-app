@@ -4,6 +4,8 @@ import { useCharacter } from './store/character';
 import { RulesContext, useMotionEffect, useSettings, useThemeEffect } from './store/settings';
 import { LogContext, useLog } from './store/log';
 import type { Store } from './store/db';
+import { syncText, type CloudStore } from './store/cloud';
+import type { Watch } from './store/supabase';
 import type { Character, OwnRef } from './data/types';
 import { StatusBar, SheetHeader, StatGrid, Aspects, TabBar, type Tab } from './components/sheet';
 import { RollSheet, type RollSubject } from './components/RollSheet';
@@ -57,7 +59,7 @@ import { applyStatus, applyHpArmor, type StatusKind } from './engine/status';
 export function App({ initial, store, onCharacters, onDelete, email, onSignOut }: {
   initial: Character; store: Store; onCharacters?: (c: Character) => void; onDelete?: (id: string) => void; email?: string; onSignOut?: () => void;
 }) {
-  const [c, update] = useCharacter(initial, store);
+  const [c, update, replace] = useCharacter(initial, store);
   const [log, addLog] = useLog(store, c.id);
   const { settings, setRules, setTheme, setFastRolls } = useSettings(store);
   useThemeEffect(settings.theme);
@@ -86,6 +88,26 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
   const [effectOpen, setEffectOpen] = useState<{ effect?: Effect; from?: StatusKind } | null>(null);
   const [restOpen, setRestOpen] = useState<RestMode | null>(null);
   const [notice, setNotice] = useState<{ title: string; prev: Character } | null>(null);
+  // Живая связь (С2): правка мастера приходит сразу и пишется на телефон; «Отменить» здесь нет — значение мастера сильнее.
+  const watch = (store as CloudStore & { watch?: Watch }).watch;
+  const latest = useRef(c); latest.current = c;
+  useEffect(() => {
+    if (!watch || !c.campaignId) return;
+    return watch(latest.current, next => {
+      if (next.updatedAt <= latest.current.updatedAt) return;
+      store.put(next).catch(() => {}); replace(next); setMasterNote(true);
+    });
+  }, [watch, c.id, c.campaignId, store, replace]);
+  const [masterNote, setMasterNote] = useState(false);
+  useEffect(() => { if (!masterNote) return; const id = setTimeout(() => setMasterNote(false), 5000); return () => clearTimeout(id); }, [masterNote]);
+  // Синхронизация в Настройках: время последней отправки на сервер или очередь без сети.
+  const [sync, setSync] = useState<string>();
+  useEffect(() => {
+    if (page !== 'settings' || !('syncState' in store)) return;
+    let on = true;
+    (store as CloudStore).syncState().then(s => { if (on) setSync(syncText(s)); }).catch(() => {});
+    return () => { on = false; };
+  }, [page, store, c.updatedAt]);
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(id); }, [notice]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 5000); return () => clearTimeout(id); }, [toast]);
   // Прокрутка (Экраны, 27 ноября): новый экран — с начала; «←» возвращает прежнюю позицию.
@@ -134,7 +156,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
 
   if (page) return <PageScreen key={page} page={page} c={c} log={log} onBack={back}
     settings={{ settings, onRules: setRules, onTheme: setTheme, onFastRolls: setFastRolls,
-      onDelete: () => onDelete?.(c.id), email, onSignOut }} />;
+      onDelete: () => onDelete?.(c.id), email, onSignOut, sync }} />;
   if (progress) return <ProgressScreen c={c} onBack={() => { restore.current = true; setProgress(false); }}
     onSave={next => { logEdit('Прокачка', [`Правок: ${changeCount(c, next)}`]); update(() => syncSkillArts(next)); }} />;
 
@@ -243,6 +265,7 @@ export function App({ initial, store, onCharacters, onDelete, email, onSignOut }
       {restOpen && <RestSheet c={c} initial={restOpen} onClose={closeRest}
         onApply={(next, mode) => { logEdit(mode === 'sleep' ? 'Сон' : 'Конец вылазки', restChanges(c, next).map(r => r.aspect ? `${aspectName(r.aspect)} ${r.from} → ${r.to}` : r.from !== undefined ? `${r.label} ${r.from} → ${r.to}` : r.label)); update(() => next); }}
         onCheck={k => { setRestOpen(null); backToRest.current = false; setRoll({ kind: 'soul', id: 'soul', name: k.kind === 'root' ? `Укоренение · ${k.part}` : k.part ? `Медитация · ${k.part}` : 'Медитация', value: c.soul.whole * 10, meditation: k.kind === 'meditation', root: k.kind === 'root', part: k.part }); }} />}
+      {masterNote && !notice && !toast && <div className="toast" role="status"><div className="info"><span className="title sans-label">Изменено мастером</span></div></div>}
       {notice && !toast && <Toast title={notice.title} price={null} onUndo={() => { const p = notice.prev; update(() => p); setNotice(null); }} />}
       {toast && <Toast title={toast.title} price={<>{toast.price.map(p => <span key={p.aspect} className="price"><AspectBadge id={p.aspect} small /><span className="sans-value tnum">{p.from} → <Drum from={p.from} value={p.to} /></span></span>)}</>}
         source={toast.source} crack={toast.crack} onUndo={() => { const p = toast.prev; update(() => p); logEdit(`Отменено: ${toast.title}`, []); setToast(null); }} />}

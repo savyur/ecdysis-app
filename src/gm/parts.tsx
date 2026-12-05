@@ -93,7 +93,7 @@ const d100 = () => Math.floor(Math.random() * 100) + 1;
 export function OpposedRoll({ seeker, skill, value, mods, enemies }: {
   seeker: string; skill?: string; value: number; mods: { source: string; value: number }[]; enemies: Enemy[];
 }) {
-  const [mode, setMode] = useState<'enemy' | 'number'>('enemy');
+  const [mode, setMode] = useState<'enemy' | 'number'>(enemies.length ? 'enemy' : 'number');
   const opts = enemies.flatMap(e => e.skills.map(s => ({ key: `${e.id}:${s.name}`, who: e.name.replace(/ ×\d+$/, ''), name: s.name, value: s.value })));
   const [pick, setPick] = useState(opts[0]?.key);
   const [num, setNum] = useState(50);

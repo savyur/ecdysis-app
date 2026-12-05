@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from './data/types';
 import type { Store } from './store/db';
 import type { Server } from './store/supabase';
+import type { CloudStore } from './store/cloud';
 import { App } from './App';
 import { CharactersScreen, sortCharacters } from './components/CharactersScreen';
 import { CreateScreen } from './components/CreateScreen';
@@ -55,6 +56,8 @@ export function Root({ initial, store: store0, local: local0, account, server }:
 
   if (view.kind === 'join') return <JoinScreen list={list} onBack={() => setView({ kind: 'list', back: view.back })}
     onNew={() => setView({ kind: 'create', id: newCharacterId(), state: emptyState() })}
+    api={server && store !== local.current ? server.join : undefined}
+    beforeJoin={async c => { await store.put(c); if ('flush' in store) await (store as CloudStore).flush(); }}
     onJoin={c => { store.put(c).catch(() => {}); if (current?.id === c.id) setCur(c); setView({ kind: 'list', back: view.back }); }} />;
 
   if (view.kind === 'create') return <CreateScreen key={view.id} id={view.id} initial={view.state}

@@ -10,7 +10,7 @@ export interface Remote {
   pushCharacters(list: Character[]): Promise<void>;
   deleteCharacter(id: string): Promise<void>;
   /** Новые записи журнала; повтор той же записи не ошибка. */
-  pushLog(list: RollLogEntry[]): Promise<void>;
+  pushLog(list: RollLogEntry[], campaignOf?: Record<string, string | undefined>): Promise<void>;
   pullCharacters(): Promise<Character[]>;
   pullLog(): Promise<RollLogEntry[]>;
 }
@@ -49,7 +49,9 @@ export function cloudStore(local: Store, remote: Remote, now = () => new Date().
       const left = (await readList<string>(local, DIRTY)).filter(id => !dirty.includes(id));
       await writeList(local, DIRTY, left);
       const log = await readList<RollLogEntry>(local, LOG);
-      if (log.length) await remote.pushLog(log);
+      // Запись журнала в кампании видна мастеру: campaign_id — кампания персонажа.
+      const campaignOf = Object.fromEntries(await Promise.all([...new Set(log.map(e => e.characterId))].map(async id => [id, (await local.get(id))?.campaignId] as const)));
+      if (log.length) await remote.pushLog(log, campaignOf);
       const logLeft = (await readList<RollLogEntry>(local, LOG)).filter(e => !log.some(x => x.id === e.id));
       await writeList(local, LOG, logLeft);
       await local.setMeta(AT, now());

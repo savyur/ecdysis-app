@@ -37,8 +37,8 @@ export function supabaseRemote(sb: SupabaseClient, uid: string): Remote {
       ok(await sb.from('characters').upsert(list.map(c => ({ id: cloudId(uid, c.id), data: c, updated_at: c.updatedAt }))));
     },
     deleteCharacter: async id => { ok(await sb.from('characters').delete().eq('id', cloudId(uid, id))); },
-    pushLog: async list => {
-      ok(await sb.from('roll_log').upsert(list.map(e => ({ id: cloudId(uid, e.id), character_id: cloudId(uid, e.characterId), hidden: e.hidden, entry: e, at: e.at })), { ignoreDuplicates: true }));
+    pushLog: async (list, campaignOf = {}) => {
+      ok(await sb.from('roll_log').upsert(list.map(e => ({ id: cloudId(uid, e.id), character_id: cloudId(uid, e.characterId), campaign_id: campaignOf[e.characterId] ?? null, hidden: e.hidden, entry: e, at: e.at })), { ignoreDuplicates: true }));
     },
     pullCharacters: async () => {
       const rows = ok(await sb.from('characters').select('id, data').eq('owner_id', uid)) as { id: string; data: Character }[];
@@ -70,7 +70,8 @@ export function supabaseAuth(sb: SupabaseClient) {
 export interface Server {
   auth: ReturnType<typeof supabaseAuth>;
   /** Облако вошедшего аккаунта поверх телефона; нет входа — null. */
-  connect(local: Store): Promise<{ store: CloudStore; email?: string } | null>;
+  connect(local: Store): Promise<{ store: CloudStore; email?: string; uid: string } | null>;
+  join: JoinApi;
   signOut(): Promise<void>;
   recovery: boolean;
 }
@@ -79,6 +80,7 @@ export function supabaseServer(sb: SupabaseClient): Server {
   let onOnline: (() => void) | null = null;
   return {
     auth: supabaseAuth(sb),
+    join: supabaseJoin(sb),
     recovery: recoveryLink,
     connect: async local => {
       const { data } = await sb.auth.getSession();
@@ -88,8 +90,53 @@ export function supabaseServer(sb: SupabaseClient): Server {
       if (onOnline) removeEventListener('online', onOnline);
       onOnline = () => { void store.flush(); };
       addEventListener('online', onOnline);
-      return { store, email: user.email };
+      return { store: Object.assign(store, { watch: watchCharacter(sb, user.id) }), email: user.email, uid: user.id };
     },
     signOut: async () => { if (onOnline) removeEventListener('online', onOnline); onOnline = null; await sb.auth.signOut().catch(() => {}); },
+  };
+}
+
+/** Карточка кампании до входа и вход по коду (Player / Join). */
+export interface CampaignPreview { name: string; rules: string; level?: string; players: number }
+export interface JoinApi {
+  /** null — кампании с таким кодом нет; undefined — карточку взять нельзя (нет сети или функции). */
+  preview(code: string): Promise<CampaignPreview | null | undefined>;
+  /** Персонаж уже на сервере. Ответ — id кампании или текст ошибки. */
+  join(code: string, characterId: string): Promise<{ campaignId?: string; error?: string }>;
+}
+const RULES: Record<string, string> = { basic: 'Основные', advanced: 'Усложнённые' };
+export function supabaseJoin(sb: SupabaseClient): JoinApi {
+  const uid = async () => (await sb.auth.getSession()).data.session?.user.id;
+  return {
+    preview: async code => {
+      try {
+        const r = await sb.rpc('campaign_preview', { code });
+        if (r.error) return undefined;
+        const row = (r.data as { name: string; settings: { rules?: string; level?: string }; players: number }[])[0];
+        return row ? { name: row.name, rules: RULES[row.settings?.rules ?? 'basic'] ?? 'Основные', level: row.settings?.level, players: Number(row.players) } : null;
+      } catch { return undefined; }
+    },
+    join: async (code, characterId) => {
+      try {
+        const id = await uid(); if (!id) return { error: 'Войдите в аккаунт' };
+        const r = await sb.rpc('join_campaign', { code, char_id: cloudId(id, characterId) });
+        if (r.error) return { error: r.error.message.includes('invalid_code') ? 'Кампании с таким кодом нет' : r.error.message.includes('not_your_character') ? 'Персонаж ещё не на сервере. Повторите через минуту' : authError(r.error.message) };
+        return { campaignId: r.data as string };
+      } catch (e) { return { error: authError(String((e as Error)?.message ?? e)) }; }
+    },
+  };
+}
+
+/** Живая связь игрока: правка мастера в листе приходит сразу; «в сети» — присутствие в канале кампании. */
+export type Watch = (c: Character, onChange: (next: Character) => void) => () => void;
+function watchCharacter(sb: SupabaseClient, uid: string): Watch {
+  return (c, onChange) => {
+    const ch = sb.channel(`char:${c.id}:${Date.now()}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'characters', filter: `id=eq.${cloudId(uid, c.id)}` },
+        p => { const d = (p.new as { data?: Character }).data; if (d) onChange({ ...d, id: c.id }); })
+      .subscribe();
+    const room = c.campaignId ? sb.channel(`campaign:${c.campaignId}`, { config: { presence: { key: cloudId(uid, c.id) } } }) : null;
+    room?.subscribe(st => { if (st === 'SUBSCRIBED') void room.track({ at: new Date().toISOString() }); });
+    return () => { void sb.removeChannel(ch); if (room) void sb.removeChannel(room); };
   };
 }

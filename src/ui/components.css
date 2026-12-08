@@ -649,3 +649,4 @@ div.stat-cell { cursor: default; }
 /* Player / Join: карточка KeyValueRow (4 декабря). */
 .card-content.kv { padding: var(--space-12) var(--space-16); gap: var(--space-8); }
 .block > .card-content { background: var(--bg-card); border: 1px solid var(--border-default); display: flex; flex-direction: column; }
+.list-row .meta .aspects { display: flex; flex-direction: row; gap: var(--space-8); }

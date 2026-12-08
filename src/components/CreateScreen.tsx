@@ -311,19 +311,20 @@ function ArtsStep({ s, set, draft }: StepProps & { draft: Character }) {
     <section className="group">
       <SectionHead title="Навыки" action={plusButton('Навык', () => setAdding(true), s.occult.length >= need)} />
       <div className="card-content occult-list edit">
-        {s.occult.length ? draft.occult.map(sk => <OccultRow key={sk.skillId} c={draft} sk={sk} changed
+        {s.occult.length ? draft.occult.map(sk => <OccultRow key={sk.skillId} c={draft} sk={sk} changed allAspects
           onOpen={() => set(x => ({ ...x, occult: x.occult.filter(o => o.skillId !== sk.skillId) }))} onStep={n => tier(sk.skillId, n)} />)
           : <Message title="Навыков нет" text="Нажмите «+», чтобы выбрать Навыки" />}
       </div>
     </section>
     <Caption text={`Выбрано ${s.occult.length} из ${need} ${plural(need, ['Навыка', 'Навыков', 'Навыков'])}.${bump ? ' Одному Навыку можно открыть ступень выше.' : ''}`} />
-    {adding && <OccultPickSheet arts={s.arts} have={s.occult.map(o => o.skillId)} max={need - s.occult.length} onClose={() => setAdding(false)}
+    {adding && <OccultPickSheet c={draft} arts={s.arts} have={s.occult.map(o => o.skillId)} max={need - s.occult.length} onClose={() => setAdding(false)}
       onAdd={ids => set(x => ({ ...x, occult: [...x.occult, ...ids.map(skillId => ({ skillId, tier: 1 }))] }))} />}
   </Content>;
 }
 
-/** AddItemSheet step=search для Навыков: по названию, сверх нормы — disabled, «Добавить N». */
-function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<string, number>; have: string[]; max: number; onClose: () => void; onAdd: (ids: string[]) => void }) {
+/** AddItemSheet step=search для Навыков: по названию, сверх нормы — disabled, «Добавить N».
+ *  Справа — Аспекты Навыка и их базы у персонажа (Пётр, 8 декабря: не выбрать Навык по Аспекту 1). */
+function OccultPickSheet({ c, arts, have, max, onClose, onAdd }: { c: Character; arts: Record<string, number>; have: string[]; max: number; onClose: () => void; onAdd: (ids: string[]) => void }) {
   const show = useInfo();
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
@@ -341,6 +342,7 @@ function OccultPickSheet({ arts, have, max, onClose, onAdd }: { arts: Record<str
             {!open ? <Message title="Искусства не выбраны" text="Сначала распределите значения Искусств" />
               : list.length ? list.map((o, n) => { const on = picked.includes(o.id);
                 return <ListRow key={o.id} name={o.name} details={OCCULT_BY_ID[o.id].arts.map(a => artName(a.art)).join(' · ')} divider={n > 0} selected={on}
+                  meta={<span className="aspects">{OCCULT_BY_ID[o.id].aspects.map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].base}</span></span>)}</span>}
                   disabled={!on && picked.length >= max} role="checkbox" ariaChecked={on} onClick={() => setPicked(p => (on ? p.filter(x => x !== o.id) : [...p, o.id]))} onLongPress={() => show(occultInfo(o.id))} />; })
               : <Message title="Ничего не нашлось" text="В справочнике такого нет." />}
           </div>

@@ -18,7 +18,8 @@ export function OccultStep({ n, state, onClick }: { n: number; state: 'open' | '
 }
 
 /** OccultRow: mode view — кнопка, открывает OccultSheet; mode edit — прокачка, ступени нажимаются (onStep); с onOpen нажимается и Info (создание: снять Навык). */
-export function OccultRow({ c, sk, onOpen, onStep, changed }: { c: Character; sk: OccultSkill; onOpen?: () => void; onStep?: (n: number) => void; changed?: boolean }) {
+/** allAspects — все Аспекты Навыка (создание: выбор по значениям Аспектов персонажа), не только открытые. */
+export function OccultRow({ c, sk, onOpen, onStep, changed, allAspects }: { c: Character; sk: OccultSkill; onOpen?: () => void; onStep?: (n: number) => void; changed?: boolean; allAspects?: boolean }) {
   const ref = OCCULT_BY_ID[sk.skillId];
   const show = useInfo();
   const hold = useLongPress(() => show(occultInfo(sk.skillId, sk)));
@@ -27,7 +28,7 @@ export function OccultRow({ c, sk, onOpen, onStep, changed }: { c: Character; sk
   const info = <>
     <span className="top">
       <span className="name sans-label">{ref.name}</span>
-      <span className="aspects">{openAspects(sk, ref).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
+      <span className="aspects">{(allAspects ? ref.aspects : openAspects(sk, ref)).map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].cur}</span></span>)}</span>
     </span>
     <span className="art sans-label">{artName(sk.art)} {c.arts[sk.art] ?? 0}%</span>
   </>;

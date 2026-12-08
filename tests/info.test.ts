@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { SKILL_BY_ID } from '../src/data/skills';
 import { ARTS, ART_NAME } from '../src/data/occult';
+import { OCCULT } from '../src/data/occult';
 import { artInfo, aspectInfo, occultInfo, skillInfo } from '../src/components/InfoSheet';
 import { demoCharacter } from '../src/store/demo';
 
@@ -20,6 +21,10 @@ describe('Описания', () => {
     const i = occultInfo('occult-barabany-i-plyaski');
     expect(i.arts!.length).toBe(2);
     expect(i.art).toBe(i.arts![0].id);
+  });
+  it('Навык: техника use у каждого Навыка каталога', () => {
+    expect(occultInfo('occult-barabany-i-plyaski').use).toMatch(/^Горомахия: /);
+    for (const r of OCCULT) expect(r.use, r.id).toBeTruthy();
   });
   it('Аспект: текущее и база, цитата, контрарный', () => {
     const c = demoCharacter();

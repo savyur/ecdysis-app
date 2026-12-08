@@ -93,7 +93,7 @@ export interface SoulPartRef extends CatalogBase { part: SoulPart; aspects: Aspe
 export interface BookRef extends CatalogBase { aspect: AspectId; threshold: number; language?: string; skillId?: string; author?: string; } // threshold чётный, ≥ 4; language — id в languages.json; skillId — id в occult.json; description — текст карточки целиком
 export type ArtId = 'horomachistry'|'hushery'|'ithastry'|'nyctodromy'|'illumination'|'birdsong'|'bosk'|'skolekosophy'|'preservation'; // Горомахия, Исихастика, Итастрия, Никтодромия, Просветление, Птичья песнь, Пуща, Сколекософия, Сохранение
 export interface OccultArtUse { art: ArtId; quote: string; quoteSource?: string; rule: string; } // применение Навыка в Искусстве; quote — лор курсивом, rule — техника
-export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; } // оккультный Навык; description — «Концепция»
+export interface OccultRef extends CatalogBase { aspects: AspectId[]; arts: OccultArtUse[]; use: string; } // оккультный Навык; description — «Концепция»; use — техника: что делает Навык в каждом Искусстве (sans/caption)
 export type SubstanceGroup = 'medicine'|'metal'|'drink'|'pigment'|'spirits'|'essence'|'ink'|'poison'; // лекарство, металл, напиток, пигмент, спиртное, субстанция, чернила, яд
 export interface SubstanceRef extends CatalogBase { type: 'substance'|'ingredient'|'plant'|'candle'; aspects: AspectValues; group?: SubstanceGroup; craft?: AspectValues; latin?: string; silent?: boolean; } // craft — пороги создания; latin — у растений; silent — Нигилит
 export interface ToolRef extends CatalogBase { aspects: AspectValues; uses: number | 'reusable'; artifact?: boolean; }

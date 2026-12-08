@@ -16,7 +16,7 @@ import {
 } from '../engine/create';
 import { useScrollTopOn, Hint, Labeled, Lore, ActionBar, KeyValueRow, ListRow, Message, PageHeader, Segment, SheetActions, SheetTop, Stepper, ValueText } from './kit';
 import { AspectBadge, SectionHead, aspectName, sheetSkills } from './sheet';
-import { OccultRow } from './OccultScreen';
+import { OccultPickRow, OccultRow } from './OccultScreen';
 import { artInfo, langInfo, occultInfo, skillInfo, useInfo } from './InfoSheet';
 import { FormSheet } from './ProgressScreen';
 import { Icon } from '../ui/icons';
@@ -341,9 +341,7 @@ function OccultPickSheet({ c, arts, have, max, onClose, onAdd }: { c: Character;
           <div className="results-list" ref={listRef}>
             {!open ? <Message title="Искусства не выбраны" text="Сначала распределите значения Искусств" />
               : list.length ? list.map((o, n) => { const on = picked.includes(o.id);
-                return <ListRow key={o.id} name={o.name} details={OCCULT_BY_ID[o.id].arts.map(a => artName(a.art)).join(' · ')} divider={n > 0} selected={on}
-                  meta={<span className="aspects">{OCCULT_BY_ID[o.id].aspects.map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].base}</span></span>)}</span>}
-                  disabled={!on && picked.length >= max} role="checkbox" ariaChecked={on} onClick={() => setPicked(p => (on ? p.filter(x => x !== o.id) : [...p, o.id]))} onLongPress={() => show(occultInfo(o.id))} />; })
+                return <OccultPickRow key={o.id} c={c} id={o.id} selected={on} disabled={!on && picked.length >= max} onClick={() => setPicked(p => (on ? p.filter(x => x !== o.id) : [...p, o.id]))} />; })
               : <Message title="Ничего не нашлось" text="В справочнике такого нет." />}
           </div>
         </div>

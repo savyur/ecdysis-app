@@ -40,6 +40,23 @@ export function OccultRow({ c, sk, onOpen, onStep, changed, allAspects }: { c: C
   return <button className="occult-row" onClick={onOpen} {...hold}>{body}</button>;
 }
 
+/** OccultRow mode=view для выбора (создание, шторка «Навыки»): имя и Аспекты с базами персонажа, ниже Искусства. Без шкалы ступеней. */
+export function OccultPickRow({ c, id, selected, disabled, onClick }: { c: Character; id: string; selected: boolean; disabled: boolean; onClick: () => void }) {
+  const ref = OCCULT_BY_ID[id];
+  const show = useInfo();
+  const hold = useLongPress(() => show(occultInfo(id)));
+  if (!ref) return null;
+  return (
+    <button className={`occult-row${selected ? ' selected' : ''}`} role="checkbox" aria-checked={selected} disabled={disabled} onClick={onClick} {...hold}>
+      <span className="top">
+        <span className="name sans-label">{ref.name}</span>
+        <span className="aspects">{ref.aspects.map(a => <span key={a} className="aspect-num"><AspectBadge id={a} small /><span className="sans-value tnum">{c.aspects[a].base}</span></span>)}</span>
+      </span>
+      <span className="art sans-label">{ref.arts.map(a => artName(a.art)).join(' · ')}</span>
+    </button>
+  );
+}
+
 export function OccultScreen({ c, onArt, onSkill, onLanguage }: {
   c: Character; onArt: (id: string) => void; onSkill: (sk: OccultSkill) => void; onLanguage: (id: string) => void;
 }) {

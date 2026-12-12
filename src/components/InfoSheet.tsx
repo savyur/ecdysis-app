@@ -14,7 +14,7 @@ import type { SoulPart } from '../data/types';
 import { KeyValueRow, Lore, Segment, SheetTop, Tech } from './kit';
 export { useLongPress } from './kit';
 
-export interface Info { title: string; subtitle?: string; quote?: string; text?: string; /** Техника: справка (sans/caption) — rule каталога. */ rule?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string; /** Открыта из другой шторки: есть «←». */ fromSheet?: boolean }
+export interface Info { title: string; subtitle?: string; quote?: string; text?: string; /** Техника: справка (sans/caption) — rule каталога. */ rule?: string; /** Техника Навыка (use): после text, перед цитатой Искусства. */ use?: string; details?: [string, string][]; arts?: { id: string; label: string; quote?: string }[]; art?: string; /** Открыта из другой шторки: есть «←». */ fromSheet?: boolean }
 
 const ASPECT_NAME = Object.fromEntries(seed.aspects.map(a => [a.id, a.name])) as Record<AspectId, string>;
 const ASPECT_REF = Object.fromEntries((aspectsFile.entries as { aspectId: AspectId; quote: string; description: string; contrary?: AspectId }[]).map(a => [a.aspectId, a]));
@@ -40,7 +40,7 @@ export function langInfo(id: string, pct?: number, name?: string): Info {
 
 export function occultInfo(skillId: string, sk?: OccultSkill): Info {
   const r = OCCULT_BY_ID[skillId];
-  return { title: r?.name ?? skillId, subtitle: ['Навык', r?.aspects.map(a => ASPECT_NAME[a]).join(', ')].filter(Boolean).join(' · '), text: r?.description,
+  return { title: r?.name ?? skillId, subtitle: ['Навык', r?.aspects.map(a => ASPECT_NAME[a]).join(', ')].filter(Boolean).join(' · '), text: r?.description, use: r?.use,
     arts: r?.arts.map(a => ({ id: a.art, label: artName(a.art), quote: a.quote })), art: sk?.art ?? r?.arts[0]?.art };
 }
 
@@ -93,6 +93,7 @@ export function InfoSheet({ info, onClose }: { info: Info; onClose: () => void }
           {/* Л1: лор (цитата, описание) — в Lore; техника (rule) — sans/caption. */}
           <Lore isQuote text={info.quote} />
           <Lore text={info.text} />
+          <Tech text={info.use} />
           <Lore isQuote text={artQuote} />
           <Tech text={info.rule} />
           {info.details?.length ? <div className="details">{info.details.map(([k, v]) => <KeyValueRow key={k} k={k} value={v} />)}</div> : null}

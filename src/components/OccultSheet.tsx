@@ -69,6 +69,7 @@ export function OccultSheet({ c, sk, onClose, onCast, onOppose, onArt }: {
             <SectionHead title="Искусство" />
             <Segment label="Искусство" value={sk.art as ArtId} onChange={a => onArt(a)}
               options={ref.arts.map(a => ({ value: a.art, label: `${artName(a.art)} ${c.arts[a.art] ?? 0}%`, disabled: !(c.arts[a.art] > 0) }))} />
+            <Tech text={ref.use} />
             {use && <><Lore key={use.art} isQuote text={use.quote} /><Tech key={`r${use.art}`} text={use.rule} /></>}
           </section>
         </div>
